@@ -25,7 +25,7 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
       />
       {changeRequest && (
         <section className="space-y-1.5 rounded-3xl border border-red-200 bg-red-50 p-5 text-sm dark:border-red-500/30 dark:bg-red-500/10">
-          <h2 className="font-bold text-red-700 dark:text-red-300">Yêu cầu sửa của Reviewer</h2>
+          <h2 className="font-bold text-red-700 dark:text-red-300">Yêu cầu sửa của AI Cinema</h2>
           <p className="whitespace-pre-line">{changeRequest.comments || 'Không có ghi chú.'}</p>
         </section>
       )}

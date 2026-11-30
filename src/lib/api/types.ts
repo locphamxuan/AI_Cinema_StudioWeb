@@ -140,7 +140,7 @@ export interface StudioPoster {
   uploadedAt: string;
 }
 
-/** An idea or synopsis file the Content Reviewer attached to the project. */
+/** An idea or synopsis file the Content Manager attached to the project. */
 export interface StudioIdeaFile {
   id: string;
   fileName: string;

@@ -99,7 +99,7 @@ export function checkWithinBudget(cost: number, budgetVnd: number): string | nul
 /** A counter-offer at the price already on the table changes nothing: the API refuses it, so it is said here first. */
 export function checkNewCost(cost: number, current: number | null): string | null {
   if (current === null || cost !== current) return null;
-  return 'Giá này bằng giá Admin đề xuất; hãy chọn "Đồng ý giá Admin" để ký.';
+  return 'Giá này bằng giá AI Cinema đề xuất; hãy chọn "Đồng ý giá AI Cinema" để ký.';
 }
 
 export const DOCUMENT_LABEL: Record<'ADMIN' | 'STUDIO' | 'FINAL', string> = {
@@ -141,7 +141,7 @@ export type ContractTab = 'todo' | 'waiting' | 'signed' | 'history';
 
 export const CONTRACT_TABS: { key: ContractTab; label: string }[] = [
   { key: 'todo', label: 'Cần ký' },
-  { key: 'waiting', label: 'Chờ Admin ký' },
+  { key: 'waiting', label: 'Chờ AI Cinema ký' },
   { key: 'signed', label: 'Đã ký đủ' },
   { key: 'history', label: 'Lịch sử báo giá' },
 ];

@@ -72,7 +72,7 @@ export function AiDisclosureFields({
             </option>
           ))}
         </select>
-        <span className="block text-xs text-muted">Reviewer của AI Cinema quyết định nhãn cuối cùng.</span>
+        <span className="block text-xs text-muted">Content Manager của AI Cinema quyết định nhãn cuối cùng.</span>
       </label>
     </fieldset>
   );
