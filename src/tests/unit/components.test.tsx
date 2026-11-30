@@ -115,7 +115,7 @@ describe('ContractRound', () => {
     expect(await screen.findByRole('img', { name: 'Xem trước chữ ký của Studio' })).toHaveAttribute('src', 'blob:chu-ky');
     await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.'));
     await userEvent.click(screen.getByRole('button', { name: 'Đồng ý giá và ký' }));
-    const dialog = screen.getByRole('dialog', { name: 'Đồng ý giá Admin và ký hợp đồng?' });
+    const dialog = screen.getByRole('dialog', { name: 'Đồng ý giá AI Cinema và ký hợp đồng?' });
     expect(dialog).toHaveTextContent('150.000.000 VND');
     expect(dialog).toHaveTextContent('chu-ky.png');
   });

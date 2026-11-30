@@ -1,7 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { fail, proxyDownload, UUID } from '@/lib/api/download';
 
-/** Downloads an idea or synopsis file the Content Reviewer attached to a project of this studio. */
+/** Downloads an idea or synopsis file the Content Manager attached to a project of this studio. */
 export async function GET(request: NextRequest, context: { params: Promise<{ projectId: string; fileId: string }> }) {
   const { projectId, fileId } = await context.params;
   if (!UUID.test(projectId) || !UUID.test(fileId)) return fail(400, 'Đường dẫn tài liệu không hợp lệ.');

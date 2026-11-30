@@ -33,7 +33,7 @@ const VALUES: Record<string, string> = {
   PUBLISHED: 'Đã phát hành',
   UNPUBLISHED: 'Đã gỡ',
   SUBMITTED: 'Đã nộp',
-  REVIEWER_APPROVED: 'Reviewer đã duyệt',
+  REVIEWER_APPROVED: 'AI Cinema đã duyệt',
   REVISION_REQUESTED: 'Cần sửa',
   FINAL: 'Kịch bản chính thức',
   SENT: 'Đã gửi Studio',

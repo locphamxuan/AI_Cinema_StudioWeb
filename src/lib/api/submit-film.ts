@@ -46,7 +46,7 @@ const result = ({ status, text }: { status: number; text: string }): SubmitResul
 const json = (body: unknown) => ({ body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
 
 /**
- * Sends the film of an episode to the Reviewer. A file goes straight to the bucket (the API signs a PUT URL, then
+ * Sends the film of an episode to the Content Manager. A file goes straight to the bucket (the API signs a PUT URL, then
  * checks the stored film), so gigabytes never pass through Studio Web; a storage that cannot sign falls back to
  * the multipart route. A link is a small JSON request. Every request carries the studio's token server side.
  */

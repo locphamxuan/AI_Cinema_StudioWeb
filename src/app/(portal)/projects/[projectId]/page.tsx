@@ -66,7 +66,7 @@ async function Project({ projectId }: { projectId: string }) {
             </pre>
           </details>
         ) : (
-          <p className="mt-1 text-sm text-muted">Admin chưa chốt kịch bản.</p>
+          <p className="mt-1 text-sm text-muted">AI Cinema chưa chốt kịch bản.</p>
         )}
       </section>
       <section className={`${CARD} overflow-hidden`}>

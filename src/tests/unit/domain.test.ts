@@ -148,7 +148,7 @@ describe('a round that changed meanwhile', () => {
   });
 
   it('refuses a counter-offer at the price the Admin already proposed', () => {
-    expect(checkNewCost(150_000_000, 150_000_000)).toContain('bằng giá Admin đề xuất');
+    expect(checkNewCost(150_000_000, 150_000_000)).toContain('bằng giá AI Cinema đề xuất');
     expect(checkNewCost(160_000_000, 150_000_000)).toBeNull();
     expect(checkNewCost(160_000_000, null)).toBeNull();
   });

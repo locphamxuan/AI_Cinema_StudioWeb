@@ -27,7 +27,7 @@ function Deadline({ iso, open }: { iso: string | null; open: boolean }) {
   return <span className={open && days !== null && days < 0 ? 'text-red-600 dark:text-red-300' : ''}>{formatDate(iso)}{note}</span>;
 }
 
-/** An episode the studio owes: deadline, state, its latest delivery and what the Reviewer asked to change. */
+/** An episode the studio owes: deadline, state, its latest delivery and what the Content Manager asked to change. */
 export function EpisodeCard({ projectId, episode, contractSigned }: { projectId: string; episode: PortalEpisode; contractSigned: boolean }) {
   const check = canSubmit(contractSigned, episode.status);
   const delivery = episode.latestDelivery;
@@ -59,7 +59,7 @@ export function EpisodeCard({ projectId, episode, contractSigned }: { projectId:
       {delivery?.changeRequest && (
         <div className="space-y-1.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm dark:border-red-500/30 dark:bg-red-500/10">
           <p className="flex items-center gap-1.5 font-semibold text-red-700 dark:text-red-300">
-            Reviewer yêu cầu sửa ({formatDateTime(delivery.changeRequest.createdAt)})
+            AI Cinema yêu cầu sửa ({formatDateTime(delivery.changeRequest.createdAt)})
           </p>
           <p className="whitespace-pre-line">{delivery.changeRequest.comments || 'Không có ghi chú.'}</p>
         </div>

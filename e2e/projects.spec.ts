@@ -20,7 +20,7 @@ test('ST-STUDIO-08 shows only this studio\'s projects with the Final Script and 
   await expect(page.getByRole('heading', { name: /Danh sách tập \(2\)/ })).toBeVisible();
 });
 
-test('ST-STUDIO-29 downloads the idea file the Reviewer attached to the project', async ({ loggedIn: page }) => {
+test('ST-STUDIO-29 downloads the idea file the Content Manager attached to the project', async ({ loggedIn: page }) => {
   await page.getByRole('link', { name: 'Dự án', exact: true }).click();
   await page.getByRole('link', { name: /Phố đêm/ }).click();
   await expect(page.getByRole('heading', { name: /Tài liệu ý tưởng \(1\)/ })).toBeVisible();

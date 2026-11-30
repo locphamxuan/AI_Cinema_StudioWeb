@@ -18,10 +18,10 @@ test('delivers the film of an episode by link with the AI Disclosure', async ({ 
   await page.getByLabel(/không dùng hình ảnh, giọng nói/).check();
   await page.getByLabel(/không dùng tư liệu có bản quyền/).check();
   await page.getByLabel('Loại nhãn AI đề xuất').selectOption('AI_GENERATED');
-  await page.getByRole('button', { name: /Nộp phim cho Reviewer/ }).click();
+  await page.getByRole('button', { name: /Nộp phim cho AI Cinema/ }).click();
   await expect(page.getByRole('dialog')).toContainText('https://cdn.studio.vn/pho-dem/tap-1.mp4');
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp phim' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã nộp phim cho Reviewer. AI Cinema đang xử lý video.');
+  await expect(page.getByRole('status')).toContainText('Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video.');
 
   await page.getByRole('link', { name: 'Về trang dự án' }).click();
   const card = episodeCard(page, 'Đèn đường');
@@ -31,7 +31,7 @@ test('delivers the film of an episode by link with the AI Disclosure', async ({ 
 
 test('refuses an incomplete delivery before sending it', async ({ page }) => {
   await episodeCard(page, 'Đèn đường').getByRole('link', { name: /Nộp phim/ }).click();
-  await page.getByRole('button', { name: /Nộp phim cho Reviewer/ }).click();
+  await page.getByRole('button', { name: /Nộp phim cho AI Cinema/ }).click();
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(5);
 });
 
@@ -43,9 +43,9 @@ test('uploads an MP4 file through the forwarding route', async ({ page }) => {
   await page.getByLabel(/không dùng hình ảnh, giọng nói/).check();
   await page.getByLabel(/không dùng tư liệu có bản quyền/).check();
   await page.getByLabel('Loại nhãn AI đề xuất').selectOption('AI_ASSISTED');
-  await page.getByRole('button', { name: /Nộp phim cho Reviewer/ }).click();
+  await page.getByRole('button', { name: /Nộp phim cho AI Cinema/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp phim' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã nộp phim cho Reviewer. AI Cinema đang xử lý video.');
+  await expect(page.getByRole('status')).toContainText('Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video.');
 });
 
 test('processes a failed delivery again', async ({ page }) => {
