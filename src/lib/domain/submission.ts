@@ -33,6 +33,8 @@ const videoType = (type: string) => !type || type.startsWith('video/') || type =
 const NOTE_MAX = 2000;
 /** The API's limit on a link (SubmitMediaLinkRequestDto.sourceUrl). */
 const URL_MAX = 1000;
+/** The API's limit on the file name of a direct upload (StartDirectUploadRequestDto.fileName). */
+const FILE_NAME_MAX = 255;
 /** The API's default upload limit (MEDIA_MAX_UPLOAD_MB = 2048). */
 export const FILM_MAX_BYTES = 2048 * 1024 * 1024;
 
@@ -62,6 +64,7 @@ export function looksLikeHls(raw: string): boolean {
 function fileProblem(file: File | null): string | null {
   if (!file) return 'Vui lòng chọn tệp phim.';
   if (!VIDEO_FILE.test(file.name) || !videoType(file.type)) return 'Tệp phim phải là MP4, M4V hoặc MOV.';
+  if (file.name.length > FILE_NAME_MAX) return `Tên tệp phim tối đa ${FILE_NAME_MAX} ký tự; hãy đổi tên tệp rồi chọn lại.`;
   if (file.size === 0) return 'Tệp phim đang rỗng.';
   if (file.size > FILM_MAX_BYTES) return 'Tệp phim tối đa 2 GB; tệp lớn hơn hãy nộp bằng link.';
   return null;
