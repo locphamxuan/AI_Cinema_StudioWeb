@@ -2,7 +2,7 @@ import { apiErrorOf, describeError } from './http';
 import type { StudioPoster } from './types';
 
 /** Same rule as the API: a raster image a browser shows, at most 20 MB. */
-export const POSTER_MAX_BYTES = 20 * 1024 * 1024;
+const POSTER_MAX_BYTES = 20 * 1024 * 1024;
 export const POSTER_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif';
 const POSTER_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.avif'];
 
