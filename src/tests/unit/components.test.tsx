@@ -221,15 +221,24 @@ describe('ContractRound', () => {
 
 describe('EpisodeCard', () => {
   it('shows the change request and lets the studio deliver again', () => {
-    render(<EpisodeCard projectId="p1" episode={episode({})} contractSigned />);
+    render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={episode({})} contractSigned />);
     expect(screen.getByText('Thay nhạc nền phút 3')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Nộp lại phim/ })).toHaveAttribute('href', '/projects/p1/episodes/e1');
   });
 
   it('blocks delivery until the contract is signed', () => {
-    render(<EpisodeCard projectId="p1" episode={episode({ status: 'AWAITING_MEDIA', latestDelivery: null })} contractSigned={false} />);
+    render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={episode({ status: 'AWAITING_MEDIA', latestDelivery: null })} contractSigned={false} />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByText('Hợp đồng chưa được ký đủ hai bên.')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['STOPPED', 'Dự án đã dừng, không nộp phim được nữa.'],
+    ['CANCELLED', 'Dự án đã huỷ, không nộp phim được nữa.'],
+  ] as const)('offers no delivery on a %s project', (projectStatus, reason) => {
+    render(<EpisodeCard projectId="p1" projectStatus={projectStatus} episode={episode({})} contractSigned />);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText(reason)).toBeInTheDocument();
   });
 });
 
@@ -242,17 +251,20 @@ describe('retrying a failed delivery', () => {
       ...over,
     });
 
-  it('is offered only when the latest delivery failed', () => {
-    const { unmount } = render(<EpisodeCard projectId="p1" episode={failed()} contractSigned />);
+  it('is offered only when the latest delivery failed and the project is in production', () => {
+    const { unmount } = render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={failed()} contractSigned />);
     expect(screen.getByRole('button', { name: 'Xử lý lại' })).toBeInTheDocument();
     unmount();
-    render(<EpisodeCard projectId="p1" episode={episode({})} contractSigned />);
+    const { unmount: unmountReady } = render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={episode({})} contractSigned />);
+    expect(screen.queryByRole('button', { name: 'Xử lý lại' })).not.toBeInTheDocument();
+    unmountReady();
+    render(<EpisodeCard projectId="p1" projectStatus="STOPPED" episode={failed()} contractSigned />);
     expect(screen.queryByRole('button', { name: 'Xử lý lại' })).not.toBeInTheDocument();
   });
 
   it('sends the delivery id and shows the API refusal', async () => {
     retryDelivery.mockResolvedValueOnce({ error: 'Không thể thực hiện ở trạng thái hiện tại: newer delivery' });
-    render(<EpisodeCard projectId="p1" episode={failed()} contractSigned />);
+    render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={failed()} contractSigned />);
     await userEvent.click(screen.getByRole('button', { name: 'Xử lý lại' }));
     const dialog = screen.getByRole('dialog', { name: 'Xử lý lại bản 2?' });
     expect(retryDelivery).not.toHaveBeenCalled();
@@ -264,14 +276,14 @@ describe('retrying a failed delivery', () => {
 
   it('confirms once the delivery is sent back to processing', async () => {
     retryDelivery.mockResolvedValueOnce({ done: 'Đang xử lý lại video.' });
-    render(<EpisodeCard projectId="p1" episode={failed()} contractSigned />);
+    render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={failed()} contractSigned />);
     await userEvent.click(screen.getByRole('button', { name: 'Xử lý lại' }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xử lý lại' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Đang xử lý lại video.');
   });
 
   it('sends nothing when the studio goes back from the confirmation', async () => {
-    render(<EpisodeCard projectId="p1" episode={failed()} contractSigned />);
+    render(<EpisodeCard projectId="p1" projectStatus="IN_PRODUCTION" episode={failed()} contractSigned />);
     const opener = screen.getByRole('button', { name: 'Xử lý lại' });
     await userEvent.click(opener);
     await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }));

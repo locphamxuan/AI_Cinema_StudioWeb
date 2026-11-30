@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { SubmitFilmForm } from '@/components/SubmitFilmForm';
-import { CARD, ErrorCard, Guarded, PageTitle } from '@/components/ui';
+import { CARD, ErrorCard, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { hasSignedContract } from '@/lib/domain/contract';
 import { canSubmit, EPISODE_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDate, formatDuration } from '@/lib/format';
@@ -13,19 +13,19 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
   const project = await (await pagePortal()).project(projectId);
   const episode = project.episodes.find((item) => item.id === episodeId);
   if (!episode) return <ErrorCard message="Không tìm thấy tập này trong dự án." />;
-  const check = canSubmit(hasSignedContract(project.contracts), episode.status);
+  const check = canSubmit(project.status, hasSignedContract(project.contracts), episode.status);
   const changeRequest = episode.latestDelivery?.changeRequest;
   return (
     <>
       <PageTitle
-        title={`Nộp phim – Tập ${episode.episodeNumber}: ${episode.title}`}
+        title={`Nộp phim - Tập ${episode.episodeNumber}: ${episode.title}`}
         description={`${project.title} · ${EPISODE_STATUS_LABEL[episode.status] ?? episode.status} · Hạn giao ${formatDate(
           episode.deliveryDeadline ?? episode.dueDate,
         )} · Thời lượng mục tiêu ${formatDuration(episode.targetDurationSeconds)}`}
       />
       {changeRequest && (
-        <section className="space-y-1.5 rounded-3xl border border-red-200 bg-red-50 p-5 text-sm dark:border-red-500/30 dark:bg-red-500/10">
-          <h2 className="font-bold text-red-700 dark:text-red-300">Yêu cầu sửa của AI Cinema</h2>
+        <section className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
+          <h2 className="font-bold text-amber-800 dark:text-amber-200">Yêu cầu sửa của AI Cinema</h2>
           <p className="whitespace-pre-line">{changeRequest.comments || 'Không có ghi chú.'}</p>
         </section>
       )}
@@ -34,7 +34,7 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
           <SubmitFilmForm projectId={project.id} episodeId={episode.id} />
         </section>
       ) : (
-        <ErrorCard message={check.reason} />
+        <InfoCard message={check.reason} />
       )}
     </>
   );

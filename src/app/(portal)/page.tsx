@@ -5,7 +5,7 @@ import { NotificationList } from '@/components/NotificationList';
 import { ProfileNotice } from '@/components/ProfileNotice';
 import { Badge, BUTTON, CARD, Facts, Guarded } from '@/components/ui';
 import { groupByProject, tabOfProject } from '@/lib/domain/contract';
-import { PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
+import { isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDateTime, formatVnd } from '@/lib/format';
 import {
   loadContracts,
@@ -31,7 +31,8 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
   const count = (tab: ReturnType<typeof tabOfProject>) => groups.filter((group) => tabOfProject(group) === tab).length;
   const [todo, waiting, signed] = [count('todo'), count('waiting'), count('signed')];
   const producingList = projects.filter((project) => project.status === 'IN_PRODUCTION');
-  const heroProject = producingList[0] ?? projects[0] ?? null;
+  // A stopped or cancelled project is never the one put forward.
+  const heroProject = producingList[0] ?? projects.find((project) => !isClosedProject(project.status)) ?? null;
   const signedValueVnd = contracts
     .filter((contract) => contract.status === 'SIGNED')
     .reduce((sum, contract) => sum + (contract.costVnd ?? 0), 0);
