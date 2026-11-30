@@ -1,5 +1,6 @@
 import { ContractRound } from '@/components/ContractRound';
-import { ContractTabs, Pagination } from '@/components/ContractTabs';
+import { ContractTabs, contractsHref } from '@/components/ContractTabs';
+import { Pager } from '@/components/Pager';
 import { ProfileNotice } from '@/components/ProfileNotice';
 import { QuoteHistory } from '@/components/QuoteHistory';
 import { EmptyNote, ErrorCard, Guarded, PageTitle, SuccessCard } from '@/components/ui';
@@ -44,7 +45,7 @@ async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
     content = shown.items.length ? (
       <>
         <QuoteHistory rounds={shown.items} />
-        <Pagination tab={tab} page={shown.page} pages={shown.pages} />
+        <Pager page={shown.page} pages={shown.pages} href={(page) => contractsHref(tab, page)} />
       </>
     ) : (
       <EmptyNote>{EMPTY.history}</EmptyNote>
@@ -63,7 +64,7 @@ async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
             />
           ))}
         </div>
-        <Pagination tab={tab} page={shown.page} pages={shown.pages} />
+        <Pager page={shown.page} pages={shown.pages} href={(page) => contractsHref(tab, page)} />
       </>
     ) : (
       <EmptyNote>{EMPTY[tab]}</EmptyNote>
