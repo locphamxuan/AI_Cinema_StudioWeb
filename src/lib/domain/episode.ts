@@ -50,6 +50,9 @@ const DELIVERY_PROJECT_STATUSES: readonly ProjectStatus[] = ['IN_PRODUCTION', 'U
 /** A project AI Cinema stopped (after signing) or cancelled: nothing more is delivered for it. */
 export const isClosedProject = (status: ProjectStatus) => status === 'STOPPED' || status === 'CANCELLED';
 
+/** The API takes the studio's poster only while films are delivered (same rule as submitting a film). */
+export const acceptsPoster = (status: ProjectStatus) => DELIVERY_PROJECT_STATUSES.includes(status);
+
 /** What the project page says once the project is closed. */
 const CLOSED_PROJECT_NOTE: Partial<Record<ProjectStatus, string>> = {
   STOPPED: 'AI Cinema đã dừng dự án này. Studio không nộp phim hay poster cho dự án này nữa.',

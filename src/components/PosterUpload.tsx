@@ -13,7 +13,18 @@ import { BUTTON, CARD, ErrorCard, SuccessCard } from './ui';
  * The poster image of the movie, sent by the studio with its film; a new one replaces the old one. A stopped or
  * cancelled project only shows what was sent.
  */
-export function PosterUpload({ projectId, poster, closed = false }: { projectId: string; poster: StudioPoster | null; closed?: boolean }) {
+export function PosterUpload({
+  projectId,
+  poster,
+  closed = false,
+  waitingNote,
+}: {
+  projectId: string;
+  poster: StudioPoster | null;
+  closed?: boolean;
+  /** Why the poster cannot be sent yet (e.g. contract not signed); shown instead of the form. */
+  waitingNote?: string;
+}) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [current, setCurrent] = useState<StudioPoster | null>(poster);
@@ -50,9 +61,11 @@ export function PosterUpload({ projectId, poster, closed = false }: { projectId:
           ? `Đã nộp poster lúc ${formatDateTime(current.uploadedAt)}: ${current.fileName}.`
           : closed
             ? 'Chưa nộp poster.'
+            : waitingNote
+              ? `Chưa nộp poster. ${waitingNote}`
             : 'Chưa nộp poster. Hãy gửi ảnh poster của phim để AI Cinema đặt lên trang phim.'}
       </p>
-      {!closed && (
+      {!closed && !waitingNote && (
         <form onSubmit={onSubmit} className="space-y-3" noValidate>
           <input
             key={done ? 'sent' : 'choose'}

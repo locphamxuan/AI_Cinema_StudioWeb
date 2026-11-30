@@ -5,7 +5,7 @@ import { IdeaFiles } from '@/components/IdeaFiles';
 import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
-import { closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
+import { acceptsPoster, closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDateTime, formatVnd, languageLabel } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
@@ -56,7 +56,12 @@ async function Project({ projectId }: { projectId: string }) {
         </section>
       </div>
       <IdeaFiles projectId={project.id} files={project.ideaFiles ?? []} />
-      <PosterUpload projectId={project.id} poster={project.studioPoster ?? null} closed={closed} />
+      <PosterUpload
+        projectId={project.id}
+        poster={project.studioPoster ?? null}
+        closed={closed}
+        waitingNote={acceptsPoster(project.status) ? undefined : 'Gửi poster được khi hợp đồng đã ký đủ và dự án đang sản xuất.'}
+      />
       <section className={`${CARD} p-6`}>
         <h2 className="text-base font-bold">Kịch bản chính thức</h2>
         {project.finalScript ? (
