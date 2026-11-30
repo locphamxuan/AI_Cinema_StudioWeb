@@ -85,7 +85,7 @@ describe('ContractRound', () => {
   it('lets the studio agree with or counter the Admin cost', async () => {
     render(card({}));
     expect(screen.getByRole('heading', { name: 'Hành trình ánh sáng' })).toBeInTheDocument();
-    expect(screen.getByText('Admin đề xuất giá – chờ Studio')).toBeInTheDocument();
+    expect(screen.getByText('AI Cinema đề xuất giá khác')).toBeInTheDocument();
     expect(screen.getAllByText('150.000.000 VND').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Đồng ý giá và ký' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
@@ -214,7 +214,7 @@ describe('ContractRound', () => {
 
   it('offers nothing on a round waiting for the Admin', () => {
     render(card({ status: 'STUDIO_SIGNED', proposedBy: 'STUDIO', adminSignedAt: null, studioSignedAt: '2026-11-07T03:00:00Z' }));
-    expect(screen.getByText('Studio đã ký – chờ Admin')).toBeInTheDocument();
+    expect(screen.getByText('Studio đã ký, chờ AI Cinema ký')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

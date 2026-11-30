@@ -46,10 +46,10 @@ describe('contract status → actions', () => {
   it('labels every status in Vietnamese', () => {
     expect(CONTRACT_STATUS_LABEL).toEqual({
       SENT: 'Chờ Studio ký',
-      STUDIO_SIGNED: 'Studio đã ký – chờ Admin',
-      ADMIN_COUNTERED: 'Admin đề xuất giá – chờ Studio',
+      STUDIO_SIGNED: 'Studio đã ký, chờ AI Cinema ký',
+      ADMIN_COUNTERED: 'AI Cinema đề xuất giá khác',
       SIGNED: 'Đã ký đủ',
-      SUPERSEDED: 'Đã thay thế',
+      SUPERSEDED: 'Đã thay bằng vòng mới',
     });
   });
 
