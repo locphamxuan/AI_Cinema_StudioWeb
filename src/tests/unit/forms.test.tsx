@@ -85,7 +85,7 @@ async function fillDisclosure() {
 describe('SubmitFilmForm', () => {
   it('lists every missing part before sending', async () => {
     render(<SubmitFilmForm projectId="p1" episodeId="e1" />);
-    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho Reviewer/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
     expect(screen.getAllByRole('alert')).toHaveLength(5);
     expect(submitFilm).not.toHaveBeenCalled();
   });
@@ -96,8 +96,8 @@ describe('SubmitFilmForm', () => {
     await userEvent.click(screen.getByLabelText(/Link HLS/));
     await userEvent.type(screen.getByLabelText('Link phim'), 'https://cdn.studio.vn/tap-1/master.m3u8');
     await fillDisclosure();
-    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho Reviewer/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Nộp phim cho Reviewer?' });
+    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Nộp phim cho AI Cinema?' });
     expect(dialog).toHaveTextContent('https://cdn.studio.vn/tap-1/master.m3u8');
     expect(dialog).toHaveTextContent('Nội dung do AI tạo ra');
     expect(submitFilm).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe('SubmitFilmForm', () => {
       }),
       expect.any(Function),
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Đã nộp phim cho Reviewer. AI Cinema đang xử lý video.');
+    expect(screen.getByRole('status')).toHaveTextContent('Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video.');
     expect(screen.getByRole('link', { name: 'Về trang dự án' })).toHaveAttribute('href', '/projects/p1');
     // Refreshing would swap the confirmation for the closed-episode notice of the page.
     expect(router.refresh).not.toHaveBeenCalled();
@@ -124,7 +124,7 @@ describe('SubmitFilmForm', () => {
     await userEvent.click(screen.getByLabelText(/Link tệp video/));
     await userEvent.type(screen.getByLabelText('Link phim'), 'https://cdn.studio.vn/tap-1.mp4');
     await fillDisclosure();
-    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho Reviewer/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Nộp phim' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Phiên đăng nhập đã hết hạn');
     expect(router.push).toHaveBeenCalledWith('/login?expired=1');
@@ -138,7 +138,7 @@ describe('SubmitFilmForm upload', () => {
     await userEvent.upload(screen.getByLabelText('Tệp phim'), new File(['x'], 'tap.webm', { type: 'video/webm' }), { applyAccept: false });
     expect(screen.getByText('Đã chọn tap.webm (1 B).')).toBeInTheDocument();
     await fillDisclosure();
-    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho Reviewer/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tệp phim phải là MP4, M4V hoặc MOV.');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

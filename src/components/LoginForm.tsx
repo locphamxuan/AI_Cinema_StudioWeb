@@ -19,6 +19,7 @@ export function LoginForm({ notice }: { notice?: string }) {
           type="email"
           autoComplete="username"
           required
+          maxLength={255}
           defaultValue={state.email}
           className={LOGIN_INPUT}
           placeholder="studio@congty.vn"
@@ -31,6 +32,7 @@ export function LoginForm({ notice }: { notice?: string }) {
           type="password"
           autoComplete="current-password"
           required
+          maxLength={72}
           className={LOGIN_INPUT}
           placeholder="••••••••"
         />

@@ -111,7 +111,7 @@ test('counters the Admin with another cost, which opens a new round', async ({ p
   await card.getByRole('button', { name: 'Gửi đề xuất giá khác' }).click();
   await expect(page.getByRole('dialog')).toContainText('160.000.000 VND');
   await confirmSign(page, 'Gửi đề xuất giá khác');
-  await openTab(page, 'Chờ Admin ký');
+  await openTab(page, 'Chờ AI Cinema ký');
   const waiting = project(page, 'Hành trình ánh sáng');
   await expect(waiting.getByText(/Vòng 3/)).toBeVisible();
   await expect(waiting.getByText('Studio đã ký – chờ Admin')).toBeVisible();
@@ -127,7 +127,7 @@ test('signs the contract just received at its budget, after downloading it', asy
   await card.getByRole('button', { name: 'Ký hợp đồng' }).click();
   await expect(page.getByRole('dialog')).toContainText('200.000.000 VND');
   await confirmSign(page, 'Ký hợp đồng');
-  await openTab(page, 'Chờ Admin ký');
+  await openTab(page, 'Chờ AI Cinema ký');
   await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký – chờ Admin')).toBeVisible();
 });
 
@@ -142,7 +142,7 @@ test('proposes a lower cost on the contract just received', async ({ page }) => 
   await card.getByPlaceholder('Ví dụ: 170.000.000').press('Enter');
   await expect(page.getByRole('dialog')).toContainText('120.000.000 VND');
   await confirmSign(page, 'Ký hợp đồng');
-  await openTab(page, 'Chờ Admin ký');
+  await openTab(page, 'Chờ AI Cinema ký');
   await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký – chờ Admin')).toBeVisible();
 });
 
@@ -152,7 +152,7 @@ test('a counter at the price the Admin already proposed is refused before anythi
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('150.000.000');
   await agree(card);
   await card.getByRole('button', { name: 'Gửi đề xuất giá khác' }).click();
-  await expect(card.getByRole('alert')).toContainText('bằng giá Admin đề xuất');
+  await expect(card.getByRole('alert')).toContainText('bằng giá AI Cinema đề xuất');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
@@ -176,7 +176,7 @@ test('a profile emptied while the studio signs stops the signature and says what
   const reloaded = project(page, 'Mùa hạ cuối');
   await expect(reloaded.getByRole('alert')).toContainText('Còn thiếu: Ngân hàng.');
   await expect(reloaded.getByRole('button', { name: 'Ký hợp đồng' })).toHaveCount(0);
-  await openTab(page, 'Chờ Admin ký');
+  await openTab(page, 'Chờ AI Cinema ký');
   await expect(project(page, 'Mùa hạ cuối')).toHaveCount(0);
 });
 

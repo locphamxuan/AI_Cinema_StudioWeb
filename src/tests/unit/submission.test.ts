@@ -46,6 +46,14 @@ describe('validateSubmission', () => {
     ]);
   });
 
+  it('refuses a file name longer than the 255 characters the API takes', () => {
+    const name = `${'a'.repeat(252)}.mp4`;
+    expect(validateSubmission(valid({ file: new File(['x'], name, { type: 'video/mp4' }) }))).toEqual([
+      'Tên tệp phim tối đa 255 ký tự; hãy đổi tên tệp rồi chọn lại.',
+    ]);
+    expect(validateSubmission(valid({ file: new File(['x'], `${'a'.repeat(251)}.mp4`, { type: 'video/mp4' }) }))).toEqual([]);
+  });
+
   it('asks for a link of at most 1000 characters, and only hints at .m3u8 for HLS', () => {
     expect(validateSubmission(valid({ method: 'REMOTE_FILE', url: '  ' }))).toEqual(['Vui lòng nhập link phim.']);
     // The API probes the playlist itself: a link without .m3u8 is not refused here.

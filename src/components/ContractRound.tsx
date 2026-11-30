@@ -13,12 +13,12 @@ import {
 import { formatDateTime, formatVnd } from '@/lib/format';
 import type { LegalProfileField } from '@/lib/api/types';
 
-const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'Admin AI Cinema', STUDIO: 'Studio' };
+const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Studio' };
 
 const SIGNING_STEPS = [
   'Tải hợp đồng về, đọc kỹ tên phim, danh sách tập, hạn giao và ngân sách.',
   'Chọn ảnh chữ ký của Studio.',
-  'Bấm ký. Chữ ký được đặt vào ô Bên B, sau đó Admin ký Bên A.',
+  'Bấm ký. Chữ ký được đặt vào ô Bên B, sau đó AI Cinema ký Bên A.',
 ];
 
 const LINK = `${BUTTON_GHOST} h-8 px-3 text-xs`;

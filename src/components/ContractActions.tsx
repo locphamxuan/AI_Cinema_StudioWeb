@@ -17,14 +17,14 @@ const SUBMIT_LABEL: Record<ContractAction, string> = {
 
 const CONFIRM_TITLE: Record<ContractAction, string> = {
   propose: 'Ký hợp đồng với chữ ký này?',
-  sign: 'Đồng ý giá Admin và ký hợp đồng?',
+  sign: 'Đồng ý giá AI Cinema và ký hợp đồng?',
   counter: 'Gửi đề xuất giá khác?',
 };
 
 const CONFIRM_NOTE: Record<ContractAction, string> = {
-  propose: 'Sau khi ký, Studio không sửa được vòng này; Admin sẽ ký phần Bên A hoặc đề xuất giá khác.',
+  propose: 'Sau khi ký, Studio không sửa được vòng này; AI Cinema sẽ ký phần Bên A hoặc đề xuất giá khác.',
   sign: 'Hợp đồng sẽ đủ hai chữ ký và không thể huỷ trên Studio Web.',
-  counter: 'Giá này được gửi cho Admin; Admin sẽ ký đồng ý hoặc đề xuất lại.',
+  counter: 'Giá này được gửi cho AI Cinema; AI Cinema sẽ ký đồng ý hoặc đề xuất lại.',
 };
 
 /** On the contract it was sent, the studio signs at the budget or asks for less. */
@@ -148,7 +148,7 @@ export function ContractActions({
               aria-pressed={mode === action}
               className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white dark:aria-pressed:text-slate-900`}
             >
-              {action === 'sign' ? 'Đồng ý giá Admin' : 'Đề xuất giá khác'}
+              {action === 'sign' ? 'Đồng ý giá AI Cinema' : 'Đề xuất giá khác'}
             </button>
           ))}
         </div>
@@ -170,7 +170,7 @@ export function ContractActions({
       )}
       {mode === 'sign' && adminCost !== null && (
         <p className="text-sm">
-          Ký đồng ý với giá Admin đề xuất: <strong className="font-mono">{formatVnd(adminCost)}</strong>. Hợp đồng sẽ đủ hai chữ ký.
+          Ký đồng ý với giá AI Cinema đề xuất: <strong className="font-mono">{formatVnd(adminCost)}</strong>. Hợp đồng sẽ đủ hai chữ ký.
         </p>
       )}
       {needsCost && <CostField value={cost} onChange={setCost} />}

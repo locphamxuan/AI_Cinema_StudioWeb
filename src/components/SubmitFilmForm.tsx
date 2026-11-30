@@ -21,7 +21,7 @@ const METHODS: { value: SourceMethod; label: string; hint: string }[] = [
 
 const EMPTY_DISCLOSURE: AiDisclosure = { aiGeneratedParts: [], noRealPersonLikeness: false, noCopyrightedMaterial: false };
 
-/** Delivers the film of one episode to the Reviewer, by file or by link, with the AI Disclosure. */
+/** Delivers the film of one episode to the Content Manager, by file or by link, with the AI Disclosure. */
 export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; episodeId: string }) {
   const router = useRouter();
   const [method, setMethod] = useState<SourceMethod>('UPLOAD');
@@ -78,7 +78,7 @@ export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; ep
   if (done) {
     return (
       <div className="space-y-3">
-        <SuccessCard message="Đã nộp phim cho Reviewer. AI Cinema đang xử lý video." />
+        <SuccessCard message="Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video." />
         <Link href={`/projects/${projectId}`} className={BUTTON}>Về trang dự án</Link>
       </div>
     );
@@ -131,7 +131,7 @@ export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; ep
       </fieldset>
       <AiDisclosureFields disclosure={disclosure} onDisclosure={setDisclosure} labelType={labelType} onLabelType={setLabelType} />
       <label className="block space-y-1 text-sm">
-        <span className="font-medium">Ghi chú cho Reviewer (không bắt buộc)</span>
+        <span className="font-medium">Ghi chú cho AI Cinema (không bắt buộc)</span>
         <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={2000} className={INPUT} placeholder="Ví dụ: Bản sửa theo góp ý, đã thay nhạc nền ở phút 3." />
       </label>
       {errors.length > 0 && (
@@ -150,9 +150,9 @@ export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; ep
         </div>
       )}
       <button type="submit" disabled={sending} className={BUTTON}>
-        <Send className="h-4 w-4" aria-hidden="true" /> {sending ? 'Đang gửi…' : 'Nộp phim cho Reviewer'}
+        <Send className="h-4 w-4" aria-hidden="true" /> {sending ? 'Đang gửi…' : 'Nộp phim cho AI Cinema'}
       </button>
-      <ConfirmDialog open={confirming} title="Nộp phim cho Reviewer?" confirmLabel="Nộp phim" onConfirm={send} onCancel={closeConfirm}>
+      <ConfirmDialog open={confirming} title="Nộp phim cho AI Cinema?" confirmLabel="Nộp phim" onConfirm={send} onCancel={closeConfirm}>
         <p className="break-words">
           {method === 'UPLOAD' && file ? (
             <>Tệp: <strong>{file.name}</strong> ({formatBytes(file.size)})</>
@@ -163,7 +163,7 @@ export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; ep
         <p>
           Nhãn AI đề xuất: <strong>{LABEL_TYPES.find((item) => item.value === labelType)?.label ?? '-'}</strong>
         </p>
-        <p className="text-muted">Đây là một bản mới để Reviewer duyệt; bản cũ vẫn được lưu.</p>
+        <p className="text-muted">Đây là một bản mới để AI Cinema duyệt; bản cũ vẫn được lưu.</p>
       </ConfirmDialog>
     </form>
   );

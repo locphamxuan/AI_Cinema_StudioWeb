@@ -21,7 +21,7 @@ const PAGE_SIZE: Record<ContractTab, number> = { todo: 3, waiting: 6, signed: 6,
 
 const EMPTY: Record<ContractTab, string> = {
   todo: 'Không có hợp đồng nào chờ Studio ký.',
-  waiting: 'Không có hợp đồng nào đang chờ Admin ký.',
+  waiting: 'Không có hợp đồng nào đang chờ AI Cinema ký.',
   signed: 'Chưa có hợp đồng nào đủ chữ ký hai bên.',
   history: 'AI Cinema chưa gửi hợp đồng nào cho Studio.',
 };

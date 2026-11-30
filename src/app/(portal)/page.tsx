@@ -55,7 +55,7 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
       <StatTiles
         tiles={[
           { stage: 'todo', label: 'Cần Studio ký', value: todo, note: `trong ${groups.length} dự án có hợp đồng`, href: '/contracts?tab=todo' },
-          { stage: 'waiting', label: 'Chờ Admin ký', value: waiting, note: 'Studio đã ký, chờ AI Cinema ký', href: '/contracts?tab=waiting' },
+          { stage: 'waiting', label: 'Chờ AI Cinema ký', value: waiting, note: 'Studio đã ký, chờ AI Cinema ký', href: '/contracts?tab=waiting' },
           { stage: 'signed', label: 'Đã ký đủ', value: signed, note: 'Đủ chữ ký hai bên', href: '/contracts?tab=signed' },
           {
             stage: 'producing',
@@ -72,7 +72,7 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
           signedValueVnd={signedValueVnd}
           parts={[
             { stage: 'todo', label: 'Cần Studio ký', value: todo },
-            { stage: 'waiting', label: 'Chờ Admin ký', value: waiting },
+            { stage: 'waiting', label: 'Chờ AI Cinema ký', value: waiting },
             { stage: 'signed', label: 'Đã ký đủ', value: signed },
           ]}
         />
