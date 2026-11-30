@@ -194,8 +194,8 @@ async function route(req, res) {
   // AI Cinema stops (or cancels) a project: its status changes and the studio is told why, as the API does.
   if (method === 'POST' && (match = path.match(/^\/__test\/projects\/([^/]+)\/stop$/))) {
     const project = db.projects.find((item) => item.id === match[1]);
-    project.status = 'STOPPED';
-    db.notifications.unshift({ id: randomUUID(), type: 'PROJECT_CANCELLED', title: `Dự án phim "${project.title}" đã bị dừng`, body: body.reason, link: `/projects/${project.id}`, readAt: null, createdAt: now() });
+    Object.assign(project, { status: 'STOPPED', stopReason: body.reason, stoppedAt: now() });
+    db.notifications.unshift({ id: randomUUID(), type: 'PROJECT_STOPPED', title: `Dự án phim "${project.title}" đã bị dừng`, body: body.reason, link: `/projects/${project.id}`, readAt: null, createdAt: now() });
     return send(res, 204);
   }
   if (method === 'POST' && path === '/__test/notifications') {

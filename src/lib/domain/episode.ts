@@ -1,4 +1,5 @@
-import type { Delivery, EpisodeStatus, IngestStatus, ProjectStatus } from '@/lib/api/types';
+import type { Delivery, EpisodeStatus, IngestStatus, ProjectDetail, ProjectStatus } from '@/lib/api/types';
+import { formatDate } from '@/lib/format';
 import type { Tone } from '@/components/ui';
 
 export const EPISODE_STATUS_LABEL: Record<EpisodeStatus, string> = {
@@ -50,10 +51,26 @@ const DELIVERY_PROJECT_STATUSES: readonly ProjectStatus[] = ['IN_PRODUCTION', 'U
 export const isClosedProject = (status: ProjectStatus) => status === 'STOPPED' || status === 'CANCELLED';
 
 /** What the project page says once the project is closed. */
-export const CLOSED_PROJECT_NOTE: Partial<Record<ProjectStatus, string>> = {
+const CLOSED_PROJECT_NOTE: Partial<Record<ProjectStatus, string>> = {
   STOPPED: 'AI Cinema đã dừng dự án này. Studio không nộp phim hay poster cho dự án này nữa.',
   CANCELLED: 'AI Cinema đã huỷ dự án này. Studio không nộp phim hay poster cho dự án này nữa.',
 };
+
+/**
+ * The note of a stopped or cancelled project, with its reason and date when the API sends them
+ * ("… Lý do: Hết ngân sách (30/11/2026)."), or null for an open project.
+ */
+export function closedProjectNote(
+  project: Pick<ProjectDetail, 'status' | 'stopReason' | 'stoppedAt' | 'cancelReason' | 'cancelledAt'>,
+): string | null {
+  const note = CLOSED_PROJECT_NOTE[project.status];
+  if (!note) return null;
+  const stopped = project.status === 'STOPPED';
+  const reason = (stopped ? project.stopReason : project.cancelReason)?.trim();
+  if (!reason) return note;
+  const at = stopped ? project.stoppedAt : project.cancelledAt;
+  return `${note} Lý do: ${reason}${at ? ` (${formatDate(at)})` : ''}.`;
+}
 
 const PROJECT_BLOCK: Partial<Record<ProjectStatus, string>> = {
   STOPPED: 'Dự án đã dừng, không nộp phim được nữa.',

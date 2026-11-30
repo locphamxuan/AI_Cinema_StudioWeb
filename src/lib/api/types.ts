@@ -154,6 +154,11 @@ export interface StudioIdeaFile {
 export interface ProjectDetail {
   id: string;
   status: ProjectStatus;
+  /** Why and when AI Cinema stopped or cancelled the project; absent from an API that does not send them yet. */
+  stopReason?: string | null;
+  stoppedAt?: string | null;
+  cancelReason?: string | null;
+  cancelledAt?: string | null;
   ideaDescription: string;
   ideaFiles: StudioIdeaFile[];
   handedOffAt: string | null;

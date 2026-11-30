@@ -5,7 +5,7 @@ import { IdeaFiles } from '@/components/IdeaFiles';
 import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
-import { CLOSED_PROJECT_NOTE, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
+import { closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDateTime, formatVnd, languageLabel } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
@@ -16,10 +16,11 @@ async function Project({ projectId }: { projectId: string }) {
   const signed = hasSignedContract(project.contracts);
   const latest = [...project.contracts].sort((a, b) => b.round - a.round)[0];
   const closed = isClosedProject(project.status);
+  const closedNote = closedProjectNote(project);
   return (
     <>
       <PageTitle title={project.title} description={PROJECT_STATUS_LABEL[project.status] ?? project.status} />
-      {closed && <InfoCard message={CLOSED_PROJECT_NOTE[project.status] ?? ''} />}
+      {closedNote && <InfoCard message={closedNote} />}
       {!closed && !signed && <InfoCard message="Chỉ nộp phim được khi hợp đồng đủ hai chữ ký." />}
       <div className="grid gap-5 md:grid-cols-2">
         <section className={`${CARD} space-y-3.5 p-6`}>

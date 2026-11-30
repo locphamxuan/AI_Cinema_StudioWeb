@@ -17,7 +17,9 @@ test('a project AI Cinema stopped is shown plainly, with no way to deliver to it
 
   await expect(page).toHaveURL(new RegExp(`/projects/${PRODUCING}$`));
   await expect(page.getByRole('heading', { name: 'Phố đêm', level: 1 })).toBeVisible();
-  await expect(page.getByText('AI Cinema đã dừng dự án này.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'AI Cinema đã dừng dự án này.' })).toContainText(
+    'Lý do: Hết ngân sách',
+  );
   await expect(page.getByRole('link', { name: /Nộp phim|Nộp lại phim/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Xử lý lại' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /poster/ })).toHaveCount(0);
