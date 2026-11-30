@@ -105,9 +105,9 @@ export function seed() {
       representativeTitle: 'Giám đốc',
     },
     projects: [
-      project(IDS.negotiating, 'Hành trình ánh sáng', 'ASSIGNED', [episode('0b6f0c1e-4444-4a6b-9c55-000000000003', 1, 'Khởi đầu')]),
+      project(IDS.negotiating, 'Hành trình ánh sáng', 'DRAFT', [episode('0b6f0c1e-4444-4a6b-9c55-000000000003', 1, 'Khởi đầu')]),
       // The studio was just picked for this project, e.g. after the Admin changed the studio: a SENT template waits.
-      project(IDS.fresh, 'Mùa hạ cuối', 'ASSIGNED', []),
+      project(IDS.fresh, 'Mùa hạ cuối', 'DRAFT', []),
       project(IDS.producing, 'Phố đêm', 'IN_PRODUCTION', [
         episode(IDS.awaitingEpisode, 1, 'Đèn đường'),
         episode(IDS.failedEpisode, 2, 'Mưa phố', {
@@ -150,7 +150,7 @@ export function seed() {
       }),
     ],
     notifications: [
-      { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_COUNTERED', title: 'Admin đề xuất giá mới', body: null, link: '/contracts', readAt: null, createdAt: AT },
+      { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_UPDATED', title: 'Hợp đồng phim "Hành trình ánh sáng" có cập nhật', body: 'Admin đề xuất giá mới', link: '/contracts', readAt: null, createdAt: AT },
     ],
   };
 }

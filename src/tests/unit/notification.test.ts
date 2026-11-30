@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { notificationKind, portalPath, studioWording } from '@/lib/domain/notification';
+
+describe('notifications for the studio', () => {
+  it('tags every kind the API sends to studio accounts', () => {
+    for (const type of ['CONTRACT_UPDATED', 'CONTENT_CHANGES_REQUESTED', 'CONTENT_APPROVED', 'MEDIA_FAILED', 'HLS_LINK_DEAD', 'EPISODE_OVERDUE']) {
+      expect(notificationKind({ type, title: 't' })).not.toBeNull();
+    }
+    expect(notificationKind({ type: 'SOMETHING_NEW', title: 't' })).toBeNull();
+  });
+
+  it('tells a stopped project from a cancelled one', () => {
+    expect(notificationKind({ type: 'PROJECT_CANCELLED', title: 'Dự án phim "A" đã bị dừng' })?.tag).toBe('Dự án đã dừng');
+    expect(notificationKind({ type: 'PROJECT_CANCELLED', title: 'Dự án phim "A" đã bị huỷ' })?.tag).toBe('Dự án đã huỷ');
+  });
+
+  it('names the staff AI Cinema and writes dates the Vietnamese way', () => {
+    expect(
+      studioWording({ type: 'CONTENT_CHANGES_REQUESTED', title: 'Reviewer yêu cầu sửa tập 1 của phim "A"', body: 'Sửa theo góp ý' }),
+    ).toEqual({ title: 'AI Cinema yêu cầu sửa tập 1 của phim "A"', body: 'Sửa theo góp ý' });
+    expect(studioWording({ type: 'EPISODE_OVERDUE', title: 'Trễ', body: 'Studio phải giao tập này trước ngày 2026-11-20.' }).body).toBe(
+      'Studio phải giao tập này trước ngày 20/11/2026.',
+    );
+    expect(studioWording({ type: 'CONTRACT_UPDATED', title: 'Admin AI Cinema đã ký', body: null })).toEqual({ title: 'AI Cinema đã ký', body: null });
+  });
+
+  it('gives the reason of a stopped project and speaks to the studio about a dead link', () => {
+    expect(studioWording({ type: 'PROJECT_CANCELLED', title: 'x', body: 'Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
+    expect(studioWording({ type: 'HLS_LINK_DEAD', title: 'x', body: 'HTTP 404. Hãy nhờ studio sửa link hoặc giao lại tập.' }).body).toBe(
+      'Link phim của tập này không mở được nữa. Hãy sửa link hoặc nộp lại tập.',
+    );
+  });
+
+  it('opens only a page of this site', () => {
+    expect(portalPath('/projects/p1')).toBe('/projects/p1');
+    expect(portalPath('https://evil.example')).toBeNull();
+    expect(portalPath('//evil.example')).toBeNull();
+    expect(portalPath(null)).toBeNull();
+  });
+});
