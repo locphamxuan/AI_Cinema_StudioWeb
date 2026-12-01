@@ -71,7 +71,6 @@ function project(id, title, status, episodes, fields = {}) {
     title,
     synopsis: null,
     ageRating: 'T13',
-    defaultLanguage: 'vi',
     finalScript: { version: 1, content: `Kịch bản Final của ${title}` },
     ideaFiles: [
       {

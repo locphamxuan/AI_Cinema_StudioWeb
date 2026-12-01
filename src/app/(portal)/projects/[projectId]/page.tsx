@@ -6,7 +6,7 @@ import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
 import { acceptsPoster, closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
-import { formatDateTime, formatVnd, languageLabel } from '@/lib/format';
+import { formatDateTime, formatVnd } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
 export const metadata = { title: 'Chi tiết dự án - Studio Web' };
@@ -30,7 +30,6 @@ async function Project({ projectId }: { projectId: string }) {
               ['Ý tưởng', <span key="idea" className="whitespace-pre-line font-normal">{project.ideaDescription}</span>],
               ['Tóm tắt', project.synopsis ?? '-'],
               ['Độ tuổi', project.ageRating ?? '-'],
-              ['Ngôn ngữ', languageLabel(project.defaultLanguage)],
               ['Ngày nhận việc', project.handedOffAt ? formatDateTime(project.handedOffAt) : 'Chưa giao việc'],
             ]}
           />

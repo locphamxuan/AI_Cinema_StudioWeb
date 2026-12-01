@@ -165,7 +165,6 @@ export interface ProjectDetail {
   title: string;
   synopsis: string | null;
   ageRating: string | null;
-  defaultLanguage: string | null;
   finalScript: { version: number; content: string } | null;
   studioPoster: StudioPoster | null;
   contracts: Contract[];
