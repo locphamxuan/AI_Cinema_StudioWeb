@@ -50,8 +50,11 @@ function signedCopy(side, fileName) {
 function episode(id, episodeNumber, title, fields = {}) {
   return {
     id,
+    seasonNumber: 1,
     episodeNumber,
     title,
+    script: null,
+    scriptFiles: [],
     synopsis: null,
     status: 'AWAITING_MEDIA',
     targetDurationSeconds: 600,
@@ -69,9 +72,10 @@ function project(id, title, status, episodes, fields = {}) {
     ideaDescription: `Ý tưởng của ${title}`,
     handedOffAt: null,
     title,
+    projectType: 'EPISODIC_SERIES',
+    seasonCount: 1,
     synopsis: null,
     ageRating: 'T13',
-    finalScript: { version: 1, content: `Kịch bản Final của ${title}` },
     ideaFiles: [
       {
         id: '0b6f0c1e-5555-4a6b-9c55-000000000001',
@@ -108,7 +112,7 @@ export function seed() {
       // The studio was just picked for this project, e.g. after the Admin changed the studio: a SENT template waits.
       project(IDS.fresh, 'Mùa hạ cuối', 'DRAFT', []),
       project(IDS.producing, 'Phố đêm', 'IN_PRODUCTION', [
-        episode(IDS.awaitingEpisode, 1, 'Đèn đường'),
+          episode(IDS.awaitingEpisode, 1, 'Đèn đường', { script: 'Kịch bản tập 1 của Phố đêm' }),
         episode(IDS.failedEpisode, 2, 'Mưa phố', {
           latestDelivery: {
             id: IDS.failedDelivery,
