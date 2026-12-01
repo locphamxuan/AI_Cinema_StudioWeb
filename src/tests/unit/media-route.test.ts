@@ -51,7 +51,7 @@ describe('POST /api/episodes/:id/media', () => {
   it('refuses a post from another site', async () => {
     const response = await call({ headers: { origin: 'https://evil.example', host: 'localhost:3100', 'content-type': 'application/json' }, body: '{}' });
     expect(response.status).toBe(400);
-    expect((await response.json()).error.message).toBe('Yêu cầu không đến từ Studio Web.');
+    expect((await response.json()).error.message).toBe('Yêu cầu không đến từ Cổng hãng phim.');
   });
 
   it('accepts its own origin behind a proxy', async () => {

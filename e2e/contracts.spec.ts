@@ -8,9 +8,9 @@ const openTab = (page: Page, label: string) => page.getByRole('navigation', { na
 
 /** Choose the signature image, wait for its preview and accept the terms: every signing move needs them. */
 const agree = async (card: Locator) => {
-  await card.getByLabel(/Ảnh chữ ký của Studio/).setInputFiles(signaturePng());
-  await expect(card.getByRole('img', { name: 'Xem trước chữ ký của Studio' })).toBeVisible();
-  await card.getByLabel('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.').check();
+  await card.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles(signaturePng());
+  await expect(card.getByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).toBeVisible();
+  await card.getByLabel('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.').check();
 };
 
 /** Every signing move asks for confirmation first; the dialog repeats the button's label. */
@@ -40,9 +40,9 @@ test('splits the contracts into tabs by where each one stands', async ({ page })
 
 test('refuses a file that is not a signature image before anything is sent', async ({ page }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await card.getByLabel(/Ảnh chữ ký của Studio/).setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+  await card.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(card.getByRole('alert')).toHaveText('Ảnh chữ ký phải là file PNG hoặc JPG.');
-  await card.getByLabel(/Ảnh chữ ký của Studio/).setInputFiles(signaturePng(100, 30));
+  await card.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles(signaturePng(100, 30));
   await expect(card.getByRole('alert')).toContainText('Ảnh chữ ký quá nhỏ');
 });
 
@@ -84,7 +84,7 @@ test('signs the cost the Admin countered, which moves the contract to Đã ký �
     return (await download).suggestedFilename();
   };
   expect(await saved('Bản đủ hai chữ ký')).toBe('hop-dong-du-chu-ky-AIC-2026-0B6F0C1E-R2.pdf');
-  expect(await saved('Bản Studio đã ký')).toBe('hop-dong-studio-da-ky-AIC-2026-0B6F0C1E-R2.pdf');
+  expect(await saved('Bản Hãng phim đã ký')).toBe('hop-dong-studio-da-ky-AIC-2026-0B6F0C1E-R2.pdf');
   expect(await saved('Bản AI Cinema đã ký')).toBe('hop-dong-ai-cinema-da-ky-AIC-2026-0B6F0C1E-R2.pdf');
   expect(await saved('Tải hợp đồng chưa ký (PDF)')).toBe('hop-dong-chua-ky-AIC-2026-0B6F0C1E-R2.pdf');
 });
@@ -114,7 +114,7 @@ test('counters the Admin with another cost, which opens a new round', async ({ p
   await openTab(page, 'Chờ AI Cinema ký');
   const waiting = project(page, 'Hành trình ánh sáng');
   await expect(waiting.getByText(/Vòng 3/)).toBeVisible();
-  await expect(waiting.getByText('Studio đã ký, chờ AI Cinema ký')).toBeVisible();
+  await expect(waiting.getByText('Hãng phim đã ký, chờ AI Cinema ký')).toBeVisible();
 });
 
 test('signs the contract just received at its budget, after downloading it', async ({ page }) => {
@@ -128,7 +128,7 @@ test('signs the contract just received at its budget, after downloading it', asy
   await expect(page.getByRole('dialog')).toContainText('200.000.000 VND');
   await confirmSign(page, 'Ký hợp đồng');
   await openTab(page, 'Chờ AI Cinema ký');
-  await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký, chờ AI Cinema ký')).toBeVisible();
+  await expect(project(page, 'Mùa hạ cuối').getByText('Hãng phim đã ký, chờ AI Cinema ký')).toBeVisible();
 });
 
 test('proposes a lower cost on the contract just received', async ({ page }) => {
@@ -143,7 +143,7 @@ test('proposes a lower cost on the contract just received', async ({ page }) => 
   await expect(page.getByRole('dialog')).toContainText('120.000.000 VND');
   await confirmSign(page, 'Ký hợp đồng');
   await openTab(page, 'Chờ AI Cinema ký');
-  await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký, chờ AI Cinema ký')).toBeVisible();
+  await expect(project(page, 'Mùa hạ cuối').getByText('Hãng phim đã ký, chờ AI Cinema ký')).toBeVisible();
 });
 
 test('a counter at the price the Admin already proposed is refused before anything is sent', async ({ page }) => {
@@ -160,7 +160,7 @@ test('with an incomplete legal profile the studio is sent to fill it in instead 
   expect((await request.post(`${FAKE_API_URL}/__test/profile`, { data: { taxCode: null } })).status()).toBe(204);
   await page.reload();
   const card = project(page, 'Mùa hạ cuối');
-  await expect(card.getByRole('alert')).toContainText('hồ sơ pháp lý của Studio còn thiếu');
+  await expect(card.getByRole('alert')).toContainText('hồ sơ pháp lý của Hãng phim còn thiếu');
   await expect(card.getByRole('button', { name: 'Ký hợp đồng' })).toHaveCount(0);
   await card.getByRole('link', { name: 'Hoàn thiện hồ sơ pháp lý' }).click();
   await expect(page.getByRole('heading', { name: 'Hồ sơ pháp lý', level: 1 })).toBeVisible();

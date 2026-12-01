@@ -16,7 +16,7 @@ function errorOf(status: number, text: string): string {
   } catch {
     body = null;
   }
-  return describeError(apiErrorOf(status, body, status ? 'Request failed' : 'Không kết nối được tới Studio Web'));
+  return describeError(apiErrorOf(status, body, status ? 'Request failed' : 'Không kết nối được tới Cổng hãng phim'));
 }
 
 const episodePath = (episodeId: string, rest = '') => `/api/episodes/${encodeURIComponent(episodeId)}/media${rest}`;

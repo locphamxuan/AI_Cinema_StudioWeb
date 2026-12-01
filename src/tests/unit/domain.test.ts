@@ -45,8 +45,8 @@ const contract = (over: Partial<Contract>): Contract => ({
 describe('contract status → actions', () => {
   it('labels every status in Vietnamese', () => {
     expect(CONTRACT_STATUS_LABEL).toEqual({
-      SENT: 'Chờ Studio ký',
-      STUDIO_SIGNED: 'Studio đã ký, chờ AI Cinema ký',
+      SENT: 'Chờ Hãng phim ký',
+      STUDIO_SIGNED: 'Hãng phim đã ký, chờ AI Cinema ký',
       ADMIN_COUNTERED: 'AI Cinema đề xuất giá khác',
       SIGNED: 'Đã ký đủ',
       SUPERSEDED: 'Đã thay bằng vòng mới',
@@ -107,7 +107,7 @@ describe('contract tabs and paging', () => {
 describe('signature image checks', () => {
   it('takes a PNG or JPG of at most 2 MB', () => {
     expect(checkSignatureImage(new File(['x'], 'ky.jpg', { type: 'image/jpeg' })).ok).toBe(true);
-    expect(checkSignatureImage(null)).toEqual({ ok: false, message: 'Vui lòng chọn ảnh chữ ký của Studio.' });
+    expect(checkSignatureImage(null)).toEqual({ ok: false, message: 'Vui lòng chọn ảnh chữ ký của Hãng phim.' });
     expect(checkSignatureImage(new File(['x'], 'ky.gif', { type: 'image/gif' }))).toMatchObject({ ok: false });
     const heavy = new File(['x'], 'ky.png', { type: 'image/png' });
     Object.defineProperty(heavy, 'size', { value: 2 * 1024 * 1024 + 1 });

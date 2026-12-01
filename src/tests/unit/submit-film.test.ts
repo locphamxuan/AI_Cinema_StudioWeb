@@ -138,6 +138,6 @@ describe('submitFilm', () => {
   it('reports a lost connection', async () => {
     const { Xhr } = fakeXhr(['network-error']);
     const result = await submitFilm('e1', input(), undefined, Xhr);
-    expect(result).toEqual({ ok: false, status: 0, error: 'Không kết nối được tới Studio Web' });
+    expect(result).toEqual({ ok: false, status: 0, error: 'Không kết nối được tới Cổng hãng phim' });
   });
 });

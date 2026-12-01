@@ -22,8 +22,8 @@ const CONFIRM_TITLE: Record<ContractAction, string> = {
 };
 
 const CONFIRM_NOTE: Record<ContractAction, string> = {
-  propose: 'Sau khi ký, Studio không sửa được vòng này; AI Cinema sẽ ký phần Bên A hoặc đề xuất giá khác.',
-  sign: 'Hợp đồng sẽ đủ hai chữ ký và không thể huỷ trên Studio Web.',
+  propose: 'Sau khi ký, Hãng phim không sửa được vòng này; AI Cinema sẽ ký phần Bên A hoặc đề xuất giá khác.',
+  sign: 'Hợp đồng sẽ đủ hai chữ ký và không thể huỷ trên Cổng hãng phim.',
   counter: 'Giá này được gửi cho AI Cinema; AI Cinema sẽ ký đồng ý hoặc đề xuất lại.',
 };
 
@@ -99,7 +99,7 @@ export function ContractActions({
     const form = formRef.current;
     if (imageProblem) return setProblem(imageProblem);
     if (!form?.reportValidity()) return;
-    if (!file) return setProblem('Vui lòng chọn ảnh chữ ký của Studio.');
+    if (!file) return setProblem('Vui lòng chọn ảnh chữ ký của Hãng phim.');
     if (needsCost && !parsedCost.ok) return setProblem(parsedCost.message);
     const unchanged = mode === 'counter' && parsedCost.ok ? checkNewCost(parsedCost.value, adminCost) : null;
     if (unchanged) return setProblem(unchanged);
@@ -137,7 +137,7 @@ export function ContractActions({
       <input type="hidden" name="action" value={mode} />
       <input type="hidden" name="priceMode" value={priceMode} />
       {actions.length > 1 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Lựa chọn của Studio">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Lựa chọn của Hãng phim">
           {actions.map((action) => (
             <button
               key={action}
@@ -152,7 +152,7 @@ export function ContractActions({
         </div>
       )}
       {mode === 'propose' && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Giá Studio ký">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Giá Hãng phim ký">
           {(['budget', 'other'] as const).map((option) => (
             <button
               key={option}
@@ -182,7 +182,7 @@ export function ContractActions({
       />
       <label className="flex items-start gap-2.5 text-sm cursor-pointer">
         <input type="checkbox" name="agree" required className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
-        <span>Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.</span>
+        <span>Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.</span>
       </label>
       {(problem ?? state.error) && <ErrorCard message={problem ?? state.error ?? ''} />}
       <button type="button" onClick={review} disabled={pending} className={BUTTON}>

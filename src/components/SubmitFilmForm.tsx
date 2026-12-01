@@ -16,7 +16,7 @@ import { BUTTON, ErrorCard, INPUT, SuccessCard } from './ui';
 const METHODS: { value: SourceMethod; label: string; hint: string }[] = [
   { value: 'UPLOAD', label: 'Tải tệp lên', hint: 'Tệp MP4 hoặc MOV từ máy tính, đã ghép phụ đề dạng track tiếng Anh.' },
   { value: 'REMOTE_FILE', label: 'Link tệp video', hint: 'Link tới tệp MP4/MOV đã ghép phụ đề tiếng Anh, AI Cinema sẽ tự tải về.' },
-  { value: 'HLS_URL', label: 'Link HLS', hint: 'Link phát video (.m3u8) do Studio tự lưu trữ.' },
+  { value: 'HLS_URL', label: 'Link HLS', hint: 'Link phát video (.m3u8) do Hãng phim tự lưu trữ.' },
 ];
 
 const EMPTY_DISCLOSURE: AiDisclosure = { aiGeneratedParts: [], noRealPersonLikeness: false, noCopyrightedMaterial: false };

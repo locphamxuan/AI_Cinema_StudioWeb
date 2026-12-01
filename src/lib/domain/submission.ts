@@ -76,8 +76,8 @@ export function validateSubmission(input: SubmissionInput): string[] {
   const source = input.method === 'UPLOAD' ? fileProblem(input.file) : linkProblem(input.url);
   if (source) errors.push(source);
   if (!input.disclosure.aiGeneratedParts.length) errors.push('Chọn ít nhất một phần có dùng AI.');
-  if (!input.disclosure.noRealPersonLikeness) errors.push('Studio phải cam kết không dùng hình ảnh người thật gây hiểu lầm.');
-  if (!input.disclosure.noCopyrightedMaterial) errors.push('Studio phải cam kết không dùng tư liệu có bản quyền của bên thứ ba.');
+  if (!input.disclosure.noRealPersonLikeness) errors.push('Hãng phim phải cam kết không dùng hình ảnh người thật gây hiểu lầm.');
+  if (!input.disclosure.noCopyrightedMaterial) errors.push('Hãng phim phải cam kết không dùng tư liệu có bản quyền của bên thứ ba.');
   if (!input.proposedLabelType) errors.push('Chọn loại nhãn AI đề xuất.');
   if (input.note.length > NOTE_MAX) errors.push(`Ghi chú tối đa ${NOTE_MAX} ký tự.`);
   return errors;

@@ -10,7 +10,7 @@ import { mutationToken } from '@/lib/session/server';
 export async function POST(request: NextRequest, context: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await context.params;
   if (!UUID.test(projectId)) return fail(400, 'Mã dự án không hợp lệ.');
-  if (!sameOrigin(request)) return fail(400, 'Yêu cầu không đến từ Studio Web.');
+  if (!sameOrigin(request)) return fail(400, 'Yêu cầu không đến từ Cổng hãng phim.');
 
   const token = await mutationToken();
   if (!token) return fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');

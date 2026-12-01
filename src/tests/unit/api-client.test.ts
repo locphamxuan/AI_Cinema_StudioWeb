@@ -66,7 +66,7 @@ describe('apiRequest', () => {
       'Hợp đồng của dự án chưa được hai bên ký.',
     );
     expect(describeError(new ApiError(409, 'CONFLICT', 'Studio "Sao Việt" is deactivated', ['reason: STUDIO_INACTIVE']))).toBe(
-      'Studio "Sao Việt" đã ngừng hoạt động.',
+      'Hãng phim "Sao Việt" đã ngừng hoạt động.',
     );
     expect(describeError(new Error('Plain failure'))).toBe('Đã có lỗi xảy ra.');
   });

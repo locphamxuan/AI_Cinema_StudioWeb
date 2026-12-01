@@ -7,7 +7,7 @@ import { PROJECT_STATUS_LABEL, PROJECT_STATUS_TONE } from '@/lib/domain/episode'
 import { formatDateTime, formatVnd } from '@/lib/format';
 import { loadProjects } from '@/lib/session/portal-data';
 
-export const metadata = { title: 'Dự án - Studio Web' };
+export const metadata = { title: 'Dự án - Cổng hãng phim' };
 
 /** Project cards per page; the API sends the whole list, newest first. */
 const PAGE_SIZE = 10;
@@ -16,7 +16,7 @@ const pageHref = (page: number) => (page > 1 ? `/projects?page=${page}` : '/proj
 
 async function Projects({ page }: { page: number }) {
   const projects = await loadProjects();
-  if (!projects.length) return <EmptyNote>Studio chưa có dự án nào.</EmptyNote>;
+  if (!projects.length) return <EmptyNote>Hãng phim chưa có dự án nào.</EmptyNote>;
   const shown = paginate(projects, page, PAGE_SIZE);
   return (
     <>

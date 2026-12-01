@@ -21,7 +21,7 @@ const contract = (over: Partial<Contract>): Contract => ({
   budgetVnd: 200_000_000,
   proposedBy: 'ADMIN',
   status: 'ADMIN_COUNTERED',
-  terms: 'Studio không chia sẻ phim cho bên thứ ba.',
+  terms: 'Hãng phim không chia sẻ phim cho bên thứ ba.',
   adminSignedAt: '2026-11-07T03:00:00Z',
   adminSignedBy: { id: 'a', fullName: 'Admin AI Cinema' },
   studioSignedAt: null,
@@ -75,7 +75,7 @@ const card = (over: Partial<Contract>, missingProfile: LegalProfileField[] = [])
     missingProfile={missingProfile}
   />
 );
-const signatureInput = () => screen.getByLabelText(/Ảnh chữ ký của Studio/);
+const signatureInput = () => screen.getByLabelText(/Ảnh chữ ký của Hãng phim/);
 const png = (name = 'chu-ky.png') => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], name, { type: 'image/png' });
 
 describe('ContractRound', () => {
@@ -113,8 +113,8 @@ describe('ContractRound', () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     render(card({}));
     await userEvent.upload(signatureInput(), png());
-    expect(await screen.findByRole('img', { name: 'Xem trước chữ ký của Studio' })).toHaveAttribute('src', 'blob:chu-ky');
-    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.'));
+    expect(await screen.findByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).toHaveAttribute('src', 'blob:chu-ky');
+    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
     await userEvent.click(screen.getByRole('button', { name: 'Đồng ý giá và ký' }));
     const dialog = screen.getByRole('dialog', { name: 'Đồng ý giá AI Cinema và ký hợp đồng?' });
     expect(dialog).toHaveTextContent('150.000.000 VND');
@@ -124,8 +124,8 @@ describe('ContractRound', () => {
   const sent = { status: 'SENT', costVnd: null, proposedBy: null, adminSignedAt: null } as const;
   async function attachSignature() {
     await userEvent.upload(signatureInput(), png());
-    await screen.findByRole('img', { name: 'Xem trước chữ ký của Studio' });
-    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.'));
+    await screen.findByRole('img', { name: 'Xem trước chữ ký của Hãng phim' });
+    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
   }
 
   it('shows the contract the studio received: its value at the budget, the steps and the unsigned PDF', () => {
@@ -157,7 +157,7 @@ describe('ContractRound', () => {
         ],
       }),
     );
-    expect(screen.getByRole('link', { name: 'Bản Studio đã ký' })).toHaveAttribute('href', '/api/contracts/c1/documents/STUDIO');
+    expect(screen.getByRole('link', { name: 'Bản Hãng phim đã ký' })).toHaveAttribute('href', '/api/contracts/c1/documents/STUDIO');
     expect(screen.getByRole('link', { name: 'Bản đủ hai chữ ký' })).toHaveAttribute('href', '/api/contracts/c1/documents/FINAL');
   });
 
@@ -204,7 +204,7 @@ describe('ContractRound', () => {
     render(card({}));
     await userEvent.upload(signatureInput(), new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'chu-ky.png', { type: 'image/png' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('không khớp đuôi tệp');
-    expect(screen.queryByRole('img', { name: 'Xem trước chữ ký của Studio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).not.toBeInTheDocument();
   });
 
   it('says there is no budget to sign for instead of offering to sign at 0 VND', () => {
@@ -215,7 +215,7 @@ describe('ContractRound', () => {
 
   it('offers nothing on a round waiting for the Admin', () => {
     render(card({ status: 'STUDIO_SIGNED', proposedBy: 'STUDIO', adminSignedAt: null, studioSignedAt: '2026-11-07T03:00:00Z' }));
-    expect(screen.getByText('Studio đã ký, chờ AI Cinema ký')).toBeInTheDocument();
+    expect(screen.getByText('Hãng phim đã ký, chờ AI Cinema ký')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

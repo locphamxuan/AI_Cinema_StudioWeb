@@ -8,7 +8,7 @@ const body = Be_Vietnam_Pro({ variable: '--font-face-body', subsets: ['latin', '
 
 export const metadata: Metadata = {
   title: 'Studio Web - AI Cinema',
-  description: 'Nơi Studio đối tác ký hợp đồng và nộp phim cho AI Cinema.',
+  description: 'Nơi Hãng phim đối tác ký hợp đồng và nộp phim cho AI Cinema.',
 };
 
 export const viewport: Viewport = {

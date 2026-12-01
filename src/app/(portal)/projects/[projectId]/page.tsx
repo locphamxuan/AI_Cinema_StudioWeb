@@ -10,7 +10,7 @@ import { formatDateTime, formatVnd } from '@/lib/format';
 import { MOVIE_PROJECT_TYPE_LABEL } from '@/lib/api/types';
 import { pagePortal } from '@/lib/session/server';
 
-export const metadata = { title: 'Chi tiết dự án - Studio Web' };
+export const metadata = { title: 'Chi tiết dự án - Cổng hãng phim' };
 
 async function Project({ projectId }: { projectId: string }) {
   const project = await (await pagePortal()).project(projectId);
