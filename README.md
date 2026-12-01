@@ -7,7 +7,7 @@ calls the AI Cinema API with that account, so films are exchanged only inside th
 | --- | --- |
 | Đăng nhập | Email and password of the STUDIO account the Admin created, on this site, in the same tab (`POST /auth/login`); any other role is refused and its session revoked. |
 | Tổng quan | Studio details, contracts waiting for it, projects in production, notifications. |
-| Hợp đồng | Sub-tabs Cần ký / Chờ Admin ký / Đã ký đủ / Lịch sử báo giá, paged. Downloads the unsigned contract the system generates once the Admin approves the Final Script (film, episodes, deadlines, budget), then signs it by uploading a signature image (PNG/JPG, at most 2 MB, previewed first): at the budget, or at a lower cost. Agrees with / counters the Admin's cost the same way. The system draws each signature into the same contract, so the Admin-signed, studio-signed and FINAL copies have the layout of the unsigned one. Signing needs a complete legal profile. |
+| Hợp đồng | Sub-tabs Cần ký / Chờ AI Cinema ký / Đã ký đủ / Lịch sử báo giá, paged. Downloads the unsigned contract the system generates once the Admin approves the Final Script (film, episodes, deadlines, budget), then signs it by uploading a signature image (PNG/JPG, at most 2 MB, previewed first): at the budget, or at a lower cost. Agrees with / counters the Admin's cost the same way. The system draws each signature into the same contract, so the Admin-signed, studio-signed and FINAL copies have the layout of the unsigned one. Signing needs a complete legal profile. |
 | Hồ sơ pháp lý | The studio fills in its own Bên B (address, tax code, bank account and bank, title of the representative); name, contract email, representative and phone stay with the Admin. |
 | Dự án | Final Script, episodes with deadlines and status, latest delivery, the Reviewer's change requests; processes a failed delivery again. |
 | Nộp phim | Delivers one episode to the Reviewer (MP4/MOV file or link) with the mandatory AI Disclosure and a proposed AI label. |
@@ -17,8 +17,10 @@ what will be sent (cost, PDF, file or link, proposed label). The browser checks 
 PDF at most 10 MB, a film MP4/MOV up to 2 GB (`MEDIA_MAX_UPLOAD_MB` default), an http(s) link of at most 1000 characters,
 an `.m3u8` playlist for HLS.
 
-A film can be delivered only once the contract carries both signatures and the episode is `AWAITING_MEDIA`, `IN_REVIEW` or
+A film can be delivered only while the project is `IN_PRODUCTION` or `UNDER_REVISION`, the contract carries both signatures and the episode is `AWAITING_MEDIA`, `IN_REVIEW` or
 `CHANGES_REQUESTED`. The API enforces this too and its errors are shown as they come.
+Nothing is delivered (film, retry or poster) once AI Cinema stopped (`STOPPED`) or cancelled the project: its page says
+so plainly, and the notification of the stop carries the reason. Platform staff are called "AI Cinema" on every screen.
 
 ## Run it
 

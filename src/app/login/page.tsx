@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
         <LoginForm notice={notice} />
-        <p className="text-center text-xs leading-relaxed text-muted">Quên mật khẩu? Liên hệ Admin AI Cinema.</p>
+        <p className="text-center text-xs leading-relaxed text-muted">Quên mật khẩu? Liên hệ AI Cinema.</p>
         <div className="border-t border-border pt-4 text-center text-sm">
           <span className="text-muted">Không phải tài khoản Studio? </span>
           <a href={getConfig().webLoginUrl} className="font-semibold text-foreground underline underline-offset-2 hover:opacity-80">

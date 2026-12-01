@@ -6,7 +6,7 @@ export const LEGAL_FIELD_LABEL: Record<LegalProfileField, string> = {
   bankAccount: 'Số tài khoản',
   bankName: 'Ngân hàng',
   representativeTitle: 'Chức vụ người đại diện',
-  contactName: 'Người đại diện (Admin nhập)',
+  contactName: 'Người đại diện (AI Cinema nhập)',
 };
 
 export type ProfileErrors = Partial<Record<keyof LegalProfileInput, string>>;

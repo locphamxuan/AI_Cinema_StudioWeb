@@ -14,7 +14,7 @@ test('a studio logs in and reaches its dashboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Xin chào, Lumen Studio' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Cần Studio ký/ })).toContainText('2');
   await expect(page.getByRole('img', { name: /Cần Studio ký: 2 dự án/ })).toBeVisible();
-  await expect(page.getByText('Admin đề xuất giá mới')).toBeVisible();
+  await expect(page.getByText('AI Cinema đề xuất giá mới')).toBeVisible();
 });
 
 test('a wrong password is refused with a clear message', async ({ page }) => {

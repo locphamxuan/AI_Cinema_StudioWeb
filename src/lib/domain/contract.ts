@@ -3,10 +3,10 @@ import type { Contract, ContractStatus } from '@/lib/api/types';
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   SENT: 'Chờ Studio ký',
-  STUDIO_SIGNED: 'Studio đã ký – chờ Admin',
-  ADMIN_COUNTERED: 'Admin đề xuất giá – chờ Studio',
+  STUDIO_SIGNED: 'Studio đã ký, chờ AI Cinema ký',
+  ADMIN_COUNTERED: 'AI Cinema đề xuất giá khác',
   SIGNED: 'Đã ký đủ',
-  SUPERSEDED: 'Đã thay thế',
+  SUPERSEDED: 'Đã thay bằng vòng mới',
 };
 
 export type ContractTone = 'action' | 'waiting' | 'done' | 'muted';
@@ -49,9 +49,9 @@ export function parseCostVnd(input: string): CostParse {
 }
 
 /** Same limits as the API (signature-image.ts): PNG/JPEG, at most 2 MB, legible but not a page scan. */
-export const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024;
-export const SIGNATURE_MIN_SIZE = { width: 150, height: 50 };
-export const SIGNATURE_MAX_SIDE = 4000;
+const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024;
+const SIGNATURE_MIN_SIZE = { width: 150, height: 50 };
+const SIGNATURE_MAX_SIDE = 4000;
 
 const SIGNATURE_EXTENSION = /\.(png|jpe?g)$/i;
 
@@ -103,7 +103,7 @@ export function checkNewCost(cost: number, current: number | null): string | nul
 }
 
 export const DOCUMENT_LABEL: Record<'ADMIN' | 'STUDIO' | 'FINAL', string> = {
-  ADMIN: 'Bản Admin đã ký',
+  ADMIN: 'Bản AI Cinema đã ký',
   STUDIO: 'Bản Studio đã ký',
   FINAL: 'Bản đủ hai chữ ký',
 };
@@ -165,9 +165,9 @@ export const TAB_AFTER: Record<ContractAction, ContractTab> = { propose: 'waitin
 export type ContractNotice = ContractAction | 'changed';
 
 export const CONTRACT_NOTICE: Record<ContractNotice, { ok: boolean; text: string }> = {
-  propose: { ok: true, text: 'Đã ký hợp đồng. Hợp đồng đang chờ Admin AI Cinema ký phần Bên A.' },
+  propose: { ok: true, text: 'Đã ký hợp đồng. Hợp đồng đang chờ AI Cinema ký phần Bên A.' },
   sign: { ok: true, text: 'Đã ký hợp đồng. Hợp đồng đã đủ hai chữ ký, dự án đã được giao cho Studio.' },
-  counter: { ok: true, text: 'Đã gửi đề xuất giá mới kèm chữ ký của Studio. Chờ Admin phản hồi.' },
+  counter: { ok: true, text: 'Đã gửi đề xuất giá mới kèm chữ ký của Studio. Chờ AI Cinema phản hồi.' },
   changed: {
     ok: false,
     text: 'AI Cinema vừa thay đổi hợp đồng này nên chưa ký được. Hãy xem lại hợp đồng mới rồi ký lại.',

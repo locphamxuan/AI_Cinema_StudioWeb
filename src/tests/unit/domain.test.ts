@@ -18,7 +18,7 @@ import {
   toContractTab,
 } from '@/lib/domain/contract';
 import { checkLegalProfile } from '@/lib/domain/legal-profile';
-import { canRetry, canSubmit } from '@/lib/domain/episode';
+import { canRetry, canSubmit, isClosedProject } from '@/lib/domain/episode';
 import { daysUntil, formatBytes, formatDate, formatVnd } from '@/lib/format';
 import { getConfig } from '@/lib/config';
 
@@ -46,10 +46,10 @@ describe('contract status → actions', () => {
   it('labels every status in Vietnamese', () => {
     expect(CONTRACT_STATUS_LABEL).toEqual({
       SENT: 'Chờ Studio ký',
-      STUDIO_SIGNED: 'Studio đã ký – chờ Admin',
-      ADMIN_COUNTERED: 'Admin đề xuất giá – chờ Studio',
+      STUDIO_SIGNED: 'Studio đã ký, chờ AI Cinema ký',
+      ADMIN_COUNTERED: 'AI Cinema đề xuất giá khác',
       SIGNED: 'Đã ký đủ',
-      SUPERSEDED: 'Đã thay thế',
+      SUPERSEDED: 'Đã thay bằng vòng mới',
     });
   });
 
@@ -208,24 +208,48 @@ describe('parseCostVnd', () => {
 
 describe('canSubmit', () => {
   it('needs a signed contract', () => {
-    expect(canSubmit(false, 'AWAITING_MEDIA')).toEqual({ allowed: false, reason: 'Hợp đồng chưa được ký đủ hai bên.' });
+    expect(canSubmit('DRAFT', false, 'AWAITING_MEDIA')).toEqual({ allowed: false, reason: 'Hợp đồng chưa được ký đủ hai bên.' });
   });
 
   it.each(['AWAITING_MEDIA', 'IN_REVIEW', 'CHANGES_REQUESTED'] as const)('accepts %s', (status) => {
-    expect(canSubmit(true, status)).toEqual({ allowed: true });
+    expect(canSubmit('IN_PRODUCTION', true, status)).toEqual({ allowed: true });
+    expect(canSubmit('UNDER_REVISION', true, status)).toEqual({ allowed: true });
   });
 
   it.each(['DRAFT', 'PROCESSING', 'APPROVED', 'PUBLISHED'] as const)('refuses %s', (status) => {
-    expect(canSubmit(true, status).allowed).toBe(false);
+    expect(canSubmit('IN_PRODUCTION', true, status).allowed).toBe(false);
+  });
+
+  it.each([
+    ['STOPPED', 'Dự án đã dừng, không nộp phim được nữa.'],
+    ['CANCELLED', 'Dự án đã huỷ, không nộp phim được nữa.'],
+    ['COMPLETED', 'Dự án đã hoàn tất, không cần nộp thêm phim.'],
+  ] as const)('refuses every delivery on a %s project', (project, reason) => {
+    expect(canSubmit(project, true, 'AWAITING_MEDIA')).toEqual({ allowed: false, reason });
+  });
+
+  it('says a stopped project is closed before anything about the contract', () => {
+    expect(canSubmit('STOPPED', false, 'AWAITING_MEDIA')).toEqual({ allowed: false, reason: 'Dự án đã dừng, không nộp phim được nữa.' });
   });
 });
 
 describe('canRetry', () => {
-  it('offers a new processing only for a failed delivery', () => {
-    expect(canRetry({ ingestStatus: 'FAILED' })).toBe(true);
-    expect(canRetry({ ingestStatus: 'READY' })).toBe(false);
-    expect(canRetry({ ingestStatus: 'TRANSCODING' })).toBe(false);
-    expect(canRetry(null)).toBe(false);
+  it('offers a new processing only for a failed delivery of a project in production', () => {
+    expect(canRetry('IN_PRODUCTION', { ingestStatus: 'FAILED' })).toBe(true);
+    expect(canRetry('UNDER_REVISION', { ingestStatus: 'FAILED' })).toBe(true);
+    expect(canRetry('IN_PRODUCTION', { ingestStatus: 'READY' })).toBe(false);
+    expect(canRetry('IN_PRODUCTION', null)).toBe(false);
+    expect(canRetry('STOPPED', { ingestStatus: 'FAILED' })).toBe(false);
+    expect(canRetry('CANCELLED', { ingestStatus: 'FAILED' })).toBe(false);
+  });
+});
+
+describe('isClosedProject', () => {
+  it('is true only for a stopped or cancelled project', () => {
+    expect(isClosedProject('STOPPED')).toBe(true);
+    expect(isClosedProject('CANCELLED')).toBe(true);
+    expect(isClosedProject('IN_PRODUCTION')).toBe(false);
+    expect(isClosedProject('COMPLETED')).toBe(false);
   });
 });
 

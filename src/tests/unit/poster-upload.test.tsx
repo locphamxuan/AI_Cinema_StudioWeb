@@ -22,6 +22,12 @@ beforeEach(() => {
 });
 
 describe('PosterUpload', () => {
+  it('hides the form and says why while the project does not take a poster yet', () => {
+    render(<PosterUpload projectId={PROJECT} poster={null} waitingNote="Gửi poster được khi hợp đồng đã ký đủ." />);
+    expect(screen.getByText(/Gửi poster được khi hợp đồng đã ký đủ/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Ảnh poster')).not.toBeInTheDocument();
+  });
+
   it('asks for a poster before one is sent, and sends the chosen image', async () => {
     const studioPoster = { fileName: 'poster.png', uploadedAt: '2026-11-22T03:00:00.000Z' };
     uploadPoster.mockResolvedValue({ ok: true, studioPoster });

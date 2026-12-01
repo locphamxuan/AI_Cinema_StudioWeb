@@ -35,7 +35,7 @@ test('splits the contracts into tabs by where each one stands', async ({ page })
   await openTab(page, 'Lịch sử báo giá');
   const rows = page.getByRole('table', { name: 'Lịch sử báo giá' }).getByRole('row');
   await expect(rows).toHaveCount(5);
-  await expect(rows.filter({ hasText: 'Đã thay thế' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Đã thay bằng vòng mới' })).toHaveCount(1);
 });
 
 test('refuses a file that is not a signature image before anything is sent', async ({ page }) => {
@@ -62,7 +62,7 @@ test('going back from the confirmation signs nothing', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(opener).toBeFocused();
-  await expect(card.getByText('Admin đề xuất giá – chờ Studio')).toBeVisible();
+  await expect(card.getByText('AI Cinema đề xuất giá khác')).toBeVisible();
 });
 
 test('signs the cost the Admin countered, which moves the contract to Đã ký đủ', async ({ page }) => {
@@ -85,7 +85,7 @@ test('signs the cost the Admin countered, which moves the contract to Đã ký �
   };
   expect(await saved('Bản đủ hai chữ ký')).toBe('hop-dong-du-chu-ky-AIC-2026-0B6F0C1E-R2.pdf');
   expect(await saved('Bản Studio đã ký')).toBe('hop-dong-studio-da-ky-AIC-2026-0B6F0C1E-R2.pdf');
-  expect(await saved('Bản Admin đã ký')).toBe('hop-dong-ai-cinema-da-ky-AIC-2026-0B6F0C1E-R2.pdf');
+  expect(await saved('Bản AI Cinema đã ký')).toBe('hop-dong-ai-cinema-da-ky-AIC-2026-0B6F0C1E-R2.pdf');
   expect(await saved('Tải hợp đồng chưa ký (PDF)')).toBe('hop-dong-chua-ky-AIC-2026-0B6F0C1E-R2.pdf');
 });
 
@@ -114,7 +114,7 @@ test('counters the Admin with another cost, which opens a new round', async ({ p
   await openTab(page, 'Chờ AI Cinema ký');
   const waiting = project(page, 'Hành trình ánh sáng');
   await expect(waiting.getByText(/Vòng 3/)).toBeVisible();
-  await expect(waiting.getByText('Studio đã ký – chờ Admin')).toBeVisible();
+  await expect(waiting.getByText('Studio đã ký, chờ AI Cinema ký')).toBeVisible();
 });
 
 test('signs the contract just received at its budget, after downloading it', async ({ page }) => {
@@ -128,7 +128,7 @@ test('signs the contract just received at its budget, after downloading it', asy
   await expect(page.getByRole('dialog')).toContainText('200.000.000 VND');
   await confirmSign(page, 'Ký hợp đồng');
   await openTab(page, 'Chờ AI Cinema ký');
-  await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký – chờ Admin')).toBeVisible();
+  await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký, chờ AI Cinema ký')).toBeVisible();
 });
 
 test('proposes a lower cost on the contract just received', async ({ page }) => {
@@ -143,7 +143,7 @@ test('proposes a lower cost on the contract just received', async ({ page }) => 
   await expect(page.getByRole('dialog')).toContainText('120.000.000 VND');
   await confirmSign(page, 'Ký hợp đồng');
   await openTab(page, 'Chờ AI Cinema ký');
-  await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký – chờ Admin')).toBeVisible();
+  await expect(project(page, 'Mùa hạ cuối').getByText('Studio đã ký, chờ AI Cinema ký')).toBeVisible();
 });
 
 test('a counter at the price the Admin already proposed is refused before anything is sent', async ({ page }) => {
@@ -190,7 +190,7 @@ test('a round the Admin signed before signature images is explained, and nothing
   await card.getByRole('button', { name: 'Đồng ý giá và ký' }).click();
   await confirmSign(page, 'Đồng ý giá và ký');
   await expect(project(page, 'Hành trình ánh sáng').getByRole('alert')).toContainText('thiếu ảnh chữ ký của bên kia');
-  await expect(project(page, 'Hành trình ánh sáng').getByText('Admin đề xuất giá – chờ Studio')).toBeVisible();
+  await expect(project(page, 'Hành trình ánh sáng').getByText('AI Cinema đề xuất giá khác')).toBeVisible();
 });
 
 test('the whole negotiation: sign the contract received, answer the Admin counter, sign it', async ({ page, request }) => {
@@ -208,7 +208,7 @@ test('the whole negotiation: sign the contract received, answer the Admin counte
   expect(countered.status()).toBe(204);
   await openTab(page, 'Cần ký');
   const offer = project(page, 'Mùa hạ cuối');
-  await expect(offer.getByText('Admin đề xuất giá – chờ Studio')).toBeVisible();
+  await expect(offer.getByText('AI Cinema đề xuất giá khác')).toBeVisible();
   await agree(offer);
   await offer.getByRole('button', { name: 'Đồng ý giá và ký' }).click();
   await expect(page.getByRole('dialog')).toContainText('170.000.000 VND');

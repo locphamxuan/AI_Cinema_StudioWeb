@@ -15,10 +15,10 @@ export interface AuthSession {
   user?: AuthUser;
 }
 
-export type ContractDocumentSide = 'ADMIN' | 'STUDIO' | 'FINAL';
+type ContractDocumentSide = 'ADMIN' | 'STUDIO' | 'FINAL';
 
 /** A signed copy of a round rendered by the system (metadata only; downloaded through /api/contracts/...). */
-export interface ContractDocument {
+interface ContractDocument {
   id: string;
   side: ContractDocumentSide;
   fileName: string;
@@ -60,7 +60,7 @@ export interface StudioLegalProfile extends StudioProfile {
 
 export type ContractStatus = 'SENT' | 'STUDIO_SIGNED' | 'ADMIN_COUNTERED' | 'SIGNED' | 'SUPERSEDED';
 
-export interface Person {
+interface Person {
   id: string;
   fullName: string;
 }
@@ -87,7 +87,8 @@ export interface Contract {
   documents?: ContractDocument[];
 }
 
-export type ProjectStatus = 'DRAFT' | 'ASSIGNED' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'CANCELLED';
+/** BE `ProjectStatus`: STOPPED is a project halted after its contract was signed, CANCELLED one ended before. */
+export type ProjectStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED';
 
 export interface ProjectSummary {
   id: string;
@@ -153,6 +154,11 @@ export interface StudioIdeaFile {
 export interface ProjectDetail {
   id: string;
   status: ProjectStatus;
+  /** Why and when AI Cinema stopped or cancelled the project; absent from an API that does not send them yet. */
+  stopReason?: string | null;
+  stoppedAt?: string | null;
+  cancelReason?: string | null;
+  cancelledAt?: string | null;
   ideaDescription: string;
   ideaFiles: StudioIdeaFile[];
   handedOffAt: string | null;

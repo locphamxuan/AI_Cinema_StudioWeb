@@ -1,17 +1,18 @@
-import Link from 'next/link';
-
 import { markAllNotificationsRead, openNotification } from '@/app/actions/notifications';
 import type { Paginated, PortalNotification } from '@/lib/api/types';
-import { portalPath } from '@/lib/domain/notification';
+import { notificationKind, portalPath, studioWording } from '@/lib/domain/notification';
 import { formatDateTime } from '@/lib/format';
+import { Pager } from './Pager';
 import { PendingButton } from './PendingButton';
 import { Badge, CARD, EmptyNote } from './ui';
 
 function NotificationItem({ item }: { item: PortalNotification }) {
   const target = portalPath(item.link);
+  const kind = notificationKind(item);
+  const { title: text, body } = studioWording(item);
   const title = (
     <span className={`text-sm ${item.readAt ? 'text-slate-800 dark:text-slate-200' : 'font-bold text-slate-900 dark:text-white'}`}>
-      {item.title}
+      {text}
     </span>
   );
   return (
@@ -19,10 +20,13 @@ function NotificationItem({ item }: { item: PortalNotification }) {
       <span className={`mt-1.5 size-2 shrink-0 rounded-full ${item.readAt ? 'bg-border' : 'bg-amber-500 dark:bg-amber-400'}`} aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          {title}
+          <span className="flex flex-wrap items-center gap-2">
+            {kind && <Badge tone={kind.tone}>{kind.tag}</Badge>}
+            {title}
+          </span>
           <span className="text-xs text-slate-500 dark:text-slate-400">{formatDateTime(item.createdAt)}</span>
         </div>
-        {item.body && <p className="whitespace-pre-line text-xs sm:text-sm text-slate-600 dark:text-slate-300">{item.body}</p>}
+        {body && <p className="whitespace-pre-line text-xs sm:text-sm text-slate-600 dark:text-slate-300">{body}</p>}
         {target && (
           <form action={openNotification}>
             <input type="hidden" name="notificationId" value={item.id} />
@@ -43,7 +47,6 @@ const pageHref = (page: number) => (page > 1 ? `/?notificationPage=${page}#notif
 export function NotificationList({ notifications, unread }: { notifications: Paginated<PortalNotification>; unread: number }) {
   const page = notifications.meta?.currentPage ?? 1;
   const pages = notifications.meta?.totalPages ?? 1;
-  const link = 'rounded-md border border-border bg-card px-3 py-1.5 text-sm font-semibold hover:bg-subtle';
   return (
     <section id="notifications" className={`${CARD} scroll-mt-6 p-6`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-white/[0.06]">
@@ -75,15 +78,7 @@ export function NotificationList({ notifications, unread }: { notifications: Pag
             : 'Chưa có thông báo.'}
         </EmptyNote>
       )}
-      {(pages > 1 || page > 1) && (
-        <nav aria-label="Phân trang thông báo" className="mt-4 flex items-center justify-between gap-3 text-sm">
-          {page > 1 ? <Link href={pageHref(page - 1)} className={link}>Trang trước</Link> : <span />}
-          <span className="text-muted tabular-nums">
-            Trang {page}/{Math.max(pages, page)}
-          </span>
-          {page < pages ? <Link href={pageHref(page + 1)} className={link}>Trang sau</Link> : <span />}
-        </nav>
-      )}
+      <Pager page={page} pages={pages} href={pageHref} label="Phân trang thông báo" className="mt-4" />
     </section>
   );
 }

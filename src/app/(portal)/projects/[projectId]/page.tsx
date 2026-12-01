@@ -3,9 +3,9 @@ import { ArrowLeft } from 'lucide-react';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { IdeaFiles } from '@/components/IdeaFiles';
 import { PosterUpload } from '@/components/PosterUpload';
-import { Badge, CARD, EmptyNote, ErrorCard, Facts, Guarded, PageTitle } from '@/components/ui';
+import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
-import { PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
+import { acceptsPoster, closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDateTime, formatVnd, languageLabel } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
@@ -15,12 +15,13 @@ async function Project({ projectId }: { projectId: string }) {
   const project = await (await pagePortal()).project(projectId);
   const signed = hasSignedContract(project.contracts);
   const latest = [...project.contracts].sort((a, b) => b.round - a.round)[0];
+  const closed = isClosedProject(project.status);
+  const closedNote = closedProjectNote(project);
   return (
     <>
       <PageTitle title={project.title} description={PROJECT_STATUS_LABEL[project.status] ?? project.status} />
-      {!signed && (
-        <ErrorCard message="Chỉ nộp phim được khi hợp đồng đủ hai chữ ký." />
-      )}
+      {closedNote && <InfoCard message={closedNote} />}
+      {!closed && !signed && <InfoCard message="Chỉ nộp phim được khi hợp đồng đủ hai chữ ký." />}
       <div className="grid gap-5 md:grid-cols-2">
         <section className={`${CARD} space-y-3.5 p-6`}>
           <h2 className="text-base font-bold">Thông tin dự án</h2>
@@ -55,7 +56,12 @@ async function Project({ projectId }: { projectId: string }) {
         </section>
       </div>
       <IdeaFiles projectId={project.id} files={project.ideaFiles ?? []} />
-      <PosterUpload projectId={project.id} poster={project.studioPoster ?? null} />
+      <PosterUpload
+        projectId={project.id}
+        poster={project.studioPoster ?? null}
+        closed={closed}
+        waitingNote={acceptsPoster(project.status) ? undefined : 'Gửi poster được khi hợp đồng đã ký đủ và dự án đang sản xuất.'}
+      />
       <section className={`${CARD} p-6`}>
         <h2 className="text-base font-bold">Kịch bản chính thức</h2>
         {project.finalScript ? (
@@ -74,7 +80,13 @@ async function Project({ projectId }: { projectId: string }) {
         {project.episodes.length ? (
           <div className="divide-y divide-border">
             {project.episodes.map((episode) => (
-              <EpisodeCard key={episode.id} projectId={project.id} episode={episode} contractSigned={signed} />
+              <EpisodeCard
+                key={episode.id}
+                projectId={project.id}
+                projectStatus={project.status}
+                episode={episode}
+                contractSigned={signed}
+              />
             ))}
           </div>
         ) : (

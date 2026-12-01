@@ -10,7 +10,7 @@ export function ProfileNotice({ missing }: { missing: LegalProfileField[] }) {
       <p className="font-semibold">Chưa ký được: hồ sơ pháp lý của Studio còn thiếu.</p>
       <p>Còn thiếu: {missing.map((field) => LEGAL_FIELD_LABEL[field]).join(', ')}.</p>
       {onlyAdmin ? (
-        <p>Người đại diện do Admin AI Cinema nhập. Vui lòng liên hệ Admin để bổ sung.</p>
+        <p>Người đại diện do AI Cinema nhập. Vui lòng liên hệ AI Cinema để bổ sung.</p>
       ) : (
         <Link href="/profile" className="inline-flex font-semibold underline underline-offset-2">
           Hoàn thiện hồ sơ pháp lý

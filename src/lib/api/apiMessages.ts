@@ -20,6 +20,7 @@ const VALUES: Record<string, string> = {
   IN_PRODUCTION: 'Đang sản xuất',
   COMPLETED: 'Hoàn tất',
   UNDER_REVISION: 'Đang sửa tập',
+  STOPPED: 'Đã dừng',
   CANCELLED: 'Đã huỷ',
   AWAITING_MEDIA: 'Chờ Studio giao',
   PROCESSING: 'Đang xử lý video',
@@ -38,7 +39,7 @@ const VALUES: Record<string, string> = {
   FINAL: 'Kịch bản chính thức',
   SENT: 'Đã gửi Studio',
   STUDIO_SIGNED: 'Studio đã ký',
-  ADMIN_COUNTERED: 'Admin đề xuất giá mới',
+  ADMIN_COUNTERED: 'AI Cinema đề xuất giá mới',
   SIGNED: 'Đã ký đủ hai bên',
   SUPERSEDED: 'Đã thay bằng bản mới',
   OPEN: 'Đang mở',
@@ -50,7 +51,7 @@ const VALUES: Record<string, string> = {
   bankAccount: 'số tài khoản',
   bankName: 'ngân hàng',
   representativeTitle: 'chức vụ người đại diện',
-  contactName: 'người đại diện (Admin nhập)',
+  contactName: 'người đại diện (AI Cinema nhập)',
   'add a season': 'thêm mùa phim',
   'add an episode': 'thêm tập',
   'add idea files': 'thêm tệp ý tưởng',
@@ -89,7 +90,7 @@ const valueOf = (value: string) =>
     .join('');
 
 /** The Vietnamese wording of one API message, or undefined when there is none. */
-export function vietnameseApiMessage(message: string): string | undefined {
+function vietnameseApiMessage(message: string): string | undefined {
   const text = message.trim().replace(/\.$/, '');
   const exact = EXACT.get(text);
   if (exact) return exact;
