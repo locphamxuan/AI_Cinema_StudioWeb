@@ -88,7 +88,7 @@ export interface Contract {
 }
 
 /** BE `ProjectStatus`: STOPPED is a project halted after its contract was signed, CANCELLED one ended before. */
-export type ProjectStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED';
+export type ProjectStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED' | 'REMOVED';
 
 export interface ProjectSummary {
   id: string;

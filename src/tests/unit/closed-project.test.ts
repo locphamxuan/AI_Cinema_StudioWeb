@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closedProjectNote } from '@/lib/domain/episode';
+import { canSubmit, closedProjectNote, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 
 describe('closedProjectNote', () => {
   it('says nothing for an open project', () => {
@@ -22,5 +22,15 @@ describe('closedProjectNote', () => {
     expect(closedProjectNote({ status: 'STOPPED' })).toBe(
       'AI Cinema đã dừng dự án này. Studio không nộp phim hay poster cho dự án này nữa.',
     );
+  });
+});
+
+describe('a film taken off the platform (REMOVED)', () => {
+  it('is labelled Đã gỡ and takes no film any more', () => {
+    expect(PROJECT_STATUS_LABEL.REMOVED).toBe('Đã gỡ');
+    expect(canSubmit('REMOVED', true, 'AWAITING_MEDIA')).toEqual({
+      allowed: false,
+      reason: 'Phim đã được gỡ khỏi nền tảng, không nộp phim được nữa.',
+    });
   });
 });

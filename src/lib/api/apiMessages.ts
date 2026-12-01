@@ -22,6 +22,7 @@ const VALUES: Record<string, string> = {
   UNDER_REVISION: 'Đang sửa tập',
   STOPPED: 'Đã dừng',
   CANCELLED: 'Đã huỷ',
+  REMOVED: 'Đã gỡ',
   AWAITING_MEDIA: 'Chờ Studio giao',
   PROCESSING: 'Đang xử lý video',
   IN_REVIEW: 'Chờ duyệt',
