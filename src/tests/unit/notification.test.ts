@@ -20,17 +20,19 @@ describe('notifications for the studio', () => {
     expect(
       studioWording({ type: 'CONTENT_CHANGES_REQUESTED', title: 'Reviewer yêu cầu sửa tập 1 của phim "A"', body: 'Sửa theo góp ý' }),
     ).toEqual({ title: 'AI Cinema yêu cầu sửa tập 1 của phim "A"', body: 'Sửa theo góp ý' });
-    expect(studioWording({ type: 'EPISODE_OVERDUE', title: 'Trễ', body: 'Studio phải giao tập này trước ngày 2026-11-20.' }).body).toBe(
-      'Studio phải giao tập này trước ngày 20/11/2026.',
+    expect(studioWording({ type: 'EPISODE_OVERDUE', title: 'Trễ', body: 'Hãng phim phải giao tập này trước ngày 2026-11-20.' }).body).toBe(
+      'Hãng phim phải giao tập này trước ngày 20/11/2026.',
     );
+    expect(studioWording({ type: 'CONTRACT_UPDATED', title: 'Quản trị viên AI Cinema đã ký', body: null })).toEqual({ title: 'AI Cinema đã ký', body: null });
     expect(studioWording({ type: 'CONTRACT_UPDATED', title: 'Admin AI Cinema đã ký', body: null })).toEqual({ title: 'AI Cinema đã ký', body: null });
+    expect(studioWording({ type: 'SCRIPT_UPDATED', title: 'Quản lý nội dung đã gửi hợp đồng', body: null }).title).toBe('AI Cinema đã gửi hợp đồng');
   });
 
   it('gives the reason of a stopped project and speaks to the studio about a dead link', () => {
     expect(studioWording({ type: 'PROJECT_CANCELLED', title: 'x', body: 'Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'PROJECT_STOPPED', title: 'x', body: 'Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'PROJECT_STOPPED', title: 'x', body: 'Lý do: Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
-    expect(studioWording({ type: 'HLS_LINK_DEAD', title: 'x', body: 'HTTP 404. Hãy nhờ studio sửa link hoặc giao lại tập.' }).body).toBe(
+    expect(studioWording({ type: 'HLS_LINK_DEAD', title: 'x', body: 'HTTP 404. Hãy nhờ hãng phim sửa link hoặc giao lại tập.' }).body).toBe(
       'Link phim của tập này không mở được nữa. Hãy sửa link hoặc nộp lại tập.',
     );
   });
