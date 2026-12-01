@@ -8,7 +8,6 @@ const actOnContract = vi.fn(async () => ({}));
 vi.mock('@/app/actions/contracts', () => ({ actOnContract: (...args: unknown[]) => actOnContract(...(args as [])) }));
 const retryDelivery = vi.fn();
 vi.mock('@/app/actions/deliveries', () => ({ retryDelivery: (...args: unknown[]) => retryDelivery(...args) }));
-
 import { ContractRound } from '@/components/ContractRound';
 import { EpisodeCard } from '@/components/EpisodeCard';
 
@@ -33,9 +32,11 @@ const contract = (over: Partial<Contract>): Contract => ({
 
 const episode = (over: Partial<PortalEpisode>): PortalEpisode => ({
   id: 'e1',
+  seasonNumber: 1,
   episodeNumber: 1,
   title: 'Mở đầu',
-  synopsis: null,
+  script: null,
+  scriptFiles: [],
   status: 'CHANGES_REQUESTED',
   targetDurationSeconds: 120,
   deliveryDeadline: '2099-01-01T00:00:00.000Z',

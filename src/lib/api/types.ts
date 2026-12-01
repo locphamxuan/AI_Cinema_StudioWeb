@@ -59,6 +59,13 @@ export interface StudioLegalProfile extends StudioProfile {
 }
 
 export type ContractStatus = 'SENT' | 'STUDIO_SIGNED' | 'ADMIN_COUNTERED' | 'SIGNED' | 'SUPERSEDED';
+export type MovieProjectType = 'FEATURE_FILM' | 'EPISODIC_SERIES' | 'MULTI_SEASON';
+
+export const MOVIE_PROJECT_TYPE_LABEL: Record<MovieProjectType, string> = {
+  FEATURE_FILM: 'Phim trọn bộ',
+  EPISODIC_SERIES: 'Phim nhiều tập',
+  MULTI_SEASON: 'Phim nhiều mùa',
+};
 
 interface Person {
   id: string;
@@ -92,6 +99,7 @@ export type ProjectStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REV
 
 export interface ProjectSummary {
   id: string;
+  projectType: MovieProjectType | null;
   status: ProjectStatus;
   handedOffAt: string | null;
   title: string;
@@ -125,9 +133,17 @@ export interface Delivery {
 
 export interface PortalEpisode {
   id: string;
+  seasonNumber: number;
   episodeNumber: number;
   title: string;
-  synopsis: string | null;
+  script: string | null;
+  scriptFiles: {
+    id: string;
+    fileName: string;
+    version: number;
+    sizeBytes: number;
+    createdAt: string;
+  }[];
   status: EpisodeStatus;
   targetDurationSeconds: number;
   deliveryDeadline: string | null;
@@ -153,6 +169,7 @@ export interface StudioIdeaFile {
 
 export interface ProjectDetail {
   id: string;
+  projectType: MovieProjectType | null;
   status: ProjectStatus;
   /** Why and when AI Cinema stopped or cancelled the project; absent from an API that does not send them yet. */
   stopReason?: string | null;
@@ -163,9 +180,9 @@ export interface ProjectDetail {
   ideaFiles: StudioIdeaFile[];
   handedOffAt: string | null;
   title: string;
+  seasonCount: number;
   synopsis: string | null;
   ageRating: string | null;
-  finalScript: { version: number; content: string } | null;
   studioPoster: StudioPoster | null;
   contracts: Contract[];
   episodes: PortalEpisode[];
