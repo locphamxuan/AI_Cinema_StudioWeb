@@ -13,4 +13,4 @@ export const loadNotifications = cache(async (page: number) => (await pagePortal
 export const loadUnreadCount = cache(async () => (await pagePortal()).unreadCount());
 
 /** Notifications per page of the overview. */
-export const NOTIFICATION_PAGE_SIZE = 10;
+const NOTIFICATION_PAGE_SIZE = 10;

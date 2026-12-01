@@ -4,12 +4,12 @@ import { Badge, BUTTON, type Tone } from './ui';
 import { RetryDeliveryButton } from './RetryDeliveryButton';
 import { canRetry, canSubmit, EPISODE_STATUS_LABEL, INGEST_STATUS_LABEL } from '@/lib/domain/episode';
 import { daysUntil, formatDate, formatDateTime, formatDuration } from '@/lib/format';
-import type { EpisodeStatus, PortalEpisode } from '@/lib/api/types';
+import type { EpisodeStatus, PortalEpisode, ProjectStatus } from '@/lib/api/types';
 import { inVietnamese } from '@/lib/api/apiMessages';
 
 const TONE: Partial<Record<EpisodeStatus, Tone>> = {
   AWAITING_MEDIA: 'action',
-  CHANGES_REQUESTED: 'danger',
+  CHANGES_REQUESTED: 'action',
   PROCESSING: 'waiting',
   IN_REVIEW: 'waiting',
   APPROVED: 'done',
@@ -27,9 +27,19 @@ function Deadline({ iso, open }: { iso: string | null; open: boolean }) {
   return <span className={open && days !== null && days < 0 ? 'text-red-600 dark:text-red-300' : ''}>{formatDate(iso)}{note}</span>;
 }
 
-/** An episode the studio owes: deadline, state, its latest delivery and what the Content Manager asked to change. */
-export function EpisodeCard({ projectId, episode, contractSigned }: { projectId: string; episode: PortalEpisode; contractSigned: boolean }) {
-  const check = canSubmit(contractSigned, episode.status);
+/** An episode the studio owes: deadline, state, its latest delivery and what AI Cinema asked to change. */
+export function EpisodeCard({
+  projectId,
+  projectStatus,
+  episode,
+  contractSigned,
+}: {
+  projectId: string;
+  projectStatus: ProjectStatus;
+  episode: PortalEpisode;
+  contractSigned: boolean;
+}) {
+  const check = canSubmit(projectStatus, contractSigned, episode.status);
   const delivery = episode.latestDelivery;
   const deadline = episode.deliveryDeadline ?? episode.dueDate;
   return (
@@ -51,14 +61,14 @@ export function EpisodeCard({ projectId, episode, contractSigned }: { projectId:
             {formatDateTime(delivery.createdAt)}
           </p>
           {delivery.failureReason && <p className="mt-1 text-red-600 dark:text-red-300">Lỗi xử lý: {inVietnamese(delivery.failureReason, 'Xử lý video không thành công. Hãy xử lý lại hoặc nộp bản khác.')}</p>}
-          {canRetry(delivery) && <RetryDeliveryButton mediaAssetId={delivery.id} version={delivery.version} />}
+          {canRetry(projectStatus, delivery) && <RetryDeliveryButton mediaAssetId={delivery.id} version={delivery.version} />}
         </div>
       ) : (
         <p className="text-sm text-muted">Chưa có bản nộp nào.</p>
       )}
       {delivery?.changeRequest && (
-        <div className="space-y-1.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm dark:border-red-500/30 dark:bg-red-500/10">
-          <p className="flex items-center gap-1.5 font-semibold text-red-700 dark:text-red-300">
+        <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
+          <p className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
             AI Cinema yêu cầu sửa ({formatDateTime(delivery.changeRequest.createdAt)})
           </p>
           <p className="whitespace-pre-line">{delivery.changeRequest.comments || 'Không có ghi chú.'}</p>

@@ -88,7 +88,7 @@ export function ContractActions({
 
   // Signing at the ceiling needs one: an unfunded or fully committed budget leaves nothing to sign for (409 at the API).
   if (actions.includes('propose') && budgetVnd <= 0) {
-    return <ErrorCard message="Dự án chưa còn ngân sách sản xuất để ký hợp đồng này. Vui lòng liên hệ Admin AI Cinema bổ sung ngân sách." />;
+    return <ErrorCard message="Dự án chưa còn ngân sách sản xuất để ký hợp đồng này. Vui lòng liên hệ AI Cinema để bổ sung ngân sách." />;
   }
   const needsCost = mode === 'counter' || (mode === 'propose' && priceMode === 'lower');
   const parsedCost = parseCostVnd(cost);

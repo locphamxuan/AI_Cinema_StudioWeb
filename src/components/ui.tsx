@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
 import { describeError } from '@/lib/api/http';
 
@@ -14,6 +14,16 @@ export function ErrorCard({ message }: { message: string }) {
   return (
     <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="break-words font-medium">{message}</span>
+    </div>
+  );
+}
+
+/** Something the studio should know (a step it cannot take yet, a closed project): not an error of its own. */
+export function InfoCard({ message }: { message: string }) {
+  return (
+    <div role="status" className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+      <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="break-words font-medium">{message}</span>
     </div>
   );

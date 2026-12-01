@@ -75,7 +75,7 @@ export function ContractRound({
           <dd className="inline font-medium">{signedAt(contract.studioSignedAt)}</dd>
         </div>
         <div>
-          <dt className="inline text-muted">Chữ ký Admin: </dt>
+          <dt className="inline text-muted">Chữ ký AI Cinema: </dt>
           <dd className="inline font-medium">{signedAt(contract.adminSignedAt, contract.adminSignedBy?.fullName)}</dd>
         </div>
       </dl>
