@@ -3,7 +3,7 @@
 import { useActionState, useCallback, useRef, useState } from 'react';
 import { PenLine } from 'lucide-react';
 import { actOnContract, type ContractActionState } from '@/app/actions/contracts';
-import { checkNewCost, checkWithinBudget, parseCostVnd, type ContractAction } from '@/lib/domain/contract';
+import { checkNewCost, parseCostVnd, type ContractAction } from '@/lib/domain/contract';
 import { formatBytes, formatVnd } from '@/lib/format';
 import { ConfirmDialog } from './ConfirmDialog';
 import { SignatureField } from './SignatureField';
@@ -27,8 +27,8 @@ const CONFIRM_NOTE: Record<ContractAction, string> = {
   counter: 'Giá này được gửi cho AI Cinema; AI Cinema sẽ ký đồng ý hoặc đề xuất lại.',
 };
 
-/** On the contract it was sent, the studio signs at the budget or asks for less. */
-type PriceMode = 'budget' | 'lower';
+/** On the contract it was sent, the studio signs at the offered value or proposes another price, higher or lower. */
+type PriceMode = 'budget' | 'other';
 
 function CostField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const parsed = value ? parseCostVnd(value) : null;
@@ -90,7 +90,7 @@ export function ContractActions({
   if (actions.includes('propose') && budgetVnd <= 0) {
     return <ErrorCard message="Dự án chưa còn ngân sách sản xuất để ký hợp đồng này. Vui lòng liên hệ AI Cinema để bổ sung ngân sách." />;
   }
-  const needsCost = mode === 'counter' || (mode === 'propose' && priceMode === 'lower');
+  const needsCost = mode === 'counter' || (mode === 'propose' && priceMode === 'other');
   const parsedCost = parseCostVnd(cost);
   const signedCost = mode === 'sign' ? adminCost : mode === 'propose' && priceMode === 'budget' ? budgetVnd : null;
 
@@ -101,8 +101,6 @@ export function ContractActions({
     if (!form?.reportValidity()) return;
     if (!file) return setProblem('Vui lòng chọn ảnh chữ ký của Studio.');
     if (needsCost && !parsedCost.ok) return setProblem(parsedCost.message);
-    const overBudget = needsCost && parsedCost.ok ? checkWithinBudget(parsedCost.value, budgetVnd) : null;
-    if (overBudget) return setProblem(overBudget);
     const unchanged = mode === 'counter' && parsedCost.ok ? checkNewCost(parsedCost.value, adminCost) : null;
     if (unchanged) return setProblem(unchanged);
     setProblem(null);
@@ -155,7 +153,7 @@ export function ContractActions({
       )}
       {mode === 'propose' && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Giá Studio ký">
-          {(['budget', 'lower'] as const).map((option) => (
+          {(['budget', 'other'] as const).map((option) => (
             <button
               key={option}
               type="button"
@@ -163,7 +161,7 @@ export function ContractActions({
               aria-pressed={priceMode === option}
               className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white dark:aria-pressed:text-slate-900`}
             >
-              {option === 'budget' ? `Ký đúng ngân sách ${formatVnd(budgetVnd)}` : 'Đề xuất giá thấp hơn'}
+              {option === 'budget' ? `Ký đúng giá đề nghị ${formatVnd(budgetVnd)}` : 'Đề xuất giá khác'}
             </button>
           ))}
         </div>

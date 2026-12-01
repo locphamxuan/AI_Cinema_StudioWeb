@@ -90,12 +90,6 @@ export function checkSignatureSize(width: number, height: number): string | null
   return null;
 }
 
-/** A quote above the budget ceiling is refused by the API too; saying it here spares a round trip. */
-export function checkWithinBudget(cost: number, budgetVnd: number): string | null {
-  if (cost <= budgetVnd) return null;
-  return `Giá đề xuất vượt ngân sách tối đa ${new Intl.NumberFormat('vi-VN').format(budgetVnd)} VND.`;
-}
-
 /** A counter-offer at the price already on the table changes nothing: the API refuses it, so it is said here first. */
 export function checkNewCost(cost: number, current: number | null): string | null {
   if (current === null || cost !== current) return null;

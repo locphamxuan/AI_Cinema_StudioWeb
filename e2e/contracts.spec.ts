@@ -133,7 +133,7 @@ test('signs the contract just received at its budget, after downloading it', asy
 
 test('proposes a lower cost on the contract just received', async ({ page }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await card.getByRole('button', { name: 'Đề xuất giá thấp hơn' }).click();
+  await card.getByRole('button', { name: 'Đề xuất giá khác' }).click();
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('1500');
   await expect(card.getByText('Giá phải tròn nghìn đồng, ví dụ 170.000.000.')).toBeVisible();
   await agree(card);
@@ -195,7 +195,7 @@ test('a round the Admin signed before signature images is explained, and nothing
 
 test('the whole negotiation: sign the contract received, answer the Admin counter, sign it', async ({ page, request }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await card.getByRole('button', { name: 'Đề xuất giá thấp hơn' }).click();
+  await card.getByRole('button', { name: 'Đề xuất giá khác' }).click();
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('180.000.000');
   await agree(card);
   await card.getByRole('button', { name: 'Ký hợp đồng' }).click();

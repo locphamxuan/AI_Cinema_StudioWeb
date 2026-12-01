@@ -169,21 +169,21 @@ describe('ContractRound', () => {
     expect(screen.getByRole('dialog', { name: 'Ký hợp đồng với chữ ký này?' })).toHaveTextContent('200.000.000 VND');
   });
 
-  it('refuses a lower price that is in fact above the budget', async () => {
+  it('lets the studio propose a price above the offered value', async () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     render(card(sent));
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá thấp hơn' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
     await attachSignature();
     await userEvent.type(screen.getByPlaceholderText('Ví dụ: 170.000.000'), '250000000');
     await userEvent.click(screen.getByRole('button', { name: 'Ký hợp đồng' }));
-    expect(screen.getByText('Giá đề xuất vượt ngân sách tối đa 200.000.000 VND.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Ký hợp đồng với chữ ký này?' })).toHaveTextContent('250.000.000 VND');
   });
 
   it('asks for confirmation when Enter is pressed in the cost field, and sends only once confirmed', async () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     actOnContract.mockClear();
     render(card(sent));
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá thấp hơn' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
     await attachSignature();
     const cost = screen.getByPlaceholderText('Ví dụ: 170.000.000');
     await userEvent.type(cost, '120000000');

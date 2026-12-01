@@ -112,7 +112,7 @@ describe('actOnContract', () => {
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'lower', costVnd: '1500', agree: 'on' }, signature()),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '1500', agree: 'on' }, signature()),
     );
     expect(state.error).toBe('Giá phải tròn nghìn đồng, ví dụ 170.000.000.');
     expect(fetchMock).not.toHaveBeenCalled();
@@ -176,13 +176,13 @@ describe('actOnContract', () => {
     );
   });
 
-  it('proposes a lower cost and reports the API refusal', async () => {
+  it('proposes another cost and reports the API refusal', async () => {
     signedIn();
     const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => json({ error: { code: 'CONFLICT', message: 'This project already has a contract' } }, 409));
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'lower', costVnd: '170.000.000', agree: 'on' }, signature()),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '170.000.000', agree: 'on' }, signature()),
     );
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/propose');
     const sent = fetchMock.mock.calls[0][1]?.body as FormData;
