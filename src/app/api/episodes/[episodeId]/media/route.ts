@@ -11,7 +11,7 @@ import { mutationToken } from '@/lib/session/server';
 export async function POST(request: NextRequest, context: { params: Promise<{ episodeId: string }> }) {
   const { episodeId } = await context.params;
   if (!UUID.test(episodeId)) return fail(400, 'Mã tập không hợp lệ.');
-  if (!sameOrigin(request)) return fail(400, 'Yêu cầu không đến từ Studio Web.');
+  if (!sameOrigin(request)) return fail(400, 'Yêu cầu không đến từ Cổng hãng phim.');
 
   const token = await mutationToken();
   if (!token) return fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');

@@ -37,8 +37,11 @@ export function notificationKind(item: Pick<PortalNotification, 'type' | 'title'
 /** "2026-11-20" in a sentence of the API → "20/11/2026". */
 const isoDays = (text: string) => text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1');
 
-/** The platform staff are "AI Cinema" on every studio screen, whoever of them acted. */
-const asAiCinema = (text: string) => text.replace(/\b(?:Reviewer|Content Manager|Admin)(?: AI Cinema)?\b/g, 'AI Cinema');
+/** The platform staff are "AI Cinema" on every studio screen, whoever of them acted (English or Vietnamese role names). */
+const asAiCinema = (text: string) =>
+  text
+    .replace(/\b(?:Reviewer|Content Manager|Admin)(?: AI Cinema)?\b/g, 'AI Cinema')
+    .replace(/(?:Quản lý nội dung|Quản trị viên)(?: AI Cinema)?/g, 'AI Cinema');
 
 /**
  * A safety net over the API wording, which already names the staff "AI Cinema" since 30/11/2026 (older rows do not).

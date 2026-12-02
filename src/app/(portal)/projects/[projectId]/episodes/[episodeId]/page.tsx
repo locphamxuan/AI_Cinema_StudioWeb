@@ -7,7 +7,7 @@ import { canSubmit, EPISODE_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDate, formatDuration } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
-export const metadata = { title: 'Nộp phim - Studio Web' };
+export const metadata = { title: 'Nộp phim - Cổng hãng phim' };
 
 async function Submit({ projectId, episodeId }: { projectId: string; episodeId: string }) {
   const project = await (await pagePortal()).project(projectId);

@@ -4,7 +4,7 @@ import { PosterWall } from '@/components/PosterWall';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { getConfig } from '@/lib/config';
 
-export const metadata = { title: 'Đăng nhập - Studio Web' };
+export const metadata = { title: 'Đăng nhập - Cổng hãng phim' };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ expired?: string }> }) {
   const { expired } = await searchParams;
@@ -21,14 +21,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Film className="size-5" aria-hidden="true" />
           </span>
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Studio Web</h1>
-            <p className="text-sm leading-relaxed text-muted">Dành cho Studio đối tác của AI Cinema</p>
+            <h1 className="text-2xl font-semibold tracking-tight">Cổng hãng phim</h1>
+            <p className="text-sm leading-relaxed text-muted">Dành cho Hãng phim đối tác của AI Cinema</p>
           </div>
         </div>
         <LoginForm notice={notice} />
         <p className="text-center text-xs leading-relaxed text-muted">Quên mật khẩu? Liên hệ AI Cinema.</p>
         <div className="border-t border-border pt-4 text-center text-sm">
-          <span className="text-muted">Không phải tài khoản Studio? </span>
+          <span className="text-muted">Không phải tài khoản Hãng phim? </span>
           <a href={getConfig().webLoginUrl} className="font-semibold text-foreground underline underline-offset-2 hover:opacity-80">
             Quay lại đăng nhập AI Cinema
           </a>

@@ -32,7 +32,7 @@ export default async function PortalLayout({ children }: Readonly<{ children: Re
   ]);
 
   const accountId = (await cookies()).get(COOKIE.account)?.value ?? null;
-  const studioName = studio?.name ?? 'Studio';
+  const studioName = studio?.name ?? 'Hãng phim';
   const contactLabel = studio?.contactName ?? studio?.email ?? null;
   const waitingContracts = contracts.filter(needsStudio).length;
   const producingProjects = projects.filter((p) => p.status === 'IN_PRODUCTION').length;

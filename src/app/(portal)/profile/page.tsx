@@ -3,7 +3,7 @@ import { Badge, CARD, Facts, Guarded, PageTitle } from '@/components/ui';
 import { LEGAL_FIELD_LABEL } from '@/lib/domain/legal-profile';
 import { loadProfile } from '@/lib/session/portal-data';
 
-export const metadata = { title: 'Hồ sơ pháp lý - Studio Web' };
+export const metadata = { title: 'Hồ sơ pháp lý - Cổng hãng phim' };
 
 async function Profile() {
   const profile = await loadProfile();
@@ -16,7 +16,7 @@ async function Profile() {
         </div>
         <Facts
           items={[
-            ['Tên Studio', profile.name],
+            ['Tên Hãng phim', profile.name],
             ['Email nhận hợp đồng', profile.email ?? '-'],
             ['Người đại diện', profile.contactName ?? 'Chưa có'],
             ['Điện thoại', profile.phone ?? '-'],
@@ -30,7 +30,7 @@ async function Profile() {
         )}
       </section>
       <section className={`${CARD} space-y-4 p-5`}>
-        <h2 className="text-base font-semibold">Studio tự điền</h2>
+        <h2 className="text-base font-semibold">Hãng phim tự điền</h2>
         <ProfileForm profile={profile} />
       </section>
     </div>
@@ -40,7 +40,7 @@ async function Profile() {
 export default function ProfilePage() {
   return (
     <>
-      <PageTitle title="Hồ sơ pháp lý" description="Thông tin Studio (Bên B) in trên hợp đồng. Điền đủ thì mới ký được." />
+      <PageTitle title="Hồ sơ pháp lý" description="Thông tin Hãng phim (Bên B) in trên hợp đồng. Điền đủ thì mới ký được." />
       <Guarded load={() => Profile()} />
     </>
   );

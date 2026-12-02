@@ -29,7 +29,7 @@ function showContracts(tab: ContractTab, notice: ContractNotice): never {
 /**
  * One form for the three moves of the studio on a contract round; `action` says which. Each carries the studio's
  * signature image, which the system draws into the contract. Signing the contract it was sent (`propose`) carries a
- * cost only when the studio asks for less than the budget (`priceMode=lower`).
+ * cost only when the studio proposes another price than the offered value (`priceMode=other`).
  */
 export async function actOnContract(_previous: ContractActionState, form: FormData): Promise<ContractActionState> {
   const contractId = String(form.get('contractId') ?? '');
@@ -41,7 +41,7 @@ export async function actOnContract(_previous: ContractActionState, form: FormDa
   if (!signature.ok) return { error: signature.message };
 
   let cost: number | undefined;
-  const named = action === 'counter' || (action === 'propose' && form.get('priceMode') === 'lower');
+  const named = action === 'counter' || (action === 'propose' && form.get('priceMode') === 'other');
   if (named) {
     const parsed = parseCostVnd(String(form.get('costVnd') ?? ''));
     if (!parsed.ok) return { error: parsed.message };

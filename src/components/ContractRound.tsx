@@ -13,11 +13,11 @@ import {
 import { formatDateTime, formatVnd } from '@/lib/format';
 import type { LegalProfileField } from '@/lib/api/types';
 
-const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Studio' };
+const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Hãng phim' };
 
 const SIGNING_STEPS = [
   'Tải hợp đồng về, đọc kỹ tên phim, danh sách tập, hạn giao và ngân sách.',
-  'Chọn ảnh chữ ký của Studio.',
+  'Chọn ảnh chữ ký của Hãng phim.',
   'Bấm ký. Chữ ký được đặt vào ô Bên B, sau đó AI Cinema ký Bên A.',
 ];
 
@@ -71,7 +71,7 @@ export function ContractRound({
 
       <dl className="grid gap-1 text-xs sm:grid-cols-2">
         <div>
-          <dt className="inline text-muted">Chữ ký Studio: </dt>
+          <dt className="inline text-muted">Chữ ký Hãng phim: </dt>
           <dd className="inline font-medium">{signedAt(contract.studioSignedAt)}</dd>
         </div>
         <div>

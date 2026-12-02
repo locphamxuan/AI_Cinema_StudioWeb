@@ -16,7 +16,7 @@ import {
   loadUnreadCount,
 } from '@/lib/session/portal-data';
 
-export const metadata = { title: 'Tổng quan - Studio Web' };
+export const metadata = { title: 'Tổng quan - Cổng hãng phim' };
 
 async function Overview({ notificationPage }: { notificationPage: number }) {
   const [studio, contracts, projects, notifications, { unread }, profile] = await Promise.all([
@@ -42,7 +42,7 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">Xin chào, {studio.name}</h1>
-          {todo > 0 && <p className="text-sm text-muted">Có {todo} hợp đồng đang chờ Studio ký.</p>}
+          {todo > 0 && <p className="text-sm text-muted">Có {todo} hợp đồng đang chờ Hãng phim ký.</p>}
         </div>
         {todo > 0 && (
           <Link href="/contracts?tab=todo" className={BUTTON}>
@@ -55,8 +55,8 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
 
       <StatTiles
         tiles={[
-          { stage: 'todo', label: 'Cần Studio ký', value: todo, note: `trong ${groups.length} dự án có hợp đồng`, href: '/contracts?tab=todo' },
-          { stage: 'waiting', label: 'Chờ AI Cinema ký', value: waiting, note: 'Studio đã ký, chờ AI Cinema ký', href: '/contracts?tab=waiting' },
+          { stage: 'todo', label: 'Cần Hãng phim ký', value: todo, note: `trong ${groups.length} dự án có hợp đồng`, href: '/contracts?tab=todo' },
+          { stage: 'waiting', label: 'Chờ AI Cinema ký', value: waiting, note: 'Hãng phim đã ký, chờ AI Cinema ký', href: '/contracts?tab=waiting' },
           { stage: 'signed', label: 'Đã ký đủ', value: signed, note: 'Đủ chữ ký hai bên', href: '/contracts?tab=signed' },
           {
             stage: 'producing',
@@ -72,7 +72,7 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
         <ContractProgress
           signedValueVnd={signedValueVnd}
           parts={[
-            { stage: 'todo', label: 'Cần Studio ký', value: todo },
+            { stage: 'todo', label: 'Cần Hãng phim ký', value: todo },
             { stage: 'waiting', label: 'Chờ AI Cinema ký', value: waiting },
             { stage: 'signed', label: 'Đã ký đủ', value: signed },
           ]}

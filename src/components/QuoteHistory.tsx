@@ -3,7 +3,7 @@ import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, documentHref } from '@/lib
 import { formatDateTime, formatVnd } from '@/lib/format';
 import type { Contract } from '@/lib/api/types';
 
-const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Studio' };
+const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Hãng phim' };
 
 /** Every quote of every round as one table, newest first: the price history of the negotiations. */
 export function QuoteHistory({ rounds }: { rounds: Contract[] }) {

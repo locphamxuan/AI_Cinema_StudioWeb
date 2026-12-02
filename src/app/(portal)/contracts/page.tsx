@@ -15,16 +15,16 @@ import {
 } from '@/lib/domain/contract';
 import { loadContracts, loadProfile } from '@/lib/session/portal-data';
 
-export const metadata = { title: 'Hợp đồng - Studio Web' };
+export const metadata = { title: 'Hợp đồng - Cổng hãng phim' };
 
 /** Cards per page: a project to sign takes room for its form, the others are compact. */
 const PAGE_SIZE: Record<ContractTab, number> = { todo: 3, waiting: 6, signed: 6, history: 10 };
 
 const EMPTY: Record<ContractTab, string> = {
-  todo: 'Không có hợp đồng nào chờ Studio ký.',
+  todo: 'Không có hợp đồng nào chờ Hãng phim ký.',
   waiting: 'Không có hợp đồng nào đang chờ AI Cinema ký.',
   signed: 'Chưa có hợp đồng nào đủ chữ ký hai bên.',
-  history: 'AI Cinema chưa gửi hợp đồng nào cho Studio.',
+  history: 'AI Cinema chưa gửi hợp đồng nào cho Hãng phim.',
 };
 
 async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
@@ -91,7 +91,7 @@ export default async function ContractsPage({
   const notice = toContractNotice(params.notice);
   return (
     <>
-      <PageTitle title="Hợp đồng" description="Đọc hợp đồng, rồi ký bằng ảnh chữ ký hoặc đề xuất giá thấp hơn." />
+      <PageTitle title="Hợp đồng" description="Đọc hợp đồng, rồi ký bằng ảnh chữ ký hoặc đề xuất giá khác." />
       {notice &&
         (CONTRACT_NOTICE[notice].ok ? (
           <SuccessCard message={CONTRACT_NOTICE[notice].text} />
