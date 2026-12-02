@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const router = { push: vi.fn(), refresh: vi.fn() };
@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/app/actions/auth', () => ({ login: vi.fn(async () => ({})), logout: vi.fn() }));
 const submitFilm = vi.fn();
 vi.mock('@/lib/api/submit-film', () => ({ submitFilm: (...args: unknown[]) => submitFilm(...args) }));
+import { resetUploads } from '@/lib/upload/uploads';
 
 import LoginPage from '@/app/login/page';
 import { LoginForm } from '@/components/LoginForm';
@@ -29,6 +30,7 @@ beforeEach(() => {
   router.push.mockClear();
   router.refresh.mockClear();
   submitFilm.mockReset();
+  resetUploads();
 });
 
 describe('LoginForm', () => {
@@ -90,43 +92,66 @@ describe('SubmitFilmForm', () => {
     expect(submitFilm).not.toHaveBeenCalled();
   });
 
-  it('delivers a link with the AI Disclosure and offers the way back to the project', async () => {
+  it('uploads the film with the AI Disclosure and offers the way back to the project', async () => {
     submitFilm.mockResolvedValue({ ok: true });
     render(<SubmitFilmForm projectId="p1" episodeId="e1" />);
-    await userEvent.click(screen.getByLabelText(/Link HLS/));
-    await userEvent.type(screen.getByLabelText('Link phim'), 'https://cdn.studio.vn/tap-1/master.m3u8');
+    expect(screen.queryByLabelText(/Link HLS/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Link tệp video/)).not.toBeInTheDocument();
+    await userEvent.upload(screen.getByLabelText('Tệp phim'), new File(['x'], 'tap-1.mp4', { type: 'video/mp4' }));
     await fillDisclosure();
     await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
     const dialog = screen.getByRole('dialog', { name: 'Nộp phim cho AI Cinema?' });
-    expect(dialog).toHaveTextContent('https://cdn.studio.vn/tap-1/master.m3u8');
+    expect(dialog).toHaveTextContent('tap-1.mp4');
     expect(dialog).toHaveTextContent('Nội dung do AI tạo ra');
     expect(submitFilm).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Nộp phim' }));
     expect(submitFilm).toHaveBeenCalledWith(
       'e1',
       expect.objectContaining({
-        method: 'HLS_URL',
-        url: 'https://cdn.studio.vn/tap-1/master.m3u8',
         proposedLabelType: 'AI_GENERATED',
         disclosure: { aiGeneratedParts: ['video'], noRealPersonLikeness: true, noCopyrightedMaterial: true },
       }),
       expect.any(Function),
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video.');
+    expect(await screen.findByRole('status')).toHaveTextContent('Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video.');
     expect(screen.getByRole('link', { name: 'Về trang dự án' })).toHaveAttribute('href', '/projects/p1');
     // Refreshing would swap the confirmation for the closed-episode notice of the page.
     expect(router.refresh).not.toHaveBeenCalled();
   });
 
-  it('sends the studio to the login page when its session ended', async () => {
-    submitFilm.mockResolvedValue({ ok: false, status: 401, error: 'Phiên đăng nhập đã hết hạn' });
-    render(<SubmitFilmForm projectId="p1" episodeId="e1" />);
-    await userEvent.click(screen.getByLabelText(/Link tệp video/));
-    await userEvent.type(screen.getByLabelText('Link phim'), 'https://cdn.studio.vn/tap-1.mp4');
+  it('keeps the upload and its progress when the page is left and opened again', async () => {
+    let progress: (percent: number) => void = () => undefined;
+    let finish: (value: { ok: true }) => void = () => undefined;
+    submitFilm.mockImplementation((_id: string, _input: unknown, onProgress: (percent: number) => void) => {
+      progress = onProgress;
+      return new Promise((resolve) => (finish = resolve));
+    });
+    const first = render(<SubmitFilmForm projectId="p1" episodeId="e1" />);
+    await userEvent.upload(screen.getByLabelText('Tệp phim'), new File(['x'], 'tap-1.mp4', { type: 'video/mp4' }));
     await fillDisclosure();
     await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Nộp phim' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Phiên đăng nhập đã hết hạn');
+    act(() => progress(14));
+    expect(screen.getByText(/Đang tải lên 14%/)).toBeInTheDocument();
+    first.unmount();
+
+    render(<SubmitFilmForm projectId="p1" episodeId="e1" />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '14');
+    act(() => progress(60));
+    expect(screen.getByText(/Đang tải lên 60%/)).toBeInTheDocument();
+    await act(async () => finish({ ok: true }));
+    expect(screen.getByRole('status')).toHaveTextContent('Đã nộp phim cho AI Cinema.');
+    expect(submitFilm).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the studio to the login page when its session ended', async () => {
+    submitFilm.mockResolvedValue({ ok: false, status: 401, error: 'Phiên đăng nhập đã hết hạn' });
+    render(<SubmitFilmForm projectId="p1" episodeId="e1" />);
+    await userEvent.upload(screen.getByLabelText('Tệp phim'), new File(['x'], 'tap-1.mp4', { type: 'video/mp4' }));
+    await fillDisclosure();
+    await userEvent.click(screen.getByRole('button', { name: /Nộp phim cho AI Cinema/ }));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Nộp phim' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Phiên đăng nhập đã hết hạn');
     expect(router.push).toHaveBeenCalledWith('/login?expired=1');
   });
 });

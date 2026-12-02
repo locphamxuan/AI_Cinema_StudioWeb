@@ -37,15 +37,12 @@ describe('POST /api/episodes/:id/media', () => {
     expect(response.status).toBe(401);
   });
 
-  it('forwards a link submission with the token and returns the API answer', async () => {
-    const body = { error: { code: 'CONFLICT', message: 'The contract of this project is not signed yet' } };
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status: 409 }));
+  it('refuses a JSON link submission: a film is sent as a file only', async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const response = await call({ headers: { 'content-type': 'application/json' }, body: '{"a":1}' });
-    expect(response.status).toBe(409);
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(`http://localhost:3001/api/studio-portal/episodes/${EPISODE}/media`);
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer acc');
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('refuses a post from another site', async () => {
@@ -56,14 +53,21 @@ describe('POST /api/episodes/:id/media', () => {
 
   it('accepts its own origin behind a proxy', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 201, headers: { 'content-type': 'application/json' } })));
+    const form = new FormData();
+    form.append('file', new File(['x'], 'tap-1.mp4'));
+    const request = new Request('http://localhost:3100/x', { method: 'POST', body: form });
     const response = await call({
-      headers: { origin: 'https://studio.example', 'x-forwarded-host': 'studio.example', 'content-type': 'application/json' },
-      body: '{}',
+      headers: {
+        origin: 'https://studio.example',
+        'x-forwarded-host': 'studio.example',
+        'content-type': request.headers.get('content-type') ?? '',
+      },
+      body: await request.arrayBuffer(),
     });
     expect(response.status).toBe(201);
   });
 
-  it('refuses a body that is neither a file nor a link', async () => {
+  it('refuses a body that is not a file', async () => {
     const response = await call({ headers: { 'content-type': 'text/plain' }, body: 'film' });
     expect(response.status).toBe(400);
   });
@@ -82,7 +86,9 @@ describe('POST /api/episodes/:id/media', () => {
 
   it('answers 502 when the API cannot be reached', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('offline'))));
-    const response = await call({ headers: { 'content-type': 'application/json' }, body: '{}' });
+    const form = new FormData();
+    form.append('file', new File(['x'], 'tap-1.mp4'));
+    const response = await call({ body: form });
     expect(response.status).toBe(502);
     expect((await response.json()).error.code).toBe('NETWORK');
   });

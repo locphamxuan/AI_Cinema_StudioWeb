@@ -1,5 +1,5 @@
 import { apiErrorOf, describeError } from './http';
-import { buildLinkBody, buildUploadForm, type SubmissionInput } from '@/lib/domain/submission';
+import { buildMetadata, buildUploadForm, type SubmissionInput } from '@/lib/domain/submission';
 
 export type SubmitResult = { ok: true } | { ok: false; error: string; status: number };
 
@@ -46,9 +46,9 @@ const result = ({ status, text }: { status: number; text: string }): SubmitResul
 const json = (body: unknown) => ({ body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
 
 /**
- * Sends the film of an episode to the Content Manager. A file goes straight to the bucket (the API signs a PUT URL, then
- * checks the stored film), so gigabytes never pass through Studio Web; a storage that cannot sign falls back to
- * the multipart route. A link is a small JSON request. Every request carries the studio's token server side.
+ * Sends the film of an episode to the Content Manager. The file goes straight to the bucket (the API signs a PUT URL,
+ * then checks the stored film), so gigabytes never pass through Studio Web; a storage that cannot sign falls back to
+ * the multipart route. Every request carries the studio's token server side.
  */
 export async function submitFilm(
   episodeId: string,
@@ -56,10 +56,8 @@ export async function submitFilm(
   onProgress?: (percent: number) => void,
   Xhr: typeof XMLHttpRequest = XMLHttpRequest,
 ): Promise<SubmitResult> {
-  if (input.method !== 'UPLOAD' || !input.file) {
-    return result(await send(Xhr, { method: 'POST', url: episodePath(episodeId), ...json(buildLinkBody(input)) }));
-  }
   const file = input.file;
+  if (!file) return { ok: false, status: 400, error: 'Vui lòng chọn tệp phim.' };
   const started = await send(Xhr, {
     method: 'POST',
     url: episodePath(episodeId, '/uploads'),
@@ -80,8 +78,7 @@ export async function submitFilm(
   if (!ok(put.status)) {
     return { ok: false, status: put.status, error: 'Không tải được phim lên máy chủ. Kiểm tra mạng rồi thử lại.' };
   }
-  const { aiDisclosure, proposedLabelType, submissionNote } = buildLinkBody(input);
-  const metadata = { aiDisclosure, proposedLabelType, ...(submissionNote ? { submissionNote } : {}) };
+  const metadata = buildMetadata(input);
   return result(
     await send(Xhr, {
       method: 'POST',
