@@ -8,7 +8,6 @@ const actOnContract = vi.fn(async () => ({}));
 vi.mock('@/app/actions/contracts', () => ({ actOnContract: (...args: unknown[]) => actOnContract(...(args as [])) }));
 const retryDelivery = vi.fn();
 vi.mock('@/app/actions/deliveries', () => ({ retryDelivery: (...args: unknown[]) => retryDelivery(...args) }));
-
 import { ContractRound } from '@/components/ContractRound';
 import { EpisodeCard } from '@/components/EpisodeCard';
 
@@ -22,7 +21,7 @@ const contract = (over: Partial<Contract>): Contract => ({
   budgetVnd: 200_000_000,
   proposedBy: 'ADMIN',
   status: 'ADMIN_COUNTERED',
-  terms: 'Studio không chia sẻ phim cho bên thứ ba.',
+  terms: 'Hãng phim không chia sẻ phim cho bên thứ ba.',
   adminSignedAt: '2026-11-07T03:00:00Z',
   adminSignedBy: { id: 'a', fullName: 'Admin AI Cinema' },
   studioSignedAt: null,
@@ -33,9 +32,11 @@ const contract = (over: Partial<Contract>): Contract => ({
 
 const episode = (over: Partial<PortalEpisode>): PortalEpisode => ({
   id: 'e1',
+  seasonNumber: 1,
   episodeNumber: 1,
   title: 'Mở đầu',
-  synopsis: null,
+  script: null,
+  scriptFiles: [],
   status: 'CHANGES_REQUESTED',
   targetDurationSeconds: 120,
   deliveryDeadline: '2099-01-01T00:00:00.000Z',
@@ -74,7 +75,7 @@ const card = (over: Partial<Contract>, missingProfile: LegalProfileField[] = [])
     missingProfile={missingProfile}
   />
 );
-const signatureInput = () => screen.getByLabelText(/Ảnh chữ ký của Studio/);
+const signatureInput = () => screen.getByLabelText(/Ảnh chữ ký của Hãng phim/);
 const png = (name = 'chu-ky.png') => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], name, { type: 'image/png' });
 
 describe('ContractRound', () => {
@@ -112,8 +113,8 @@ describe('ContractRound', () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     render(card({}));
     await userEvent.upload(signatureInput(), png());
-    expect(await screen.findByRole('img', { name: 'Xem trước chữ ký của Studio' })).toHaveAttribute('src', 'blob:chu-ky');
-    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.'));
+    expect(await screen.findByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).toHaveAttribute('src', 'blob:chu-ky');
+    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
     await userEvent.click(screen.getByRole('button', { name: 'Đồng ý giá và ký' }));
     const dialog = screen.getByRole('dialog', { name: 'Đồng ý giá AI Cinema và ký hợp đồng?' });
     expect(dialog).toHaveTextContent('150.000.000 VND');
@@ -123,8 +124,8 @@ describe('ContractRound', () => {
   const sent = { status: 'SENT', costVnd: null, proposedBy: null, adminSignedAt: null } as const;
   async function attachSignature() {
     await userEvent.upload(signatureInput(), png());
-    await screen.findByRole('img', { name: 'Xem trước chữ ký của Studio' });
-    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Studio.'));
+    await screen.findByRole('img', { name: 'Xem trước chữ ký của Hãng phim' });
+    await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
   }
 
   it('shows the contract the studio received: its value at the budget, the steps and the unsigned PDF', () => {
@@ -156,7 +157,7 @@ describe('ContractRound', () => {
         ],
       }),
     );
-    expect(screen.getByRole('link', { name: 'Bản Studio đã ký' })).toHaveAttribute('href', '/api/contracts/c1/documents/STUDIO');
+    expect(screen.getByRole('link', { name: 'Bản Hãng phim đã ký' })).toHaveAttribute('href', '/api/contracts/c1/documents/STUDIO');
     expect(screen.getByRole('link', { name: 'Bản đủ hai chữ ký' })).toHaveAttribute('href', '/api/contracts/c1/documents/FINAL');
   });
 
@@ -169,21 +170,21 @@ describe('ContractRound', () => {
     expect(screen.getByRole('dialog', { name: 'Ký hợp đồng với chữ ký này?' })).toHaveTextContent('200.000.000 VND');
   });
 
-  it('refuses a lower price that is in fact above the budget', async () => {
+  it('lets the studio propose a price above the offered value', async () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     render(card(sent));
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá thấp hơn' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
     await attachSignature();
     await userEvent.type(screen.getByPlaceholderText('Ví dụ: 170.000.000'), '250000000');
     await userEvent.click(screen.getByRole('button', { name: 'Ký hợp đồng' }));
-    expect(screen.getByText('Giá đề xuất vượt ngân sách tối đa 200.000.000 VND.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Ký hợp đồng với chữ ký này?' })).toHaveTextContent('250.000.000 VND');
   });
 
   it('asks for confirmation when Enter is pressed in the cost field, and sends only once confirmed', async () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     actOnContract.mockClear();
     render(card(sent));
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá thấp hơn' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
     await attachSignature();
     const cost = screen.getByPlaceholderText('Ví dụ: 170.000.000');
     await userEvent.type(cost, '120000000');
@@ -203,7 +204,7 @@ describe('ContractRound', () => {
     render(card({}));
     await userEvent.upload(signatureInput(), new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'chu-ky.png', { type: 'image/png' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('không khớp đuôi tệp');
-    expect(screen.queryByRole('img', { name: 'Xem trước chữ ký của Studio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).not.toBeInTheDocument();
   });
 
   it('says there is no budget to sign for instead of offering to sign at 0 VND', () => {
@@ -214,7 +215,7 @@ describe('ContractRound', () => {
 
   it('offers nothing on a round waiting for the Admin', () => {
     render(card({ status: 'STUDIO_SIGNED', proposedBy: 'STUDIO', adminSignedAt: null, studioSignedAt: '2026-11-07T03:00:00Z' }));
-    expect(screen.getByText('Studio đã ký, chờ AI Cinema ký')).toBeInTheDocument();
+    expect(screen.getByText('Hãng phim đã ký, chờ AI Cinema ký')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

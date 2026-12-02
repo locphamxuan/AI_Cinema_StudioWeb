@@ -6,10 +6,11 @@ import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
 import { acceptsPoster, closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
-import { formatDateTime, formatVnd, languageLabel } from '@/lib/format';
+import { formatDateTime, formatVnd } from '@/lib/format';
+import { MOVIE_PROJECT_TYPE_LABEL } from '@/lib/api/types';
 import { pagePortal } from '@/lib/session/server';
 
-export const metadata = { title: 'Chi tiết dự án - Studio Web' };
+export const metadata = { title: 'Chi tiết dự án - Cổng hãng phim' };
 
 async function Project({ projectId }: { projectId: string }) {
   const project = await (await pagePortal()).project(projectId);
@@ -17,6 +18,13 @@ async function Project({ projectId }: { projectId: string }) {
   const latest = [...project.contracts].sort((a, b) => b.round - a.round)[0];
   const closed = isClosedProject(project.status);
   const closedNote = closedProjectNote(project);
+  const projectType = project.projectType ? MOVIE_PROJECT_TYPE_LABEL[project.projectType] : 'Chưa phân loại';
+  const episodesBySeason = new Map<number, typeof project.episodes>();
+  for (const episode of project.episodes) {
+    const episodes = episodesBySeason.get(episode.seasonNumber) ?? [];
+    episodes.push(episode);
+    episodesBySeason.set(episode.seasonNumber, episodes);
+  }
   return (
     <>
       <PageTitle title={project.title} description={PROJECT_STATUS_LABEL[project.status] ?? project.status} />
@@ -30,7 +38,7 @@ async function Project({ projectId }: { projectId: string }) {
               ['Ý tưởng', <span key="idea" className="whitespace-pre-line font-normal">{project.ideaDescription}</span>],
               ['Tóm tắt', project.synopsis ?? '-'],
               ['Độ tuổi', project.ageRating ?? '-'],
-              ['Ngôn ngữ', languageLabel(project.defaultLanguage)],
+              ['Loại phim', projectType],
               ['Ngày nhận việc', project.handedOffAt ? formatDateTime(project.handedOffAt) : 'Chưa giao việc'],
             ]}
           />
@@ -62,33 +70,25 @@ async function Project({ projectId }: { projectId: string }) {
         closed={closed}
         waitingNote={acceptsPoster(project.status) ? undefined : 'Gửi poster được khi hợp đồng đã ký đủ và dự án đang sản xuất.'}
       />
-      <section className={`${CARD} p-6`}>
-        <h2 className="text-base font-bold">Kịch bản chính thức</h2>
-        {project.finalScript ? (
-          <details className="mt-2.5 text-sm">
-            <summary className="cursor-pointer font-semibold text-foreground hover:underline">Bản {project.finalScript.version} - bấm để xem</summary>
-            <pre className="mt-3 max-h-[32rem] overflow-auto rounded-2xl border border-border bg-background p-4 font-sans whitespace-pre-wrap leading-relaxed">
-              {project.finalScript.content}
-            </pre>
-          </details>
-        ) : (
-          <p className="mt-1 text-sm text-muted">AI Cinema chưa chốt kịch bản.</p>
-        )}
-      </section>
       <section className={`${CARD} overflow-hidden`}>
         <h2 className="border-b border-border px-6 py-4 text-base font-bold">Danh sách tập ({project.episodes.length})</h2>
         {project.episodes.length ? (
-          <div className="divide-y divide-border">
-            {project.episodes.map((episode) => (
-              <EpisodeCard
-                key={episode.id}
-                projectId={project.id}
-                projectStatus={project.status}
-                episode={episode}
-                contractSigned={signed}
-              />
-            ))}
-          </div>
+          [...episodesBySeason.entries()].map(([seasonNumber, episodes]) => (
+            <div key={seasonNumber}>
+              {project.seasonCount > 1 && <h3 className="border-y border-border bg-background px-6 py-3 text-sm font-semibold">Mùa {seasonNumber}</h3>}
+              <div className="divide-y divide-border">
+                {episodes.map((episode) => (
+                  <EpisodeCard
+                    key={episode.id}
+                    projectId={project.id}
+                    projectStatus={project.status}
+                    episode={episode}
+                    contractSigned={signed}
+                  />
+                ))}
+              </div>
+            </div>
+          ))
         ) : (
           <div className="p-4">
             <EmptyNote>Dự án chưa có tập nào.</EmptyNote>

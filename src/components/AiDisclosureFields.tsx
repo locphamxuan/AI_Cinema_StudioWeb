@@ -51,7 +51,7 @@ export function AiDisclosureFields({
           checked={disclosure.noRealPersonLikeness}
           onChange={(event) => onDisclosure({ ...disclosure, noRealPersonLikeness: event.target.checked })}
         />
-        <span>Studio cam kết phim không dùng hình ảnh, giọng nói của người thật hay sự kiện thật gây hiểu lầm.</span>
+        <span>Hãng phim cam kết phim không dùng hình ảnh, giọng nói của người thật hay sự kiện thật gây hiểu lầm.</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -60,7 +60,7 @@ export function AiDisclosureFields({
           checked={disclosure.noCopyrightedMaterial}
           onChange={(event) => onDisclosure({ ...disclosure, noCopyrightedMaterial: event.target.checked })}
         />
-        <span>Studio cam kết phim không dùng tư liệu có bản quyền của bên thứ ba.</span>
+        <span>Hãng phim cam kết phim không dùng tư liệu có bản quyền của bên thứ ba.</span>
       </label>
       <label className="block space-y-1 text-sm">
         <span className="font-medium">Loại nhãn AI đề xuất</span>

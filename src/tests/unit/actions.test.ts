@@ -47,7 +47,7 @@ describe('login', () => {
     const fetchMock = vi.fn(async (url: string) => (url.endsWith('/auth/login') ? json(authSession('ADMIN')) : new Response(null, { status: 204 })));
     vi.stubGlobal('fetch', fetchMock);
     const state = await login({}, form({ email: 'admin@aicinema.com', password: 'pw' }));
-    expect(state.error).toBe('Đây không phải tài khoản Studio.');
+    expect(state.error).toBe('Đây không phải tài khoản Hãng phim.');
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       'http://localhost:3001/api/auth/login',
       'http://localhost:3001/api/auth/logout',
@@ -59,7 +59,7 @@ describe('login', () => {
     const fetchMock = vi.fn(async (url: string) => (url.endsWith('/auth/login') ? json(authSession('ADMIN')) : Promise.reject(new Error('offline'))));
     vi.stubGlobal('fetch', fetchMock);
     const state = await login({}, form({ email: 'admin@aicinema.com', password: 'pw' }));
-    expect(state.error).toBe('Đây không phải tài khoản Studio.');
+    expect(state.error).toBe('Đây không phải tài khoản Hãng phim.');
   });
 
   it('stores the session of a studio account and goes to the overview', async () => {
@@ -112,7 +112,7 @@ describe('actOnContract', () => {
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'lower', costVnd: '1500', agree: 'on' }, signature()),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '1500', agree: 'on' }, signature()),
     );
     expect(state.error).toBe('Giá phải tròn nghìn đồng, ví dụ 170.000.000.');
     expect(fetchMock).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe('actOnContract', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const missing = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }));
-    expect(missing.error).toBe('Vui lòng chọn ảnh chữ ký của Studio.');
+    expect(missing.error).toBe('Vui lòng chọn ảnh chữ ký của Hãng phim.');
     const pdf = new File(['%PDF-1.4'], 'hop-dong.pdf', { type: 'application/pdf' });
     const wrong = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, pdf));
     expect(wrong.error).toBe('Ảnh chữ ký phải là file PNG hoặc JPG.');
@@ -172,17 +172,17 @@ describe('actOnContract', () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(body, 409)));
     const state = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, signature()));
     expect(state.error).toBe(
-      'Hồ sơ pháp lý của Studio còn thiếu: mã số thuế, số tài khoản. Hãy hoàn thiện hồ sơ pháp lý trước khi ký hợp đồng.',
+      'Hồ sơ pháp lý của Hãng phim còn thiếu: mã số thuế, số tài khoản. Hãy hoàn thiện hồ sơ pháp lý trước khi ký hợp đồng.',
     );
   });
 
-  it('proposes a lower cost and reports the API refusal', async () => {
+  it('proposes another cost and reports the API refusal', async () => {
     signedIn();
     const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => json({ error: { code: 'CONFLICT', message: 'This project already has a contract' } }, 409));
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'lower', costVnd: '170.000.000', agree: 'on' }, signature()),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '170.000.000', agree: 'on' }, signature()),
     );
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/propose');
     const sent = fetchMock.mock.calls[0][1]?.body as FormData;

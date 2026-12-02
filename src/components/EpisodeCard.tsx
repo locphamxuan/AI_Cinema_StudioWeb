@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Badge, BUTTON, type Tone } from './ui';
 import { RetryDeliveryButton } from './RetryDeliveryButton';
 import { canRetry, canSubmit, EPISODE_STATUS_LABEL, INGEST_STATUS_LABEL } from '@/lib/domain/episode';
-import { daysUntil, formatDate, formatDateTime, formatDuration } from '@/lib/format';
+import { daysUntil, formatBytes, formatDate, formatDateTime, formatDuration } from '@/lib/format';
 import type { EpisodeStatus, PortalEpisode, ProjectStatus } from '@/lib/api/types';
 import { inVietnamese } from '@/lib/api/apiMessages';
 
@@ -53,7 +53,24 @@ export function EpisodeCard({
         </div>
         <Badge tone={TONE[episode.status] ?? 'muted'}>{EPISODE_STATUS_LABEL[episode.status] ?? episode.status}</Badge>
       </div>
-      {episode.synopsis && <p className="text-sm whitespace-pre-line leading-relaxed">{episode.synopsis}</p>}
+      {episode.script?.trim() && (
+        <details className="rounded-2xl border border-border bg-background p-4">
+          <summary className="cursor-pointer text-sm font-semibold">Kịch bản tập</summary>
+          <pre className="mt-3 max-h-[32rem] overflow-auto whitespace-pre-wrap font-sans text-sm leading-relaxed">{episode.script}</pre>
+        </details>
+      )}
+      {!!episode.scriptFiles?.length && (
+        <ul aria-label="Tệp kịch bản tập" className="space-y-2 text-sm">
+          {episode.scriptFiles.map((file) => (
+            <li key={file.id} className="flex flex-wrap items-center justify-between gap-2">
+              <span>{file.fileName} · bản {file.version} · {formatBytes(file.sizeBytes)}</span>
+              <a href={`/api/projects/${projectId}/idea-files/${file.id}`} className="font-semibold underline" download>
+                Tải tệp kịch bản
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {delivery ? (
         <div className="rounded-2xl border border-border bg-background p-4 text-sm">
           <p>

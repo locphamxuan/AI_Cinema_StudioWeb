@@ -45,11 +45,11 @@ describe('LoginPage', () => {
 
   it('logs the studio in with its email and password, with a way back to the AI Cinema login', async () => {
     await page({});
-    expect(screen.getByRole('heading', { name: 'Studio Web', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cổng hãng phim', level: 1 })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Mật khẩu')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Quay lại đăng nhập AI Cinema' })).toHaveAttribute('href', 'http://localhost:3000/login');
-    expect(screen.getByRole('heading', { name: 'Studio Web' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cổng hãng phim' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 

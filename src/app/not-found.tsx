@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BUTTON, CARD } from '@/components/ui';
 
-export const metadata = { title: 'Không tìm thấy trang - Studio Web' };
+export const metadata = { title: 'Không tìm thấy trang - Cổng hãng phim' };
 
 export default function NotFound() {
   return (

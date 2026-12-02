@@ -64,7 +64,7 @@ export function PortalHeader({
           </span>
           <span className="grid min-w-0 leading-tight">
             <span className="truncate text-sm font-bold tracking-tight">AI Cinema</span>
-            <span className="truncate text-xs text-muted">Studio đối tác</span>
+            <span className="truncate text-xs text-muted">Hãng phim đối tác</span>
           </span>
         </Link>
         <ThemeToggle />

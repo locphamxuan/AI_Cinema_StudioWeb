@@ -18,7 +18,7 @@ export const IDS = {
 };
 
 const ADMIN = { id: '0b6f0c1e-6666-4a6b-9c55-000000000001', fullName: 'Admin AI Cinema' };
-const TERMS = 'Studio sản xuất đúng Kịch bản Final và tiến độ đã thống nhất; Studio không chia sẻ phim cho bên thứ ba.';
+const TERMS = 'Hãng phim sản xuất đúng Kịch bản Final và tiến độ đã thống nhất; Hãng phim không chia sẻ phim cho bên thứ ba.';
 const AT = '2026-11-07T03:00:00.000Z';
 
 function contract(id, projectId, round, fields) {
@@ -50,8 +50,11 @@ function signedCopy(side, fileName) {
 function episode(id, episodeNumber, title, fields = {}) {
   return {
     id,
+    seasonNumber: 1,
     episodeNumber,
     title,
+    script: null,
+    scriptFiles: [],
     synopsis: null,
     status: 'AWAITING_MEDIA',
     targetDurationSeconds: 600,
@@ -69,10 +72,10 @@ function project(id, title, status, episodes, fields = {}) {
     ideaDescription: `Ý tưởng của ${title}`,
     handedOffAt: null,
     title,
+    projectType: 'EPISODIC_SERIES',
+    seasonCount: 1,
     synopsis: null,
     ageRating: 'T13',
-    defaultLanguage: 'vi',
-    finalScript: { version: 1, content: `Kịch bản Final của ${title}` },
     ideaFiles: [
       {
         id: '0b6f0c1e-5555-4a6b-9c55-000000000001',
@@ -109,7 +112,7 @@ export function seed() {
       // The studio was just picked for this project, e.g. after the Admin changed the studio: a SENT template waits.
       project(IDS.fresh, 'Mùa hạ cuối', 'DRAFT', []),
       project(IDS.producing, 'Phố đêm', 'IN_PRODUCTION', [
-        episode(IDS.awaitingEpisode, 1, 'Đèn đường'),
+          episode(IDS.awaitingEpisode, 1, 'Đèn đường', { script: 'Kịch bản tập 1 của Phố đêm' }),
         episode(IDS.failedEpisode, 2, 'Mưa phố', {
           latestDelivery: {
             id: IDS.failedDelivery,
@@ -150,7 +153,7 @@ export function seed() {
       }),
     ],
     notifications: [
-      { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_UPDATED', title: 'Hợp đồng phim "Hành trình ánh sáng" có cập nhật', body: 'Admin đề xuất giá mới', link: '/contracts', readAt: null, createdAt: AT },
+      { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_UPDATED', title: 'Hợp đồng phim "Hành trình ánh sáng" có cập nhật', body: 'Quản trị viên đề xuất giá mới', link: '/contracts', readAt: null, createdAt: AT },
     ],
   };
 }

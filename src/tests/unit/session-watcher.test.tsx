@@ -31,7 +31,7 @@ describe('SessionWatcher', () => {
     setAccount('studio-b');
     focusWindow();
     expect(router.refresh).toHaveBeenCalled();
-    expect(screen.getByRole('status').textContent).toContain('tài khoản Studio khác');
+    expect(screen.getByRole('status').textContent).toContain('tài khoản Hãng phim khác');
   });
 
   it('goes to the login page when another window signed out', () => {

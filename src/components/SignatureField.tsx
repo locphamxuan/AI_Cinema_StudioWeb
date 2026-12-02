@@ -49,7 +49,7 @@ export function SignatureField({ onChange }: { onChange: (file: File | null, pro
   return (
     <div className="space-y-2">
       <label className="block space-y-1.5 text-sm">
-        <span className="block text-xs font-semibold text-muted">Ảnh chữ ký của Studio (PNG hoặc JPG, tối đa 2 MB)</span>
+        <span className="block text-xs font-semibold text-muted">Ảnh chữ ký của Hãng phim (PNG hoặc JPG, tối đa 2 MB)</span>
         <input
           name="file"
           type="file"
@@ -65,7 +65,7 @@ export function SignatureField({ onChange }: { onChange: (file: File | null, pro
       {preview && file && (
         <figure className="rounded-lg border border-dashed border-border bg-white p-3 text-slate-900 dark:bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file */}
-          <img src={preview} alt="Xem trước chữ ký của Studio" className="mx-auto h-20 max-w-full object-contain" />
+          <img src={preview} alt="Xem trước chữ ký của Hãng phim" className="mx-auto h-20 max-w-full object-contain" />
           <figcaption className="mt-2 border-t border-slate-300 pt-1 text-center text-xs text-slate-600">
             Xem trước: {file.name} ({formatBytes(file.size)})
           </figcaption>

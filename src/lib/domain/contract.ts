@@ -2,8 +2,8 @@ import { ApiError } from '@/lib/api/http';
 import type { Contract, ContractStatus } from '@/lib/api/types';
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
-  SENT: 'Chờ Studio ký',
-  STUDIO_SIGNED: 'Studio đã ký, chờ AI Cinema ký',
+  SENT: 'Chờ Hãng phim ký',
+  STUDIO_SIGNED: 'Hãng phim đã ký, chờ AI Cinema ký',
   ADMIN_COUNTERED: 'AI Cinema đề xuất giá khác',
   SIGNED: 'Đã ký đủ',
   SUPERSEDED: 'Đã thay bằng vòng mới',
@@ -60,7 +60,7 @@ export type SignatureCheck = { ok: true; file: File } | { ok: false; message: st
 /** Every signing move carries the studio's signature image (BE: field `file`, PNG or JPEG, at most 2 MB). */
 export function checkSignatureImage(value: FormDataEntryValue | null): SignatureCheck {
   if (!(value instanceof File) || value.size === 0) {
-    return { ok: false, message: 'Vui lòng chọn ảnh chữ ký của Studio.' };
+    return { ok: false, message: 'Vui lòng chọn ảnh chữ ký của Hãng phim.' };
   }
   // The API picks the kind by the file's extension, then checks the content against it.
   if (!SIGNATURE_EXTENSION.test(value.name)) return { ok: false, message: 'Ảnh chữ ký phải là file PNG hoặc JPG.' };
@@ -90,12 +90,6 @@ export function checkSignatureSize(width: number, height: number): string | null
   return null;
 }
 
-/** A quote above the budget ceiling is refused by the API too; saying it here spares a round trip. */
-export function checkWithinBudget(cost: number, budgetVnd: number): string | null {
-  if (cost <= budgetVnd) return null;
-  return `Giá đề xuất vượt ngân sách tối đa ${new Intl.NumberFormat('vi-VN').format(budgetVnd)} VND.`;
-}
-
 /** A counter-offer at the price already on the table changes nothing: the API refuses it, so it is said here first. */
 export function checkNewCost(cost: number, current: number | null): string | null {
   if (current === null || cost !== current) return null;
@@ -104,7 +98,7 @@ export function checkNewCost(cost: number, current: number | null): string | nul
 
 export const DOCUMENT_LABEL: Record<'ADMIN' | 'STUDIO' | 'FINAL', string> = {
   ADMIN: 'Bản AI Cinema đã ký',
-  STUDIO: 'Bản Studio đã ký',
+  STUDIO: 'Bản Hãng phim đã ký',
   FINAL: 'Bản đủ hai chữ ký',
 };
 
@@ -166,8 +160,8 @@ export type ContractNotice = ContractAction | 'changed';
 
 export const CONTRACT_NOTICE: Record<ContractNotice, { ok: boolean; text: string }> = {
   propose: { ok: true, text: 'Đã ký hợp đồng. Hợp đồng đang chờ AI Cinema ký phần Bên A.' },
-  sign: { ok: true, text: 'Đã ký hợp đồng. Hợp đồng đã đủ hai chữ ký, dự án đã được giao cho Studio.' },
-  counter: { ok: true, text: 'Đã gửi đề xuất giá mới kèm chữ ký của Studio. Chờ AI Cinema phản hồi.' },
+  sign: { ok: true, text: 'Đã ký hợp đồng. Hợp đồng đã đủ hai chữ ký, dự án đã được giao cho Hãng phim.' },
+  counter: { ok: true, text: 'Đã gửi đề xuất giá mới kèm chữ ký của Hãng phim. Chờ AI Cinema phản hồi.' },
   changed: {
     ok: false,
     text: 'AI Cinema vừa thay đổi hợp đồng này nên chưa ký được. Hãy xem lại hợp đồng mới rồi ký lại.',

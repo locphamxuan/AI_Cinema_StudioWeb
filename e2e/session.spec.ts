@@ -5,7 +5,7 @@ test('ST-STUDIO-05 an expired session is sent to the login page, never a raw 401
   await page.context().clearCookies();
   await page.goto('/contracts');
   await expect(page).toHaveURL(/\/login(\?|$)/);
-  await expect(page.getByRole('heading', { name: 'Studio Web' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cổng hãng phim' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible();
 });
 

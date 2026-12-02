@@ -28,7 +28,7 @@ export async function uploadPoster(projectId: string, file: File, fetchImpl: typ
   try {
     response = await fetchImpl(`/api/projects/${encodeURIComponent(projectId)}/poster`, { method: 'POST', body: form });
   } catch {
-    return { ok: false, status: 0, error: 'Không kết nối được tới Studio Web' };
+    return { ok: false, status: 0, error: 'Không kết nối được tới Cổng hãng phim' };
   }
   const text = await response.text();
   let body: unknown = null;

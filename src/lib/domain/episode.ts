@@ -4,7 +4,7 @@ import type { Tone } from '@/components/ui';
 
 export const EPISODE_STATUS_LABEL: Record<EpisodeStatus, string> = {
   DRAFT: 'Chưa giao việc',
-  AWAITING_MEDIA: 'Chờ Studio nộp phim',
+  AWAITING_MEDIA: 'Chờ Hãng phim nộp phim',
   PROCESSING: 'Đang xử lý video',
   IN_REVIEW: 'AI Cinema đang duyệt',
   CHANGES_REQUESTED: 'AI Cinema yêu cầu sửa',
@@ -33,6 +33,7 @@ export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
   UNDER_REVISION: 'Đang sửa tập',
   STOPPED: 'Đã dừng',
   CANCELLED: 'Đã huỷ',
+  REMOVED: 'Đã gỡ',
 };
 
 export const PROJECT_STATUS_TONE: Record<ProjectStatus, Tone> = {
@@ -42,6 +43,7 @@ export const PROJECT_STATUS_TONE: Record<ProjectStatus, Tone> = {
   UNDER_REVISION: 'action',
   STOPPED: 'danger',
   CANCELLED: 'danger',
+  REMOVED: 'danger',
 };
 
 /** Same as the API (`DELIVERY_PROJECT_STATUSES`): films are delivered, and failed ones processed again, only then. */
@@ -55,8 +57,8 @@ export const acceptsPoster = (status: ProjectStatus) => DELIVERY_PROJECT_STATUSE
 
 /** What the project page says once the project is closed. */
 const CLOSED_PROJECT_NOTE: Partial<Record<ProjectStatus, string>> = {
-  STOPPED: 'AI Cinema đã dừng dự án này. Studio không nộp phim hay poster cho dự án này nữa.',
-  CANCELLED: 'AI Cinema đã huỷ dự án này. Studio không nộp phim hay poster cho dự án này nữa.',
+  STOPPED: 'AI Cinema đã dừng dự án này. Hãng phim không nộp phim hay poster cho dự án này nữa.',
+  CANCELLED: 'AI Cinema đã huỷ dự án này. Hãng phim không nộp phim hay poster cho dự án này nữa.',
 };
 
 /**
@@ -79,6 +81,7 @@ const PROJECT_BLOCK: Partial<Record<ProjectStatus, string>> = {
   STOPPED: 'Dự án đã dừng, không nộp phim được nữa.',
   CANCELLED: 'Dự án đã huỷ, không nộp phim được nữa.',
   COMPLETED: 'Dự án đã hoàn tất, không cần nộp thêm phim.',
+  REMOVED: 'Phim đã được gỡ khỏi nền tảng, không nộp phim được nữa.',
   DRAFT: 'Dự án chưa bắt đầu sản xuất.',
 };
 
