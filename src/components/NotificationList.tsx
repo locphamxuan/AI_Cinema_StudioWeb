@@ -41,14 +41,14 @@ function NotificationItem({ item }: { item: PortalNotification }) {
   );
 }
 
-const pageHref = (page: number) => (page > 1 ? `/?notificationPage=${page}#notifications` : '/#notifications');
+const pageHref = (page: number) => (page > 1 ? `/notifications?page=${page}` : '/notifications');
 
 /** The studio's notifications, newest first, a page at a time; each opens the page it is about. */
 export function NotificationList({ notifications, unread }: { notifications: Paginated<PortalNotification>; unread: number }) {
   const page = notifications.meta?.currentPage ?? 1;
   const pages = notifications.meta?.totalPages ?? 1;
   return (
-    <section id="notifications" className={`${CARD} scroll-mt-6 p-6`}>
+    <section id="notifications" aria-label="Danh sách thông báo" className={`${CARD} p-6`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-white/[0.06]">
         <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
           Thông báo

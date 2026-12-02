@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { ContractProgress, StatTiles } from '@/components/DashboardStats';
-import { NotificationList } from '@/components/NotificationList';
 import { ProfileNotice } from '@/components/ProfileNotice';
 import { Badge, BUTTON, CARD, Facts, Guarded } from '@/components/ui';
 import { groupByProject, tabOfProject } from '@/lib/domain/contract';
@@ -9,7 +8,6 @@ import { isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDateTime, formatVnd } from '@/lib/format';
 import {
   loadContracts,
-  loadNotifications,
   loadProfile,
   loadProjects,
   loadStudio,
@@ -18,12 +16,11 @@ import {
 
 export const metadata = { title: 'Tổng quan - Cổng hãng phim' };
 
-async function Overview({ notificationPage }: { notificationPage: number }) {
-  const [studio, contracts, projects, notifications, { unread }, profile] = await Promise.all([
+async function Overview() {
+  const [studio, contracts, projects, { unread }, profile] = await Promise.all([
     loadStudio(),
     loadContracts(),
     loadProjects(),
-    loadNotifications(notificationPage),
     loadUnreadCount(),
     loadProfile(),
   ]);
@@ -118,12 +115,18 @@ async function Overview({ notificationPage }: { notificationPage: number }) {
         </section>
       )}
 
-      <NotificationList notifications={notifications} unread={unread} />
+      {unread > 0 && (
+        <Link href="/notifications" className={`${CARD} flex items-center justify-between gap-3 p-5 text-sm hover:bg-foreground/5`}>
+          <span>
+            Có <strong>{unread}</strong> thông báo chưa đọc.
+          </span>
+          <span className="font-semibold underline underline-offset-2">Xem thông báo</span>
+        </Link>
+      )}
     </>
   );
 }
 
-export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ notificationPage?: string }> }) {
-  const page = Math.floor(Number((await searchParams).notificationPage ?? 1));
-  return <Guarded load={() => Overview({ notificationPage: Number.isFinite(page) && page > 1 ? page : 1 })} />;
+export default function OverviewPage() {
+  return <Guarded load={() => Overview()} />;
 }

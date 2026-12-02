@@ -9,6 +9,8 @@ test('a project AI Cinema stopped is shown plainly, with no way to deliver to it
   expect(stop.status()).toBe(204);
   await logIn(page);
 
+  await page.getByRole('link', { name: 'Thông báo', exact: true }).click();
+  await expect(page).toHaveURL(/\/notifications$/);
   const list = page.locator('#notifications');
   const item = list.getByRole('listitem').filter({ hasText: 'Dự án phim "Phố đêm" đã bị dừng' });
   await expect(item.getByText('Dự án đã dừng', { exact: true })).toBeVisible();

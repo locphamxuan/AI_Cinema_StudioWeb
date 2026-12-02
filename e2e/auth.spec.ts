@@ -14,6 +14,8 @@ test('a studio logs in and reaches its dashboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Xin chào, Lumen Studio' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Cần Hãng phim ký/ })).toContainText('2');
   await expect(page.getByRole('img', { name: /Cần Hãng phim ký: 2 dự án/ })).toBeVisible();
+  await page.getByRole('link', { name: /Xem thông báo/ }).click();
+  await expect(page).toHaveURL(/\/notifications$/);
   await expect(page.getByText('AI Cinema đề xuất giá mới')).toBeVisible();
 });
 
