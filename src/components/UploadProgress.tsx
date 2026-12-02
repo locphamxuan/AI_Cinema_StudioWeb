@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUpload, type FilmUpload } from '@/lib/upload/uploads';
+import { clearUpload, useUpload, type FilmUpload } from '@/lib/upload/uploads';
 import { formatBytes } from '@/lib/format';
 
 /** The bar and the line under it: percent while sending, then sent or failed. */
@@ -48,11 +48,13 @@ function TrackedUpload({ upload }: { upload: FilmUpload }) {
   const router = useRouter();
   const refreshed = useRef(false);
   useEffect(() => {
-    if (upload.phase === 'done' && !refreshed.current) {
-      refreshed.current = true;
-      router.refresh();
-    }
-  }, [upload.phase, router]);
+    if (upload.phase !== 'done' || refreshed.current) return;
+    refreshed.current = true;
+    router.refresh();
+    // The new delivery shows on the card once the page has its fresh data; the bar then goes away.
+    const timer = setTimeout(() => clearUpload(upload.episodeId), 4000);
+    return () => clearTimeout(timer);
+  }, [upload.phase, upload.episodeId, router]);
   return (
     <div className="rounded-2xl border border-border bg-background p-4">
       <UploadBar upload={upload} />
