@@ -89,7 +89,7 @@ export function clearUpload(episodeId: string) {
 }
 
 /** Every upload of this tab (running, done or failed). */
-export function useUploads(): FilmUpload[] {
+function useUploads(): FilmUpload[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 

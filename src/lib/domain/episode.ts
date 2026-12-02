@@ -116,7 +116,7 @@ export const canRetry = (projectStatus: ProjectStatus, delivery: Pick<Delivery, 
 type Placed = { id: string; seasonNumber: number; episodeNumber: number };
 
 /** Episodes are numbered across the film in the API; the studio counts them within their season. */
-export function episodeOrdinal(episodes: readonly Placed[], episode: Placed): number {
+function episodeOrdinal(episodes: readonly Placed[], episode: Placed): number {
   const inSeason = episodes.filter((other) => other.seasonNumber === episode.seasonNumber);
   return inSeason.filter((other) => other.episodeNumber <= episode.episodeNumber).length;
 }
