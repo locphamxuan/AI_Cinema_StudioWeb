@@ -5,7 +5,7 @@ import { IdeaFiles } from '@/components/IdeaFiles';
 import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
-import { acceptsPoster, closedProjectNote, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
+import { acceptsPoster, closedProjectNote, episodePlace, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
 import { formatDateTime, formatVnd } from '@/lib/format';
 import { MOVIE_PROJECT_TYPE_LABEL } from '@/lib/api/types';
 import { pagePortal } from '@/lib/session/server';
@@ -75,7 +75,7 @@ async function Project({ projectId }: { projectId: string }) {
         {project.episodes.length ? (
           [...episodesBySeason.entries()].map(([seasonNumber, episodes]) => (
             <div key={seasonNumber}>
-              {project.seasonCount > 1 && <h3 className="border-y border-border bg-background px-6 py-3 text-sm font-semibold">Mùa {seasonNumber}</h3>}
+              {(project.projectType === 'MULTI_SEASON' || project.seasonCount > 1) && <h3 className="border-y border-border bg-background px-6 py-3 text-sm font-semibold">Mùa {seasonNumber}</h3>}
               <div className="divide-y divide-border">
                 {episodes.map((episode) => (
                   <EpisodeCard
@@ -83,6 +83,7 @@ async function Project({ projectId }: { projectId: string }) {
                     projectId={project.id}
                     projectStatus={project.status}
                     episode={episode}
+                    place={episodePlace(episodes, episode, null)}
                     contractSigned={signed}
                   />
                 ))}

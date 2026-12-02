@@ -112,3 +112,26 @@ export function canSubmit(projectStatus: ProjectStatus, contractSigned: boolean,
  */
 export const canRetry = (projectStatus: ProjectStatus, delivery: Pick<Delivery, 'ingestStatus'> | null | undefined) =>
   DELIVERY_PROJECT_STATUSES.includes(projectStatus) && delivery?.ingestStatus === 'FAILED';
+
+type Placed = { id: string; seasonNumber: number; episodeNumber: number };
+
+/** Episodes are numbered across the film in the API; the studio counts them within their season. */
+export function episodeOrdinal(episodes: readonly Placed[], episode: Placed): number {
+  const inSeason = episodes.filter((other) => other.seasonNumber === episode.seasonNumber);
+  return inSeason.filter((other) => other.episodeNumber <= episode.episodeNumber).length;
+}
+
+/** "Mùa 2 · Tập 1" for a multi-season film, "Tập 3" otherwise. */
+export function episodePlace(
+  episodes: readonly Placed[],
+  episode: Placed,
+  projectType: ProjectDetail['projectType'],
+): string {
+  const number = `Tập ${episodeOrdinal(episodes, episode)}`;
+  return projectType === 'MULTI_SEASON' ? `Mùa ${episode.seasonNumber} · ${number}` : number;
+}
+
+/** The title after the place, unless it only repeats "Tập N". */
+export function episodeHeading(place: string, title: string): string {
+  return place.endsWith(title) ? place : `${place}: ${title}`;
+}
