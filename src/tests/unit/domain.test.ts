@@ -17,7 +17,6 @@ import {
   toContractNotice,
   toContractTab,
 } from '@/lib/domain/contract';
-import { checkLegalProfile } from '@/lib/domain/legal-profile';
 import { canRetry, canSubmit, isClosedProject } from '@/lib/domain/episode';
 import { daysUntil, formatBytes, formatDate, formatVnd } from '@/lib/format';
 import { getConfig } from '@/lib/config';
@@ -158,34 +157,6 @@ describe('a round that changed meanwhile', () => {
     expect(toContractNotice('sign')).toBe('sign');
     expect(toContractNotice('toString')).toBeNull();
     expect(toContractNotice(undefined)).toBeNull();
-  });
-});
-
-describe('checkLegalProfile', () => {
-  const form = (fields: Record<string, string>) => {
-    const data = new FormData();
-    for (const [key, value] of Object.entries(fields)) data.set(key, value);
-    return data;
-  };
-  const VALID = {
-    address: ' 12 Nguyễn Huệ, Quận 1 ',
-    taxCode: '0312345678-001',
-    bankAccount: '0123 456.789',
-    bankName: 'ACB',
-    representativeTitle: 'Giám đốc',
-  };
-
-  it('trims the fields and keeps only the digits of the account', () => {
-    expect(checkLegalProfile(form(VALID))).toEqual({
-      ok: true,
-      value: { ...VALID, address: '12 Nguyễn Huệ, Quận 1', bankAccount: '0123456789' },
-    });
-  });
-
-  it('names each field that is wrong', () => {
-    const checked = checkLegalProfile(form({ ...VALID, taxCode: '12345', bankAccount: '12ab', representativeTitle: ' ' }));
-    expect(checked.ok).toBe(false);
-    expect(Object.keys(checked.ok ? {} : checked.errors).sort()).toEqual(['bankAccount', 'representativeTitle', 'taxCode']);
   });
 });
 

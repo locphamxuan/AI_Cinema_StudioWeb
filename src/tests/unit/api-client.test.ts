@@ -78,7 +78,7 @@ describe('portalApi', () => {
     const api = portalApi(BASE, 'tok', fetchImpl);
     await api.me();
     await api.profile();
-    const profile = { address: 'Số 1', taxCode: '0312345678', bankAccount: '0123456', bankName: 'ACB', representativeTitle: 'GĐ' };
+    const profile = { phone: '0901234567', address: 'Số 1', taxCode: '0312345678', bankAccount: '0123456', bankName: 'ACB', representativeTitle: 'GĐ' };
     await api.updateProfile(profile);
     const signature = new File(['png'], 'ky.png', { type: 'image/png' });
     await api.proposeCost('c1', 170_000_000, signature);
