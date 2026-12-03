@@ -10,16 +10,17 @@ test.beforeEach(async ({ loggedIn: page }) => {
   await expect(page.getByRole('heading', { name: 'Phố đêm', level: 1 })).toBeVisible();
 });
 
-test('delivers the film of an episode by link with the AI Disclosure', async ({ page }) => {
+test('delivers the film of an episode as a file only, with the AI Disclosure', async ({ page }) => {
   await episodeCard(page, 'Đèn đường').getByRole('link', { name: /Nộp phim/ }).click();
-  await page.getByLabel(/Link tệp video/).check();
-  await page.getByLabel('Link phim').fill('https://cdn.studio.vn/pho-dem/tap-1.mp4');
+  await expect(page.getByLabel(/Link tệp video/)).toHaveCount(0);
+  await expect(page.getByLabel(/Link HLS/)).toHaveCount(0);
+  await page.getByLabel('Tệp phim').setInputFiles({ name: 'tap-1.mp4', mimeType: 'video/mp4', buffer: Buffer.from('fake-mp4') });
   await page.getByLabel('Hình ảnh động / video').check();
   await page.getByLabel(/không dùng hình ảnh, giọng nói/).check();
   await page.getByLabel(/không dùng tư liệu có bản quyền/).check();
   await page.getByLabel('Loại nhãn AI đề xuất').selectOption('AI_GENERATED');
   await page.getByRole('button', { name: /Nộp phim cho AI Cinema/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('https://cdn.studio.vn/pho-dem/tap-1.mp4');
+  await expect(page.getByRole('dialog')).toContainText('tap-1.mp4');
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp phim' }).click();
   await expect(page.getByRole('status')).toContainText('Đã nộp phim cho AI Cinema. AI Cinema đang xử lý video.');
 

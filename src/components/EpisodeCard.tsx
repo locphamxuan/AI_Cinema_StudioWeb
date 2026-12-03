@@ -2,7 +2,8 @@ import Link from 'next/link';
 
 import { Badge, BUTTON, type Tone } from './ui';
 import { RetryDeliveryButton } from './RetryDeliveryButton';
-import { canRetry, canSubmit, EPISODE_STATUS_LABEL, INGEST_STATUS_LABEL } from '@/lib/domain/episode';
+import { EpisodeUploadProgress } from './UploadProgress';
+import { canRetry, canSubmit, EPISODE_STATUS_LABEL, episodeHeading, INGEST_STATUS_LABEL } from '@/lib/domain/episode';
 import { daysUntil, formatBytes, formatDate, formatDateTime, formatDuration } from '@/lib/format';
 import type { EpisodeStatus, PortalEpisode, ProjectStatus } from '@/lib/api/types';
 import { inVietnamese } from '@/lib/api/apiMessages';
@@ -32,11 +33,14 @@ export function EpisodeCard({
   projectId,
   projectStatus,
   episode,
+  place,
   contractSigned,
 }: {
   projectId: string;
   projectStatus: ProjectStatus;
   episode: PortalEpisode;
+  /** "Tập N", counted within the season (the season heading sits above the card). */
+  place?: string;
   contractSigned: boolean;
 }) {
   const check = canSubmit(projectStatus, contractSigned, episode.status);
@@ -46,9 +50,9 @@ export function EpisodeCard({
     <article className="space-y-3.5 p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold">Tập {episode.episodeNumber}: {episode.title}</h3>
+          <h3 className="text-base font-bold">{episodeHeading(place ?? `Tập ${episode.episodeNumber}`, episode.title)}</h3>
           <p className="mt-0.5 text-sm text-muted">
-            Hạn giao: <Deadline iso={deadline} open={check.allowed} /> · Thời lượng mục tiêu {formatDuration(episode.targetDurationSeconds)}
+            Hạn phải giao: <Deadline iso={deadline} open={check.allowed} /> · Thời lượng mục tiêu {formatDuration(episode.targetDurationSeconds)}
           </p>
         </div>
         <Badge tone={TONE[episode.status] ?? 'muted'}>{EPISODE_STATUS_LABEL[episode.status] ?? episode.status}</Badge>
@@ -71,6 +75,7 @@ export function EpisodeCard({
           ))}
         </ul>
       )}
+      <EpisodeUploadProgress episodeId={episode.id} />
       {delivery ? (
         <div className="rounded-2xl border border-border bg-background p-4 text-sm">
           <p>

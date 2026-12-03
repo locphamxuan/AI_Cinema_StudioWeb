@@ -43,9 +43,7 @@ function fakeXhr(outcomes: Outcome[], progress: [number, number][] = []) {
 }
 
 const input = (over: Partial<SubmissionInput> = {}): SubmissionInput => ({
-  method: 'UPLOAD',
   file: new File(['xyz'], 'tap-1.mp4', { type: 'video/mp4' }),
-  url: '',
   disclosure: { aiGeneratedParts: ['video'], noRealPersonLikeness: true, noCopyrightedMaterial: true },
   proposedLabelType: 'AI_GENERATED',
   note: '',
@@ -109,11 +107,10 @@ describe('submitFilm', () => {
     expect(sent).toHaveLength(1);
   });
 
-  it('posts a link as JSON', async () => {
+  it('sends nothing without a file', async () => {
     const { Xhr, sent } = fakeXhr([{ status: 201 }]);
-    await submitFilm('e1', input({ method: 'REMOTE_FILE', file: null, url: 'https://cdn/a.mp4' }), undefined, Xhr);
-    expect(sent[0].headers['Content-Type']).toBe('application/json');
-    expect(JSON.parse(String(sent[0].body))).toMatchObject({ sourceMethod: 'REMOTE_FILE', sourceUrl: 'https://cdn/a.mp4' });
+    expect(await submitFilm('e1', input({ file: null }), undefined, Xhr)).toEqual({ ok: false, status: 400, error: 'Vui lòng chọn tệp phim.' });
+    expect(sent).toHaveLength(0);
   });
 
   it('shows the API refusal with its details', async () => {
