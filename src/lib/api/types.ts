@@ -212,10 +212,3 @@ export interface AiDisclosure {
   noCopyrightedMaterial: boolean;
 }
 
-export interface MediaLinkSubmission {
-  sourceMethod: 'HLS_URL' | 'REMOTE_FILE';
-  sourceUrl: string;
-  aiDisclosure: AiDisclosure;
-  proposedLabelType: LabelType;
-  submissionNote?: string;
-}

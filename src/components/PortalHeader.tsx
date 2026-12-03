@@ -50,7 +50,7 @@ export function PortalHeader({
       label: 'Tài khoản',
       items: [
         { href: '/profile', label: 'Hồ sơ pháp lý', ariaLabel: 'Hồ sơ pháp lý', icon: ScrollText, badge: missingProfileFields },
-        { href: '/#notifications', label: 'Thông báo', ariaLabel: 'Thông báo', icon: Bell, badge: unreadNotifications, anchor: true },
+        { href: '/notifications', label: 'Thông báo', ariaLabel: 'Thông báo', icon: Bell, badge: unreadNotifications },
       ],
     },
   ];
@@ -75,8 +75,8 @@ export function PortalHeader({
           <div key={group.label} className="space-y-1">
             <p className="px-2.5 text-xs font-medium text-muted">{group.label}</p>
             <div className="flex flex-wrap gap-1 md:flex-col">
-              {group.items.map(({ href, label, ariaLabel, icon: Icon, badge, ...rest }) => {
-                const active = !('anchor' in rest) && isActive(pathname, href);
+              {group.items.map(({ href, label, ariaLabel, icon: Icon, badge }) => {
+                const active = isActive(pathname, href);
                 return (
                   <Link
                     key={href}

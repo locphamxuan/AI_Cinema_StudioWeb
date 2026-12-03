@@ -4,9 +4,9 @@ import { fail, sameOrigin, UUID } from '@/lib/session/route-forward';
 import { mutationToken } from '@/lib/session/server';
 
 /**
- * Hands the film of an episode to the AI Cinema API with the studio's token, which the browser never sees.
- * A multipart body (MP4/MOV file) is streamed through unread, so large films are not held in memory;
- * a JSON body is a link submission.
+ * Hands the film of an episode to the AI Cinema API with the studio's token, which the browser never sees: the
+ * fallback when storage cannot sign a direct upload. The multipart body (MP4/MOV file) is streamed through unread,
+ * so large films are not held in memory.
  */
 export async function POST(request: NextRequest, context: { params: Promise<{ episodeId: string }> }) {
   const { episodeId } = await context.params;
@@ -17,10 +17,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ep
   if (!token) return fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
 
   const contentType = request.headers.get('content-type') ?? '';
-  const isUpload = contentType.startsWith('multipart/form-data');
-  if (!isUpload && !contentType.startsWith('application/json')) return fail(400, 'Định dạng yêu cầu không hợp lệ.');
+  if (!contentType.startsWith('multipart/form-data')) return fail(400, 'Định dạng yêu cầu không hợp lệ.');
 
-  const target = `${getConfig().apiUrl}/studio-portal/episodes/${episodeId}/media${isUpload ? '/upload' : ''}`;
+  const target = `${getConfig().apiUrl}/studio-portal/episodes/${episodeId}/media/upload`;
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': contentType, Accept: 'application/json' };
 
   let upstream: Response;

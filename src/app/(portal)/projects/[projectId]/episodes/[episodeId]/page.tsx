@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { SubmitFilmForm } from '@/components/SubmitFilmForm';
 import { CARD, ErrorCard, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { hasSignedContract } from '@/lib/domain/contract';
-import { canSubmit, EPISODE_STATUS_LABEL } from '@/lib/domain/episode';
+import { canSubmit, EPISODE_STATUS_LABEL, episodeHeading, episodePlace } from '@/lib/domain/episode';
 import { formatDate, formatDuration } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
@@ -18,8 +18,8 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
   return (
     <>
       <PageTitle
-        title={`Nộp phim - Tập ${episode.episodeNumber}: ${episode.title}`}
-        description={`${project.title} · ${EPISODE_STATUS_LABEL[episode.status] ?? episode.status} · Hạn giao ${formatDate(
+        title={`Nộp phim - ${episodeHeading(episodePlace(project.episodes, episode, project.projectType), episode.title)}`}
+        description={`${project.title} · ${EPISODE_STATUS_LABEL[episode.status] ?? episode.status} · Hạn phải giao ${formatDate(
           episode.deliveryDeadline ?? episode.dueDate,
         )} · Thời lượng mục tiêu ${formatDuration(episode.targetDurationSeconds)}`}
       />
