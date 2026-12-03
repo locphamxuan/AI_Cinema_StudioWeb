@@ -36,10 +36,11 @@ export interface StudioProfile {
 }
 
 /** A field of the studio's legal profile; contactName is kept by the Admin, the others by the studio itself. */
-export type LegalProfileField = 'address' | 'taxCode' | 'bankAccount' | 'bankName' | 'representativeTitle' | 'contactName';
+export type LegalProfileField = 'phone' | 'address' | 'taxCode' | 'bankAccount' | 'bankName' | 'representativeTitle' | 'contactName';
 
 /** What the studio fills in on the Hồ sơ pháp lý page: Bên B of every contract it signs. */
 export interface LegalProfileInput {
+  phone: string;
   address: string;
   taxCode: string;
   bankAccount: string;

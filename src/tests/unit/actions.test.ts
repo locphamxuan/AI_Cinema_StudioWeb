@@ -252,6 +252,7 @@ describe('retryDelivery', () => {
 
 describe('saveProfile', () => {
   const PROFILE = {
+    phone: '028 3822 1234',
     address: '12 Nguyễn Huệ, Quận 1',
     taxCode: '0312345678',
     bankAccount: '0123 456 789',

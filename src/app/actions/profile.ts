@@ -19,7 +19,7 @@ export interface ProfileState {
 export async function saveProfile(_previous: ProfileState, form: FormData): Promise<ProfileState> {
   const checked = checkLegalProfile(form);
   if (!checked.ok) {
-    const values = Object.fromEntries(['address', 'taxCode', 'bankAccount', 'bankName', 'representativeTitle'].map((k) => [k, String(form.get(k) ?? '')]));
+    const values = Object.fromEntries(['phone', 'address', 'taxCode', 'bankAccount', 'bankName', 'representativeTitle'].map((k) => [k, String(form.get(k) ?? '')]));
     return { errors: checked.errors, values };
   }
   try {

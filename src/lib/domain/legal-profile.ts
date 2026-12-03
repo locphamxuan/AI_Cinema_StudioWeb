@@ -1,6 +1,7 @@
 import type { LegalProfileField, LegalProfileInput } from '@/lib/api/types';
 
 export const LEGAL_FIELD_LABEL: Record<LegalProfileField, string> = {
+  phone: 'Số điện thoại',
   address: 'Địa chỉ trụ sở',
   taxCode: 'Mã số thuế',
   bankAccount: 'Số tài khoản',
@@ -14,9 +15,10 @@ export type ProfileCheck = { ok: true; value: LegalProfileInput } | { ok: false;
 
 const text = (form: FormData, key: keyof LegalProfileInput) => String(form.get(key) ?? '').trim();
 
-/** Same rules as the API (UpdateStudioLegalProfileRequestDto): every field required, trimmed. */
+/** Same rules as the API (UpdateStudioLegalProfileRequestDto): every field required, trimmed; the phone allows digits, spaces, +, (), . and -. */
 export function checkLegalProfile(form: FormData): ProfileCheck {
   const value: LegalProfileInput = {
+    phone: text(form, 'phone'),
     address: text(form, 'address'),
     taxCode: text(form, 'taxCode'),
     bankAccount: text(form, 'bankAccount').replace(/[\s.-]/g, ''),
@@ -24,6 +26,9 @@ export function checkLegalProfile(form: FormData): ProfileCheck {
     representativeTitle: text(form, 'representativeTitle'),
   };
   const errors: ProfileErrors = {};
+  if (!/^[0-9+().\s-]{6,30}$/.test(value.phone) || (value.phone.match(/\d/g) ?? []).length < 6) {
+    errors.phone = 'Nhập số điện thoại liên hệ của hãng phim, ví dụ 028 3822 1234.';
+  }
   if (value.address.length < 10) errors.address = 'Nhập đầy đủ địa chỉ trụ sở (ít nhất 10 ký tự).';
   else if (value.address.length > 500) errors.address = 'Địa chỉ tối đa 500 ký tự.';
   if (!/^\d{10}(-\d{3})?$/.test(value.taxCode)) {
