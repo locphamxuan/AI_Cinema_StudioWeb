@@ -101,7 +101,8 @@ export function canSubmit(projectStatus: ProjectStatus, contractSigned: boolean,
     return { allowed: false, reason: PROJECT_BLOCK[projectStatus] ?? 'Dự án chưa nhận phim lúc này.' };
   }
   if (!SUBMITTABLE_STATUSES.includes(status)) {
-    return { allowed: false, reason: `Tập đang ở trạng thái "${EPISODE_STATUS_LABEL[status] ?? status}", chưa thể nộp phim.` };
+    // 04/12/2026: the episode status badge already says why; no extra sentence under the card.
+    return { allowed: false, reason: '' };
   }
   return { allowed: true };
 }
