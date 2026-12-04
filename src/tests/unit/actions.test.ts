@@ -29,7 +29,6 @@ const form = (fields: Record<string, string>, file?: File) => {
   if (file) data.set('file', file);
   return data;
 };
-const signature = () => new File(['png'], 'chu-ky.png', { type: 'image/png' });
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const authSession = (role: string) => ({
@@ -112,7 +111,7 @@ describe('actOnContract', () => {
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '1500', agree: 'on' }, signature()),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '1500', agree: 'on' }),
     );
     expect(state.error).toBe('Giá phải tròn nghìn đồng, ví dụ 170.000.000.');
     expect(fetchMock).not.toHaveBeenCalled();
@@ -124,16 +123,18 @@ describe('actOnContract', () => {
     expect(state.error).toContain('đồng ý điều khoản');
   });
 
-  it('needs the signature image, and a PNG or JPG only', async () => {
+  it('explains in Vietnamese that the profile holds no signature image yet', async () => {
     signedIn();
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    const missing = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }));
-    expect(missing.error).toBe('Vui lòng chọn ảnh chữ ký của Hãng phim.');
-    const pdf = new File(['%PDF-1.4'], 'hop-dong.pdf', { type: 'application/pdf' });
-    const wrong = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, pdf));
-    expect(wrong.error).toBe('Ảnh chữ ký phải là file PNG hoặc JPG.');
-    expect(fetchMock).not.toHaveBeenCalled();
+    const body = {
+      error: {
+        code: 'BAD_REQUEST',
+        message: 'Upload your signature image in your profile before signing a contract',
+        details: { reason: 'SIGNATURE_IMAGE_MISSING' },
+      },
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => json(body, 400)));
+    const state = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }));
+    expect(state.error).toBe('Vui lòng tải ảnh chữ ký trong Hồ sơ pháp lý trước khi ký hợp đồng.');
   });
 
   it('signs at the budget without sending a cost', async () => {
@@ -141,21 +142,20 @@ describe('actOnContract', () => {
     const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => json({ id: 'c1' }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(
-      actOnContract({}, form({ contractId: 'c1', action: 'propose', priceMode: 'budget', costVnd: '1500', agree: 'on' }, signature())),
+      actOnContract({}, form({ contractId: 'c1', action: 'propose', priceMode: 'budget', costVnd: '1500', agree: 'on' })),
     ).rejects.toThrow('REDIRECT /contracts?tab=waiting&notice=propose');
-    const sent = fetchMock.mock.calls[0][1]?.body as FormData;
-    expect(sent.has('costVnd')).toBe(false);
+    expect(fetchMock.mock.calls[0][1]?.body).toBe('{}');
   });
 
-  it('reloads the contracts when the Admin moved the round on meanwhile', async () => {
+  it('reloads the contracts when AI Cinema moved the round on meanwhile', async () => {
     signedIn();
     const stale = { error: { code: 'CONFLICT', message: 'Cannot sign a contract that is SUPERSEDED (expected ADMIN_COUNTERED)' } };
     vi.stubGlobal('fetch', vi.fn(async () => json(stale, 409)));
-    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, signature()))).rejects.toThrow(
+    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }))).rejects.toThrow(
       'REDIRECT /contracts?tab=todo&notice=changed',
     );
     vi.stubGlobal('fetch', vi.fn(async () => json({ error: { code: 'NOT_FOUND', message: 'Contract not found' } }, 404)));
-    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, signature()))).rejects.toThrow(
+    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }))).rejects.toThrow(
       'REDIRECT /contracts?tab=todo&notice=changed',
     );
   });
@@ -170,7 +170,7 @@ describe('actOnContract', () => {
       },
     };
     vi.stubGlobal('fetch', vi.fn(async () => json(body, 409)));
-    const state = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, signature()));
+    const state = await actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }));
     expect(state.error).toBe(
       'Hồ sơ pháp lý của Hãng phim còn thiếu: mã số thuế, số tài khoản. Hãy hoàn thiện hồ sơ pháp lý trước khi ký hợp đồng.',
     );
@@ -182,12 +182,10 @@ describe('actOnContract', () => {
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '170.000.000', agree: 'on' }, signature()),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '170.000.000', agree: 'on' }),
     );
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/propose');
-    const sent = fetchMock.mock.calls[0][1]?.body as FormData;
-    expect(sent.get('costVnd')).toBe('170000000');
-    expect((sent.get('file') as File).name).toBe('chu-ky.png');
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 170_000_000 }));
     expect(state.error).toBe('Dự án đã có hợp đồng.');
   });
 
@@ -196,17 +194,17 @@ describe('actOnContract', () => {
     const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => json({ id: 'c2' }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(
-      actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', agree: 'on' }, signature())),
+      actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', agree: 'on' })),
     ).rejects.toThrow('REDIRECT /contracts?tab=waiting&notice=counter');
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/counter');
-    expect((fetchMock.mock.calls[0][1]?.body as FormData).get('costVnd')).toBe('160000000');
-    const missing = await actOnContract({}, form({ contractId: 'c1', action: 'counter', agree: 'on' }, signature()));
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 160_000_000 }));
+    const missing = await actOnContract({}, form({ contractId: 'c1', action: 'counter', agree: 'on' }));
     expect(missing.error).toBe('Vui lòng nhập giá sản xuất.');
     expect((await actOnContract({}, new FormData())).error).toBe('Yêu cầu không hợp lệ.');
   });
 
   it('sends the studio to the login page without a session', async () => {
-    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, signature()))).rejects.toThrow(
+    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }))).rejects.toThrow(
       'REDIRECT /login?expired=1',
     );
   });
@@ -214,7 +212,7 @@ describe('actOnContract', () => {
   it('ends the session when the API refuses the token', async () => {
     signedIn();
     vi.stubGlobal('fetch', vi.fn(async () => json({ error: { code: 'UNAUTHORIZED', message: 'Invalid token' } }, 401)));
-    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }, signature()))).rejects.toThrow(
+    await expect(actOnContract({}, form({ contractId: 'c1', action: 'sign', agree: 'on' }))).rejects.toThrow(
       'REDIRECT /login?expired=1',
     );
     expect(jar.size).toBe(0);

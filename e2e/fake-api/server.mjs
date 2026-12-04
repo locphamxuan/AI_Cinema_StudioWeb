@@ -16,7 +16,7 @@ const send = (res, status, body) => {
 };
 const fail = (res, status, code, message) => send(res, status, { error: { code, message } });
 
-/** JSON or multipart (signature image + costVnd) bodies, read loosely as the tests need. */
+/** JSON or multipart (the profile signature image) bodies, read loosely as the tests need. */
 async function readBody(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
@@ -34,6 +34,8 @@ async function readBody(req) {
 }
 
 const PDF = '%PDF-1.4\n% fake signed contract\n%%EOF';
+/** A 1x1 PNG standing in for the profile signature image. */
+const SIGNATURE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', 'base64');
 
 /** The contract number the API prints on a round and puts in each of its file names. */
 const contractNo = (c) => `AIC-${new Date(c.createdAt).getUTCFullYear()}-${c.id.slice(0, 8).toUpperCase()}-R${c.round}`;
@@ -107,8 +109,8 @@ function document(side, contract) {
 function contractMove(res, contractId, move, body) {
   const contract = db.contracts.find((c) => c.id === contractId);
   if (!contract) return fail(res, 404, 'NOT_FOUND', 'Contract not found');
-  if (!/\.(png|jpe?g)$/i.test(body.fileName ?? '')) {
-    return fail(res, 400, 'BAD_REQUEST', 'Attach the signature image (PNG or JPEG) in the "file" field');
+  if (!db.signature.hasSignature) {
+    return fail(res, 400, 'BAD_REQUEST', 'Upload your signature image in your profile before signing a contract');
   }
   const rule = CONTRACT_MOVES[move];
   if (contract.status !== rule.from) {
@@ -225,6 +227,23 @@ async function route(req, res) {
   if (method === 'PUT' && path === '/studio-portal/profile') {
     for (const field of LEGAL_FIELDS) db.studio[field] = body[field];
     return send(res, 200, profileView());
+  }
+  if (method === 'GET' && path === '/me/signature') return send(res, 200, db.signature);
+  if (method === 'GET' && path === '/me/signature/content') {
+    if (!db.signature.hasSignature) return fail(res, 404, 'NOT_FOUND', 'No signature image on file');
+    res.writeHead(200, { 'Content-Type': 'image/png' });
+    return res.end(SIGNATURE_PNG);
+  }
+  if (method === 'POST' && path === '/me/signature') {
+    if (!/\.(png|jpe?g)$/i.test(body.fileName ?? '')) {
+      return fail(res, 400, 'BAD_REQUEST', 'Attach the signature image (PNG or JPEG) in the "file" field');
+    }
+    db.signature = { hasSignature: true, updatedAt: now() };
+    return send(res, 200, db.signature);
+  }
+  if (method === 'DELETE' && path === '/me/signature') {
+    db.signature = { hasSignature: false, updatedAt: null };
+    return send(res, 204);
   }
   if (method === 'GET' && path === '/studio-portal/contracts') {
     return send(res, 200, [...db.contracts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(withRefs));

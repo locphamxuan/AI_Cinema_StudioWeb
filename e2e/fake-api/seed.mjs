@@ -94,6 +94,8 @@ function project(id, title, status, episodes, fields = {}) {
 /** A fresh copy of the data: every test starts from it. */
 export function seed() {
   return {
+    /** The signature image kept in the studio account's profile; signing draws it in. */
+    signature: { hasSignature: true, updatedAt: AT },
     studio: {
       id: IDS.studio,
       name: 'Lumen Studio',

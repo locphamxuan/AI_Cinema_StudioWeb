@@ -213,3 +213,8 @@ export interface AiDisclosure {
   noCopyrightedMaterial: boolean;
 }
 
+/** Whether the studio account keeps a signature image in its profile (GET /me/signature). */
+export interface MySignature {
+  hasSignature: boolean;
+  updatedAt: string | null;
+}
