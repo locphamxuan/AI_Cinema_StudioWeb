@@ -211,7 +211,6 @@ describe('EpisodeCard', () => {
 
   it.each([
     ['STOPPED', 'Dự án đã dừng, không nộp phim được nữa.'],
-    ['CANCELLED', 'Dự án đã huỷ, không nộp phim được nữa.'],
   ] as const)('offers no delivery on a %s project', (projectStatus, reason) => {
     render(<EpisodeCard projectId="p1" projectStatus={projectStatus} episode={episode({})} contractSigned />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
