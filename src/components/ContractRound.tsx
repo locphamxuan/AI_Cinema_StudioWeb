@@ -1,3 +1,4 @@
+import { proposerOf } from '@/lib/domain/contract';
 import Link from 'next/link';
 import { ContractActions } from './ContractActions';
 import { ProfileNotice } from './ProfileNotice';
@@ -13,7 +14,6 @@ import {
 import { formatDateTime, formatVnd } from '@/lib/format';
 import type { LegalProfileField } from '@/lib/api/types';
 
-const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Hãng phim' };
 
 const SIGNING_STEPS = [
   'Tải hợp đồng về, đọc kỹ tên phim, danh sách tập, hạn giao và ngân sách.',
@@ -68,7 +68,7 @@ export function ContractRound({
       <dl className="grid gap-2 sm:grid-cols-3">
         <Stat label="Giá trị hợp đồng">{formatVnd(contract.costVnd ?? contract.budgetVnd)}</Stat>
         <Stat label="Ngân sách tối đa">{formatVnd(contract.budgetVnd)}</Stat>
-        <Stat label="Bên đề xuất giá">{contract.proposedBy ? PROPOSER[contract.proposedBy] : 'Chưa ai đề xuất (bằng ngân sách)'}</Stat>
+        <Stat label="Bên đề xuất giá">{proposerOf(contract)}</Stat>
       </dl>
 
       <dl className="grid gap-1 text-xs sm:grid-cols-2">
