@@ -126,7 +126,8 @@ test('counters the Admin with another cost, which opens a new round', async ({ p
 
 test('signs the contract just received at its budget, after downloading it', async ({ page }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await expect(card.getByText('Chưa ai đề xuất (bằng ngân sách)')).toBeVisible();
+  // The template is AI Cinema's offer at the budget (05/12/2026).
+  await expect(card.getByText('AI Cinema', { exact: true })).toBeVisible();
   const download = page.waitForEvent('download');
   await card.getByRole('link', { name: 'Tải hợp đồng chưa ký (PDF)' }).click();
   expect((await download).suggestedFilename()).toBe('hop-dong-chua-ky-AIC-2026-0B6F0C1E-R1.pdf');

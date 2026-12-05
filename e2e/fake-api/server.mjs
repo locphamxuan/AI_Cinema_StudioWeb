@@ -87,7 +87,7 @@ function openNextRound(contract, fields) {
 
 const CONTRACT_MOVES = {
   // Without a cost the studio signs at the budget printed on the contract, as the real API does.
-  propose: { from: 'SENT', apply: (c, cost) => Object.assign(c, { costVnd: cost ?? c.budgetVnd, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() }) },
+  propose: { from: 'SENT', apply: (c, cost) => Object.assign(c, { costVnd: cost ?? c.budgetVnd, proposedBy: (cost ?? c.budgetVnd) === c.budgetVnd ? 'ADMIN' : 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() }) },
   sign: {
     from: 'ADMIN_COUNTERED',
     apply: (c) => {
