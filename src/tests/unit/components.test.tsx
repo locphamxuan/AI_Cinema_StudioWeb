@@ -115,7 +115,7 @@ describe('ContractRound', () => {
 
   it('shows the contract the studio received: its value at the budget, the steps and the unsigned PDF', () => {
     render(card(sent));
-    expect(screen.getByText('Chưa ai đề xuất (bằng ngân sách)')).toBeInTheDocument();
+    expect(screen.getByText('AI Cinema')).toBeInTheDocument();
     expect(screen.getAllByText('200.000.000 VND')).toHaveLength(2);
     expect(screen.getByText(/Tải hợp đồng về, đọc kỹ tên phim/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Tải hợp đồng chưa ký/ })).toHaveAttribute(

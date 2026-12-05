@@ -193,3 +193,10 @@ export function paginate<T>(items: T[], page: number, size: number): Page<T> {
   const current = Math.min(Math.max(1, Number.isFinite(page) ? Math.floor(page) : 1), pages);
   return { items: items.slice((current - 1) * size, current * size), page: current, pages };
 }
+/**
+ * Who put the price of a round on the table. The contract sent after the scripts are completed is AI Cinema's offer
+ * at the production budget (owner, 05/12/2026), so it already has a proposer before anyone signs.
+ */
+export function proposerOf(round: { costVnd: number | null; proposedBy: 'ADMIN' | 'STUDIO' | null }): string {
+  return round.costVnd === null || round.proposedBy !== 'STUDIO' ? 'AI Cinema' : 'Hãng phim';
+}

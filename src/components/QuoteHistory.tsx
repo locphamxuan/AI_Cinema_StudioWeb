@@ -1,9 +1,9 @@
+import { proposerOf } from '@/lib/domain/contract';
 import { Badge } from './ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, documentHref } from '@/lib/domain/contract';
 import { formatDateTime, formatVnd } from '@/lib/format';
 import type { Contract } from '@/lib/api/types';
 
-const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDIO: 'Hãng phim' };
 
 /** Every quote of every round as one table, newest first: the price history of the negotiations. */
 export function QuoteHistory({ rounds }: { rounds: Contract[] }) {
@@ -27,9 +27,9 @@ export function QuoteHistory({ rounds }: { rounds: Contract[] }) {
               <td className="max-w-[220px] truncate px-4 py-2.5 font-medium">{round.project?.movie?.title ?? 'Dự án'}</td>
               <td className="px-4 py-2.5 tabular-nums">{round.round}</td>
               <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
-                {round.costVnd === null ? <span className="font-normal text-muted">Chưa báo giá</span> : formatVnd(round.costVnd)}
+                {formatVnd(round.costVnd ?? round.budgetVnd)}
               </td>
-              <td className="px-4 py-2.5">{round.proposedBy ? PROPOSER[round.proposedBy] : '-'}</td>
+              <td className="px-4 py-2.5">{proposerOf(round)}</td>
               <td className="px-4 py-2.5">
                 <Badge tone={CONTRACT_STATUS_TONE[round.status]}>{CONTRACT_STATUS_LABEL[round.status] ?? round.status}</Badge>
               </td>
