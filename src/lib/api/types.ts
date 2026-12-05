@@ -95,8 +95,8 @@ export interface Contract {
   documents?: ContractDocument[];
 }
 
-/** BE `ProjectStatus`: STOPPED is a project halted after its contract was signed, CANCELLED one ended before. */
-export type ProjectStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED' | 'REMOVED';
+/** BE `ProjectStatus`: STOPPED is a project AI Cinema ended early, before or after its contract was signed. */
+export type ProjectStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'REMOVED';
 
 export interface ProjectSummary {
   id: string;
@@ -172,11 +172,9 @@ export interface ProjectDetail {
   id: string;
   projectType: MovieProjectType | null;
   status: ProjectStatus;
-  /** Why and when AI Cinema stopped or cancelled the project; absent from an API that does not send them yet. */
+  /** Why and when AI Cinema stopped the project; absent from an API that does not send them yet. */
   stopReason?: string | null;
   stoppedAt?: string | null;
-  cancelReason?: string | null;
-  cancelledAt?: string | null;
   ideaDescription: string;
   ideaFiles: StudioIdeaFile[];
   handedOffAt: string | null;
@@ -213,3 +211,8 @@ export interface AiDisclosure {
   noCopyrightedMaterial: boolean;
 }
 
+/** Whether the studio account keeps a signature image in its profile (GET /me/signature). */
+export interface MySignature {
+  hasSignature: boolean;
+  updatedAt: string | null;
+}

@@ -32,7 +32,6 @@ export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
   COMPLETED: 'Hoàn tất',
   UNDER_REVISION: 'Đang sửa tập',
   STOPPED: 'Đã dừng',
-  CANCELLED: 'Đã huỷ',
   REMOVED: 'Đã gỡ',
 };
 
@@ -42,15 +41,14 @@ export const PROJECT_STATUS_TONE: Record<ProjectStatus, Tone> = {
   COMPLETED: 'done',
   UNDER_REVISION: 'action',
   STOPPED: 'danger',
-  CANCELLED: 'danger',
   REMOVED: 'danger',
 };
 
 /** Same as the API (`DELIVERY_PROJECT_STATUSES`): films are delivered, and failed ones processed again, only then. */
 const DELIVERY_PROJECT_STATUSES: readonly ProjectStatus[] = ['IN_PRODUCTION', 'UNDER_REVISION'];
 
-/** A project AI Cinema stopped (after signing) or cancelled: nothing more is delivered for it. */
-export const isClosedProject = (status: ProjectStatus) => status === 'STOPPED' || status === 'CANCELLED';
+/** A project AI Cinema stopped early (before or after signing): nothing more is delivered for it. */
+export const isClosedProject = (status: ProjectStatus) => status === 'STOPPED';
 
 /** The API takes the studio's poster only while films are delivered (same rule as submitting a film). */
 export const acceptsPoster = (status: ProjectStatus) => DELIVERY_PROJECT_STATUSES.includes(status);
@@ -58,28 +56,23 @@ export const acceptsPoster = (status: ProjectStatus) => DELIVERY_PROJECT_STATUSE
 /** What the project page says once the project is closed. */
 const CLOSED_PROJECT_NOTE: Partial<Record<ProjectStatus, string>> = {
   STOPPED: 'AI Cinema đã dừng dự án này. Hãng phim không nộp phim hay poster cho dự án này nữa.',
-  CANCELLED: 'AI Cinema đã huỷ dự án này. Hãng phim không nộp phim hay poster cho dự án này nữa.',
 };
 
 /**
- * The note of a stopped or cancelled project, with its reason and date when the API sends them
+ * The note of a stopped project, with its reason and date when the API sends them
  * ("… Lý do: Hết ngân sách (30/11/2026)."), or null for an open project.
  */
-export function closedProjectNote(
-  project: Pick<ProjectDetail, 'status' | 'stopReason' | 'stoppedAt' | 'cancelReason' | 'cancelledAt'>,
-): string | null {
+export function closedProjectNote(project: Pick<ProjectDetail, 'status' | 'stopReason' | 'stoppedAt'>): string | null {
   const note = CLOSED_PROJECT_NOTE[project.status];
   if (!note) return null;
-  const stopped = project.status === 'STOPPED';
-  const reason = (stopped ? project.stopReason : project.cancelReason)?.trim();
+  const reason = project.stopReason?.trim();
   if (!reason) return note;
-  const at = stopped ? project.stoppedAt : project.cancelledAt;
+  const at = project.stoppedAt;
   return `${note} Lý do: ${reason}${at ? ` (${formatDate(at)})` : ''}.`;
 }
 
 const PROJECT_BLOCK: Partial<Record<ProjectStatus, string>> = {
   STOPPED: 'Dự án đã dừng, không nộp phim được nữa.',
-  CANCELLED: 'Dự án đã huỷ, không nộp phim được nữa.',
   COMPLETED: 'Dự án đã hoàn tất, không cần nộp thêm phim.',
   REMOVED: 'Phim đã được gỡ khỏi nền tảng, không nộp phim được nữa.',
   DRAFT: 'Dự án chưa bắt đầu sản xuất.',
@@ -101,7 +94,8 @@ export function canSubmit(projectStatus: ProjectStatus, contractSigned: boolean,
     return { allowed: false, reason: PROJECT_BLOCK[projectStatus] ?? 'Dự án chưa nhận phim lúc này.' };
   }
   if (!SUBMITTABLE_STATUSES.includes(status)) {
-    return { allowed: false, reason: `Tập đang ở trạng thái "${EPISODE_STATUS_LABEL[status] ?? status}", chưa thể nộp phim.` };
+    // 04/12/2026: the episode status badge already says why; no extra sentence under the card.
+    return { allowed: false, reason: '' };
   }
   return { allowed: true };
 }

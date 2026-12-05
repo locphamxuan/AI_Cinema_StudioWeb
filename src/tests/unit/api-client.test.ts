@@ -80,10 +80,12 @@ describe('portalApi', () => {
     await api.profile();
     const profile = { phone: '0901234567', address: 'Số 1', taxCode: '0312345678', bankAccount: '0123456', bankName: 'ACB', representativeTitle: 'GĐ' };
     await api.updateProfile(profile);
-    const signature = new File(['png'], 'ky.png', { type: 'image/png' });
-    await api.proposeCost('c1', 170_000_000, signature);
-    await api.signContract('c1', signature);
-    await api.counterCost('c1', 150_000_000, signature);
+    await api.proposeCost('c1', 170_000_000);
+    await api.signContract('c1');
+    await api.counterCost('c1', 150_000_000);
+    await api.signature();
+    await api.uploadSignature(new File(['png'], 'ky.png', { type: 'image/png' }));
+    await api.removeSignature();
     await api.project('p/1');
     await api.notifications(5, 2);
     await api.unreadCount();
@@ -97,9 +99,12 @@ describe('portalApi', () => {
       ['GET', '/studio-portal/me', undefined],
       ['GET', '/studio-portal/profile', undefined],
       ['PUT', '/studio-portal/profile', JSON.stringify(profile)],
-      ['POST', '/studio-portal/contracts/c1/propose', 'form:file,costVnd:170000000'],
-      ['POST', '/studio-portal/contracts/c1/sign', 'form:file:null'],
-      ['POST', '/studio-portal/contracts/c1/counter', 'form:file,costVnd:150000000'],
+      ['POST', '/studio-portal/contracts/c1/propose', JSON.stringify({ costVnd: 170_000_000 })],
+      ['POST', '/studio-portal/contracts/c1/sign', '{}'],
+      ['POST', '/studio-portal/contracts/c1/counter', JSON.stringify({ costVnd: 150_000_000 })],
+      ['GET', '/me/signature', undefined],
+      ['POST', '/me/signature', 'form:file:null'],
+      ['DELETE', '/me/signature', undefined],
       ['GET', '/studio-portal/projects/p%2F1', undefined],
       ['GET', '/notifications?limit=5&page=2', undefined],
       ['GET', '/notifications/unread-count', undefined],

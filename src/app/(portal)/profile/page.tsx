@@ -1,12 +1,13 @@
 import { ProfileForm } from '@/components/ProfileForm';
+import { SignatureForm } from '@/components/SignatureForm';
 import { Badge, CARD, Facts, Guarded, PageTitle } from '@/components/ui';
 import { LEGAL_FIELD_LABEL } from '@/lib/domain/legal-profile';
-import { loadProfile } from '@/lib/session/portal-data';
+import { loadProfile, loadSignature } from '@/lib/session/portal-data';
 
 export const metadata = { title: 'Hồ sơ pháp lý - Cổng hãng phim' };
 
 async function Profile() {
-  const profile = await loadProfile();
+  const [profile, signature] = await Promise.all([loadProfile(), loadSignature()]);
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_2fr]">
       <section className={`${CARD} space-y-4 p-5`}>
@@ -33,6 +34,13 @@ async function Profile() {
         <h2 className="text-base font-semibold">Hãng phim tự điền</h2>
         <ProfileForm profile={profile} />
       </section>
+      <section className={`${CARD} space-y-4 p-5 lg:col-start-2`}>
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold">Ảnh chữ ký</h2>
+          <p className="text-xs text-muted">Khi bấm ký hợp đồng, hệ thống tự ghép ảnh này vào ô Bên B kèm họ tên, chức vụ và ngày ký rồi gửi cho AI Cinema.</p>
+        </div>
+        <SignatureForm signature={signature} />
+      </section>
     </div>
   );
 }
@@ -40,7 +48,7 @@ async function Profile() {
 export default function ProfilePage() {
   return (
     <>
-      <PageTitle title="Hồ sơ pháp lý" description="Thông tin Hãng phim (Bên B) in trên hợp đồng. Điền đủ thì mới ký được." />
+      <PageTitle title="Hồ sơ pháp lý" description="Thông tin Hãng phim (Bên B) in trên hợp đồng và ảnh chữ ký dùng khi ký. Điền đủ thì mới ký được." />
       <Guarded load={() => Profile()} />
     </>
   );

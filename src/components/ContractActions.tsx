@@ -1,12 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useCallback, useRef, useState } from 'react';
 import { PenLine } from 'lucide-react';
 import { actOnContract, type ContractActionState } from '@/app/actions/contracts';
 import { checkNewCost, parseCostVnd, type ContractAction } from '@/lib/domain/contract';
-import { formatBytes, formatVnd } from '@/lib/format';
+import { formatVnd } from '@/lib/format';
 import { ConfirmDialog } from './ConfirmDialog';
-import { SignatureField } from './SignatureField';
 import { BUTTON, BUTTON_GHOST, ErrorCard, INPUT } from './ui';
 
 const SUBMIT_LABEL: Record<ContractAction, string> = {
@@ -16,7 +16,7 @@ const SUBMIT_LABEL: Record<ContractAction, string> = {
 };
 
 const CONFIRM_TITLE: Record<ContractAction, string> = {
-  propose: 'Ký hợp đồng với chữ ký này?',
+  propose: 'Ký hợp đồng?',
   sign: 'Đồng ý giá AI Cinema và ký hợp đồng?',
   counter: 'Gửi đề xuất giá khác?',
 };
@@ -56,31 +56,30 @@ function CostField({ value, onChange }: { value: string; onChange: (value: strin
 }
 
 /**
- * The studio's move on a round waiting for it: sign the contract it was sent with its signature image, at the
- * budget or at a lower cost (SENT), or agree with / counter the Admin (ADMIN_COUNTERED). The system draws the
- * signature into the same contract, so the signed copy looks exactly like the one downloaded.
+ * The studio's move on a round waiting for it: sign the contract it was sent, at the offered value or at another
+ * cost (SENT), or agree with / counter AI Cinema (ADMIN_COUNTERED). The system draws the signature image of the
+ * studio's profile into the same contract, so the signed copy looks exactly like the one downloaded.
  */
 export function ContractActions({
   contractId,
   actions,
   adminCost,
   budgetVnd,
+  hasSignature,
 }: {
   contractId: string;
   actions: ContractAction[];
   adminCost: number | null;
   budgetVnd: number;
+  /** Signing draws the profile's signature image: without one the studio is sent to its profile first. */
+  hasSignature: boolean;
 }) {
   const [state, formAction, pending] = useActionState<ContractActionState, FormData>(actOnContract, {});
   const [mode, setMode] = useState<ContractAction>(actions[0]);
   const [priceMode, setPriceMode] = useState<PriceMode>('budget');
   const [cost, setCost] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [imageProblem, setImageProblem] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  /** React empties the form after each send; the chosen image and its preview go with it. */
-  const [resets, setResets] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   /** Set only by the dialog's confirm button: any other submit (Enter in the cost field) goes through review(). */
   const confirmedRef = useRef(false);
@@ -94,12 +93,11 @@ export function ContractActions({
   const parsedCost = parseCostVnd(cost);
   const signedCost = mode === 'sign' ? adminCost : mode === 'propose' && priceMode === 'budget' ? budgetVnd : null;
 
-  /** Checks the form in the browser first (the signature image included), then asks for confirmation. */
+  /** Checks the form in the browser first, then asks for confirmation. */
   function review() {
     const form = formRef.current;
-    if (imageProblem) return setProblem(imageProblem);
+    if (!hasSignature) return setProblem('Vui lòng tải ảnh chữ ký trong Hồ sơ pháp lý trước khi ký.');
     if (!form?.reportValidity()) return;
-    if (!file) return setProblem('Vui lòng chọn ảnh chữ ký của Hãng phim.');
     if (needsCost && !parsedCost.ok) return setProblem(parsedCost.message);
     const unchanged = mode === 'counter' && parsedCost.ok ? checkNewCost(parsedCost.value, adminCost) : null;
     if (unchanged) return setProblem(unchanged);
@@ -126,11 +124,6 @@ export function ContractActions({
       ref={formRef}
       action={formAction}
       onSubmit={onSubmit}
-      onReset={() => {
-        setFile(null);
-        setImageProblem(null);
-        setResets((count) => count + 1);
-      }}
       className="space-y-4 rounded-lg border border-border bg-background p-4 sm:p-5"
     >
       <input type="hidden" name="contractId" value={contractId} />
@@ -172,20 +165,23 @@ export function ContractActions({
         </p>
       )}
       {needsCost && <CostField value={cost} onChange={setCost} />}
-      <SignatureField
-        key={resets}
-        onChange={(chosen, issue) => {
-          setFile(chosen);
-          setImageProblem(issue);
-          setProblem(issue);
-        }}
-      />
+      {hasSignature ? (
+        <p className="text-xs text-muted">Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của Hãng phim vào ô Bên B rồi gửi cho AI Cinema.</p>
+      ) : (
+        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+          Hãng phim chưa có ảnh chữ ký.{' '}
+          <Link href="/profile" className="underline underline-offset-2">
+            Tải ảnh chữ ký trong Hồ sơ pháp lý
+          </Link>{' '}
+          trước khi ký.
+        </p>
+      )}
       <label className="flex items-start gap-2.5 text-sm cursor-pointer">
         <input type="checkbox" name="agree" required className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
         <span>Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.</span>
       </label>
       {(problem ?? state.error) && <ErrorCard message={problem ?? state.error ?? ''} />}
-      <button type="button" onClick={review} disabled={pending} className={BUTTON}>
+      <button type="button" onClick={review} disabled={pending || !hasSignature} className={BUTTON}>
         <PenLine className="h-4 w-4" aria-hidden="true" />
         {pending ? 'Đang gửi…' : SUBMIT_LABEL[mode]}
       </button>
@@ -194,11 +190,7 @@ export function ContractActions({
           Giá sản xuất:{' '}
           <strong className="tabular-nums">{needsCost ? (parsedCost.ok ? formatVnd(parsedCost.value) : '-') : formatVnd(signedCost)}</strong>
         </p>
-        {file && (
-          <p className="break-words">
-            Ảnh chữ ký: <strong>{file.name}</strong> ({formatBytes(file.size)})
-          </p>
-        )}
+        <p>Ảnh chữ ký trong hồ sơ của Hãng phim sẽ được ghép vào hợp đồng.</p>
         <p className="text-muted">{CONFIRM_NOTE[mode]}</p>
       </ConfirmDialog>
     </form>

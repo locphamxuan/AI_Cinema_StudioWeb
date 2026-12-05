@@ -342,6 +342,7 @@
 ["Type the name of the studio (studioName)", "Hãy nhập tên Hãng phim."],
 ["Unexpected field", "Tệp được gửi không đúng trường dữ liệu."],
 ["Unknown permissions: {}", "Quyền không tồn tại: {1}."],
+["Upload your signature image in your profile before signing a contract", "Vui lòng tải ảnh chữ ký trong Hồ sơ pháp lý trước khi ký hợp đồng."],
 ["User not found", "Không tìm thấy người dùng."],
 ["User with id \"{}\" does not exist", "Không tìm thấy người dùng."],
 ["Wallet not found", "Không tìm thấy ví."],
