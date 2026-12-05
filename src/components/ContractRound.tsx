@@ -17,8 +17,7 @@ const PROPOSER: Record<'ADMIN' | 'STUDIO', string> = { ADMIN: 'AI Cinema', STUDI
 
 const SIGNING_STEPS = [
   'Tải hợp đồng về, đọc kỹ tên phim, danh sách tập, hạn giao và ngân sách.',
-  'Chọn ảnh chữ ký của Hãng phim.',
-  'Bấm ký. Chữ ký được đặt vào ô Bên B, sau đó AI Cinema ký Bên A.',
+  'Bấm ký. Hệ thống tự ghép ảnh chữ ký trong hồ sơ vào ô Bên B, sau đó AI Cinema ký Bên A.',
 ];
 
 const LINK = `${BUTTON_GHOST} h-8 px-3 text-xs`;
@@ -43,10 +42,13 @@ export function ContractRound({
   group,
   withActions = false,
   missingProfile = [],
+  hasSignature = false,
 }: {
   group: ProjectContracts;
   withActions?: boolean;
   missingProfile?: LegalProfileField[];
+  /** Whether the studio account keeps the signature image signing draws in. */
+  hasSignature?: boolean;
 }) {
   const contract = group.rounds[0];
   const actions = withActions ? contractActions(contract.status) : [];
@@ -66,7 +68,7 @@ export function ContractRound({
       <dl className="grid gap-2 sm:grid-cols-3">
         <Stat label="Giá trị hợp đồng">{formatVnd(contract.costVnd ?? contract.budgetVnd)}</Stat>
         <Stat label="Ngân sách tối đa">{formatVnd(contract.budgetVnd)}</Stat>
-        <Stat label="Giá do ai đưa ra">{contract.proposedBy ? PROPOSER[contract.proposedBy] : 'Theo ngân sách'}</Stat>
+        <Stat label="Bên đề xuất giá">{contract.proposedBy ? PROPOSER[contract.proposedBy] : 'Chưa ai đề xuất (bằng ngân sách)'}</Stat>
       </dl>
 
       <dl className="grid gap-1 text-xs sm:grid-cols-2">
@@ -109,7 +111,7 @@ export function ContractRound({
               ))}
             </ol>
           )}
-          <ContractActions key={contract.id} contractId={contract.id} actions={actions} adminCost={contract.costVnd} budgetVnd={contract.budgetVnd} />
+          <ContractActions key={contract.id} contractId={contract.id} actions={actions} adminCost={contract.costVnd} budgetVnd={contract.budgetVnd} hasSignature={hasSignature} />
         </>
       )}
     </article>

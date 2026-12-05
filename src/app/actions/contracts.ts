@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { ApiError, describeError } from '@/lib/api/http';
 import {
-  checkSignatureImage,
   isStaleRound,
   parseCostVnd,
   TAB_AFTER,
@@ -27,8 +26,8 @@ function showContracts(tab: ContractTab, notice: ContractNotice): never {
 }
 
 /**
- * One form for the three moves of the studio on a contract round; `action` says which. Each carries the studio's
- * signature image, which the system draws into the contract. Signing the contract it was sent (`propose`) carries a
+ * One form for the three moves of the studio on a contract round; `action` says which. The API draws the signature
+ * image of the studio's profile into the contract. Signing the contract it was sent (`propose`) carries a
  * cost only when the studio proposes another price than the offered value (`priceMode=other`).
  */
 export async function actOnContract(_previous: ContractActionState, form: FormData): Promise<ContractActionState> {
@@ -36,9 +35,6 @@ export async function actOnContract(_previous: ContractActionState, form: FormDa
   const action = String(form.get('action') ?? '') as ContractAction;
   if (!contractId || !ACTIONS.includes(action)) return { error: 'Yêu cầu không hợp lệ.' };
   if (form.get('agree') !== 'on') return { error: 'Vui lòng xác nhận đã đọc và đồng ý điều khoản trước khi ký.' };
-
-  const signature = checkSignatureImage(form.get('file'));
-  if (!signature.ok) return { error: signature.message };
 
   let cost: number | undefined;
   const named = action === 'counter' || (action === 'propose' && form.get('priceMode') === 'other');
@@ -49,14 +45,14 @@ export async function actOnContract(_previous: ContractActionState, form: FormDa
   }
   try {
     await withPortal((api) => {
-      if (action === 'propose') return api.proposeCost(contractId, cost, signature.file);
+      if (action === 'propose') return api.proposeCost(contractId, cost);
       // A counter always names its cost: it was parsed above.
-      if (action === 'counter') return api.counterCost(contractId, Number(cost), signature.file);
-      return api.signContract(contractId, signature.file);
+      if (action === 'counter') return api.counterCost(contractId, Number(cost));
+      return api.signContract(contractId);
     });
   } catch (error) {
     unstable_rethrow(error);
-    // The Admin moved the round on while the studio was on the page: show where it stands now.
+    // AI Cinema moved the round on while the studio was on the page: show where it stands now.
     if (isStaleRound(error)) showContracts('todo', 'changed');
     // Any other conflict (profile incomplete, budget changed) is explained on a page reloaded with current data.
     if (error instanceof ApiError && error.status === 409) revalidatePath('/', 'layout');

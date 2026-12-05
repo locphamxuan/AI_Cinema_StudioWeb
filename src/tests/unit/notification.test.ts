@@ -9,11 +9,9 @@ describe('notifications for the studio', () => {
     expect(notificationKind({ type: 'SOMETHING_NEW', title: 't' })).toBeNull();
   });
 
-  it('tells a stopped project from a cancelled one', () => {
+  it('tags a stopped project; there is no cancelled kind any more (05/12/2026)', () => {
     expect(notificationKind({ type: 'PROJECT_STOPPED', title: 'Dự án phim "A" đã bị dừng' })?.tag).toBe('Dự án đã dừng');
-    // A stop sent before PROJECT_STOPPED existed still reads as a stop.
-    expect(notificationKind({ type: 'PROJECT_CANCELLED', title: 'Dự án phim "A" đã bị dừng' })?.tag).toBe('Dự án đã dừng');
-    expect(notificationKind({ type: 'PROJECT_CANCELLED', title: 'Dự án phim "A" đã bị huỷ' })?.tag).toBe('Dự án đã huỷ');
+    expect(notificationKind({ type: 'PROJECT_CANCELLED', title: 'Dự án phim "A" đã bị huỷ' })).toBeNull();
   });
 
   it('names the staff AI Cinema and writes dates the Vietnamese way', () => {
@@ -29,7 +27,6 @@ describe('notifications for the studio', () => {
   });
 
   it('gives the reason of a stopped project and speaks to the studio about a dead link', () => {
-    expect(studioWording({ type: 'PROJECT_CANCELLED', title: 'x', body: 'Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'PROJECT_STOPPED', title: 'x', body: 'Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'PROJECT_STOPPED', title: 'x', body: 'Lý do: Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'HLS_LINK_DEAD', title: 'x', body: 'HTTP 404. Hãy nhờ hãng phim sửa link hoặc giao lại tập.' }).body).toBe(

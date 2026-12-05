@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { EpisodeCard } from '@/components/EpisodeCard';
-import { IdeaFiles } from '@/components/IdeaFiles';
+import { IdeaFileButtons } from '@/components/IdeaFileButtons';
 import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
@@ -30,13 +30,25 @@ async function Project({ projectId }: { projectId: string }) {
       <PageTitle title={project.title} description={PROJECT_STATUS_LABEL[project.status] ?? project.status} />
       {closedNote && <InfoCard message={closedNote} />}
       {!closed && !signed && <InfoCard message="Chỉ nộp phim được khi hợp đồng đủ hai chữ ký." />}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="space-y-5">
         <section className={`${CARD} space-y-3.5 p-6`}>
           <h2 className="text-base font-bold">Thông tin dự án</h2>
           <Facts
             items={[
-              ['Ý tưởng', <span key="idea" className="whitespace-pre-line font-normal">{project.ideaDescription}</span>],
-              ['Tóm tắt', project.synopsis ?? '-'],
+              [
+                'Ý tưởng',
+                <div key="idea" className="font-normal">
+                  <span className="whitespace-pre-line">{project.ideaDescription}</span>
+                  <IdeaFileButtons projectId={project.id} files={project.ideaFiles ?? []} purpose="IDEA" />
+                </div>,
+              ],
+              [
+                'Tóm tắt',
+                <div key="synopsis" className="font-normal">
+                  <span className="whitespace-pre-line">{project.synopsis ?? '-'}</span>
+                  <IdeaFileButtons projectId={project.id} files={project.ideaFiles ?? []} purpose="SYNOPSIS" />
+                </div>,
+              ],
               ['Độ tuổi', project.ageRating ?? '-'],
               ['Loại phim', projectType],
               ['Ngày nhận việc', project.handedOffAt ? formatDateTime(project.handedOffAt) : 'Chưa giao việc'],
@@ -63,7 +75,6 @@ async function Project({ projectId }: { projectId: string }) {
           )}
         </section>
       </div>
-      <IdeaFiles projectId={project.id} files={project.ideaFiles ?? []} />
       <PosterUpload
         projectId={project.id}
         poster={project.studioPoster ?? null}

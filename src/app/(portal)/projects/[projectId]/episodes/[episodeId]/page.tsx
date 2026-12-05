@@ -34,7 +34,7 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
           <SubmitFilmForm projectId={project.id} episodeId={episode.id} />
         </section>
       ) : (
-        <InfoCard message={check.reason} />
+        <InfoCard message={check.reason || `Tập đang ở trạng thái "${EPISODE_STATUS_LABEL[episode.status] ?? episode.status}", chưa nhận phim lúc này.`} />
       )}
     </>
   );

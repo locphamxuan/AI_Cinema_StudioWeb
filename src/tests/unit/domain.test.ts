@@ -138,7 +138,7 @@ describe('a round that changed meanwhile', () => {
   it('is a 409 on the round status or project, or a 404; other refusals are not', () => {
     const conflict = (message: string) => new ApiError(409, 'CONFLICT', message);
     expect(isStaleRound(conflict('Cannot sign a contract that is SIGNED (expected ADMIN_COUNTERED)'))).toBe(true);
-    expect(isStaleRound(conflict('The project is CANCELLED; its contract can no longer be answered'))).toBe(true);
+    expect(isStaleRound(conflict('The project is STOPPED; its contract can no longer be answered'))).toBe(true);
     expect(isStaleRound(new ApiError(404, 'NOT_FOUND', 'Contract not found'))).toBe(true);
     expect(isStaleRound(conflict('The fee (1 VND) is more than the budget left (0 VND); ask the Admin for more production cost'))).toBe(false);
     expect(isStaleRound(new Error('offline'))).toBe(false);
@@ -193,7 +193,6 @@ describe('canSubmit', () => {
 
   it.each([
     ['STOPPED', 'Dự án đã dừng, không nộp phim được nữa.'],
-    ['CANCELLED', 'Dự án đã huỷ, không nộp phim được nữa.'],
     ['COMPLETED', 'Dự án đã hoàn tất, không cần nộp thêm phim.'],
   ] as const)('refuses every delivery on a %s project', (project, reason) => {
     expect(canSubmit(project, true, 'AWAITING_MEDIA')).toEqual({ allowed: false, reason });
@@ -211,14 +210,13 @@ describe('canRetry', () => {
     expect(canRetry('IN_PRODUCTION', { ingestStatus: 'READY' })).toBe(false);
     expect(canRetry('IN_PRODUCTION', null)).toBe(false);
     expect(canRetry('STOPPED', { ingestStatus: 'FAILED' })).toBe(false);
-    expect(canRetry('CANCELLED', { ingestStatus: 'FAILED' })).toBe(false);
   });
 });
 
 describe('isClosedProject', () => {
-  it('is true only for a stopped or cancelled project', () => {
+  it('is true only for a stopped project', () => {
     expect(isClosedProject('STOPPED')).toBe(true);
-    expect(isClosedProject('CANCELLED')).toBe(true);
+    expect(isClosedProject('REMOVED')).toBe(false);
     expect(isClosedProject('IN_PRODUCTION')).toBe(false);
     expect(isClosedProject('COMPLETED')).toBe(false);
   });

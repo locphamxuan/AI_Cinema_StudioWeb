@@ -101,7 +101,7 @@ export function EpisodeCard({
           {delivery ? 'Nộp lại phim' : 'Nộp phim'}
         </Link>
       ) : (
-        <p className="text-xs text-muted">{check.reason}</p>
+        check.reason && <p className="text-xs text-muted">{check.reason}</p>
       )}
     </article>
   );

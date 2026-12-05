@@ -12,9 +12,9 @@ describe('closedProjectNote', () => {
     );
   });
 
-  it('gives the reason of a cancel without a date when none is sent', () => {
-    expect(closedProjectNote({ status: 'CANCELLED', cancelReason: 'Đổi kế hoạch' })).toBe(
-      'AI Cinema đã huỷ dự án này. Hãng phim không nộp phim hay poster cho dự án này nữa. Lý do: Đổi kế hoạch.',
+  it('gives the reason of a stop without a date when none is sent', () => {
+    expect(closedProjectNote({ status: 'STOPPED', stopReason: 'Đổi kế hoạch' })).toBe(
+      'AI Cinema đã dừng dự án này. Hãng phim không nộp phim hay poster cho dự án này nữa. Lý do: Đổi kế hoạch.',
     );
   });
 

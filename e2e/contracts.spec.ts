@@ -6,10 +6,8 @@ import { signaturePng } from './signature';
 const project = (page: Page, title: string) => page.getByRole('article', { name: title });
 const openTab = (page: Page, label: string) => page.getByRole('navigation', { name: 'Nhóm hợp đồng' }).getByRole('link', { name: new RegExp(`^${label}`) }).click();
 
-/** Choose the signature image, wait for its preview and accept the terms: every signing move needs them. */
+/** Accept the terms: every signing move needs it; the signature image comes from the studio's profile. */
 const agree = async (card: Locator) => {
-  await card.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles(signaturePng());
-  await expect(card.getByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).toBeVisible();
   await card.getByLabel('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.').check();
 };
 
@@ -38,12 +36,21 @@ test('splits the contracts into tabs by where each one stands', async ({ page })
   await expect(rows.filter({ hasText: 'Đã thay bằng vòng mới' })).toHaveCount(1);
 });
 
-test('refuses a file that is not a signature image before anything is sent', async ({ page }) => {
+test('keeps the signature image in the profile, and refuses a file that is not one', async ({ page }) => {
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Xoá ảnh chữ ký' }).click();
+  await expect(page.getByText('Chưa có ảnh chữ ký: cần tải lên trước khi ký hợp đồng.')).toBeVisible();
+  const pick = page.getByLabel(/Ảnh chữ ký của Hãng phim/);
+  await pick.setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+  await expect(page.getByRole('button', { name: 'Lưu ảnh chữ ký' })).toBeDisabled();
+  await page.goto('/contracts');
   const card = project(page, 'Mùa hạ cuối');
-  await card.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
-  await expect(card.getByRole('alert')).toHaveText('Ảnh chữ ký phải là file PNG hoặc JPG.');
-  await card.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles(signaturePng(100, 30));
-  await expect(card.getByRole('alert')).toContainText('Ảnh chữ ký quá nhỏ');
+  await expect(card.getByRole('button', { name: 'Ký hợp đồng' })).toBeDisabled();
+  await card.getByRole('link', { name: 'Tải ảnh chữ ký trong Hồ sơ pháp lý' }).click();
+  await page.getByLabel(/Ảnh chữ ký của Hãng phim/).setInputFiles(signaturePng());
+  await expect(page.getByRole('img', { name: 'Xem trước chữ ký của Hãng phim' })).toBeVisible();
+  await page.getByRole('button', { name: 'Lưu ảnh chữ ký' }).click();
+  await expect(page.getByRole('img', { name: 'Ảnh chữ ký hiện tại của Hãng phim' })).toBeVisible();
 });
 
 test('going back from the confirmation signs nothing', async ({ page }) => {
@@ -119,7 +126,7 @@ test('counters the Admin with another cost, which opens a new round', async ({ p
 
 test('signs the contract just received at its budget, after downloading it', async ({ page }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await expect(card.getByText('Theo ngân sách')).toBeVisible();
+  await expect(card.getByText('Chưa ai đề xuất (bằng ngân sách)')).toBeVisible();
   const download = page.waitForEvent('download');
   await card.getByRole('link', { name: 'Tải hợp đồng chưa ký (PDF)' }).click();
   expect((await download).suggestedFilename()).toBe('hop-dong-chua-ky-AIC-2026-0B6F0C1E-R1.pdf');
