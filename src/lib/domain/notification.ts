@@ -22,15 +22,13 @@ const KIND: Record<string, { tag: string; tone: Tone }> = {
   HLS_LINK_DEAD: { tag: 'Link phim lỗi', tone: 'action' },
   EPISODE_OVERDUE: { tag: 'Trễ hạn', tone: 'action' },
   PROJECT_STOPPED: { tag: 'Dự án đã dừng', tone: 'danger' },
-  PROJECT_CANCELLED: { tag: 'Dự án đã huỷ', tone: 'danger' },
 };
 
 /** A project closed by AI Cinema: its notification body is the reason. */
-const CLOSED_KINDS = new Set(['PROJECT_STOPPED', 'PROJECT_CANCELLED']);
+const CLOSED_KINDS = new Set(['PROJECT_STOPPED']);
 
-/** The tag of a notification. Older stops were sent as PROJECT_CANCELLED: their title still tells them apart. */
+/** The tag of a notification. */
 export function notificationKind(item: Pick<PortalNotification, 'type' | 'title'>): { tag: string; tone: Tone } | null {
-  if (item.type === 'PROJECT_CANCELLED' && /dừng/.test(item.title)) return KIND.PROJECT_STOPPED;
   return KIND[item.type] ?? null;
 }
 
@@ -46,7 +44,7 @@ const asAiCinema = (text: string) =>
 /**
  * A safety net over the API wording, which already names the staff "AI Cinema" since 30/11/2026 (older rows do not).
  * Title and body as the studio reads them: the staff named "AI Cinema", dates as dd/mm/yyyy, the reason of a stopped
- * or cancelled project marked as such, and the dead-link note (written for the Content Manager) said to the studio.
+ * project marked as such, and the dead-link note (written for the Content Manager) said to the studio.
  */
 export function studioWording(item: Pick<PortalNotification, 'type' | 'title' | 'body'>): { title: string; body: string | null } {
   const title = asAiCinema(item.title);
