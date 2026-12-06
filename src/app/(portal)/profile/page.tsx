@@ -23,7 +23,6 @@ async function Profile() {
             ['Điện thoại', profile.phone ?? '-'],
           ]}
         />
-        <p className="text-xs leading-relaxed text-muted">Muốn sửa, hãy liên hệ AI Cinema.</p>
         {!profile.complete && (
           <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
             Còn thiếu: {profile.missing.map((field) => LEGAL_FIELD_LABEL[field]).join(', ')}.
