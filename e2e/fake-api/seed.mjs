@@ -159,7 +159,7 @@ export function seed() {
         adminSignedBy: ADMIN,
       }),
     ],
-    /** A November statement of "Phố đêm" AI Cinema finalized, waiting for the studio's answer. */
+    /** A November statement of "Phố đêm" AI Cinema finalized, waiting for the studio's answer, and three earlier months already acknowledged and paid. */
     statements: [
       {
         id: IDS.statement,
@@ -184,6 +184,28 @@ export function seed() {
         payments: [],
         disputes: [],
       },
+      ...[
+        ['2026-10', 900_000, 300_000],
+        ['2026-09', 800_000, 420_000],
+        ['2026-08', 600_000, 350_000],
+      ].map(([period, svodShareVnd, tvodShareVnd], i) => ({
+        id: `0b6f0c1e-6666-4a6b-9c55-00000000000${i + 1}`,
+        number: `SK-${period.replace('-', '')}-0B6F0C1E`,
+        period,
+        status: 'ACKNOWLEDGED',
+        svodShareVnd,
+        tvodShareVnd,
+        adjustmentVnd: 0,
+        totalDueVnd: svodShareVnd + tvodShareVnd,
+        paidVnd: svodShareVnd + tvodShareVnd,
+        finalizedAt: AT,
+        acknowledgeBy: AT,
+        acknowledgedAt: AT,
+        lines: [],
+        adjustments: [],
+        payments: [],
+        disputes: [],
+      })),
     ],
     notifications: [
       { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_UPDATED', title: 'Hợp đồng phim "Hành trình ánh sáng" có cập nhật', body: 'Quản trị viên đề xuất giá mới', link: '/contracts', readAt: null, createdAt: AT },

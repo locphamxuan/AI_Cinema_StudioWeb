@@ -5,6 +5,11 @@ test('ST-STUDIO-20 reads its revenue share and statements, downloads one and ack
   await expect(page.getByRole('heading', { name: 'Tài chính', level: 1 })).toBeVisible();
   await expect(page.getByText('1 bảng kê đang chờ Hãng phim xác nhận.')).toBeVisible();
   await expect(page.getByLabel('Phí sản xuất cố định').getByText('Phố đêm')).toBeVisible();
+  // The charts: each month's share stacked by source, and how much of it was received.
+  const months = page.getByRole('region', { name: 'Doanh thu được chia theo tháng' });
+  await months.getByLabel(/^Tháng 11\/2026: gói Tháng 1\.000\.000 VND, mở khóa tập 500\.000 VND$/).hover();
+  await expect(months.getByRole('tooltip')).toContainText('Phải trả1.500.000 VND');
+  await expect(page.getByRole('img', { name: 'Doanh thu được chia: đã nhận 69%' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Tháng 11/2026' }).click();
   await expect(page.getByRole('heading', { name: 'Bảng kê doanh thu', level: 1 })).toBeVisible();
