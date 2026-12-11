@@ -13,7 +13,7 @@ import {
   toContractTab,
   type ContractTab,
 } from '@/lib/domain/contract';
-import { loadContracts, loadProfile, loadShareLimits, loadSignature } from '@/lib/session/portal-data';
+import { loadContracts, loadProfile, loadDefaultCommission, loadSignature } from '@/lib/session/portal-data';
 
 export const metadata = { title: 'Hợp đồng - Cổng hãng phim' };
 
@@ -28,11 +28,11 @@ const EMPTY: Record<ContractTab, string> = {
 };
 
 async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
-  const [contracts, profile, signature, limits] = await Promise.all([
+  const [contracts, profile, signature, commission] = await Promise.all([
     loadContracts(),
     loadProfile(),
     loadSignature(),
-    tab === 'todo' ? loadShareLimits() : Promise.resolve(undefined),
+    tab === 'todo' ? loadDefaultCommission() : Promise.resolve(undefined),
   ]);
   const groups = groupByProject(contracts);
   const byTab = (key: ContractTab) => groups.filter((group) => tabOfProject(group) === key);
@@ -67,7 +67,7 @@ async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
               withActions={tab === 'todo'}
               missingProfile={profile.missing}
               hasSignature={signature.hasSignature}
-              limits={limits}
+              defaultCommission={commission?.defaultCommissionPercent}
             />
           ))}
         </div>

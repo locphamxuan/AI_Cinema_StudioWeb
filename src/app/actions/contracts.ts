@@ -7,7 +7,7 @@ import type { ContractOffer } from '@/lib/api/types';
 import {
   isStaleRound,
   parseCostVnd,
-  parseSharePercent,
+  parseCommissionPercent,
   TAB_AFTER,
   type ContractAction,
   type ContractNotice,
@@ -27,21 +27,19 @@ function showContracts(tab: ContractTab, notice: ContractNotice): never {
   redirect(`/contracts?tab=${tab}&notice=${notice}`);
 }
 
-/** The cost and revenue shares the studio typed, or why they cannot be sent (the API checks the ceilings again). */
+/** The cost and commission the studio typed, or why they cannot be sent (the API checks them again). */
 function readOffer(form: FormData): { offer: ContractOffer } | { error: string } {
   const cost = parseCostVnd(String(form.get('costVnd') ?? ''));
   if (!cost.ok) return { error: cost.message };
-  const svod = parseSharePercent(String(form.get('svodSharePercent') ?? ''));
-  if (!svod.ok) return { error: svod.message };
-  const tvod = parseSharePercent(String(form.get('tvodSharePercent') ?? ''));
-  if (!tvod.ok) return { error: tvod.message };
-  return { offer: { costVnd: cost.value, svodSharePercent: svod.value, tvodSharePercent: tvod.value } };
+  const commission = parseCommissionPercent(String(form.get('commissionPercent') ?? ''));
+  if (!commission.ok) return { error: commission.message };
+  return { offer: { costVnd: cost.value, commissionPercent: commission.value } };
 }
 
 /**
  * One form for the three moves of the studio on a contract round; `action` says which. The API draws the signature
  * image of the studio's profile into the contract. Signing the contract it was sent (`propose`) carries an offer
- * (cost and revenue shares) only when the studio proposes other terms than those printed (`priceMode=other`).
+ * (cost and commission) only when the studio proposes other terms than those printed (`priceMode=other`).
  */
 export async function actOnContract(_previous: ContractActionState, form: FormData): Promise<ContractActionState> {
   const contractId = String(form.get('contractId') ?? '');

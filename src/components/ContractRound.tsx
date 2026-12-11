@@ -9,12 +9,12 @@ import {
   contractActions,
   DOCUMENT_LABEL,
   documentHref,
-  sharesLabel,
-  sharesOf,
+  commissionLabel,
+  commissionOf,
   type ProjectContracts,
 } from '@/lib/domain/contract';
 import { formatDateTime, formatVnd } from '@/lib/format';
-import type { LegalProfileField, ShareLimits } from '@/lib/api/types';
+import type { LegalProfileField } from '@/lib/api/types';
 
 
 const SIGNING_STEPS = [
@@ -45,11 +45,11 @@ export function ContractRound({
   withActions = false,
   missingProfile = [],
   hasSignature = false,
-  limits,
+  defaultCommission,
 }: {
   group: ProjectContracts;
-  /** The default shares and their ceilings; needed only where the studio may sign. */
-  limits?: ShareLimits;
+  /** The commission a template prints; needed only where the studio may sign. */
+  defaultCommission?: number;
   withActions?: boolean;
   missingProfile?: LegalProfileField[];
   /** Whether the studio account keeps the signature image signing draws in. */
@@ -57,13 +57,10 @@ export function ContractRound({
 }) {
   const contract = group.rounds[0];
   const actions = withActions ? contractActions(contract.status) : [];
-  const waitsForStudio = actions.length > 0 && limits !== undefined;
-  const shares = limits ? sharesOf(contract, limits.defaults) : null;
-  // The shares the round carries; a template not signed yet prints AI Cinema's defaults.
-  const printed =
-    contract.svodSharePercent != null
-      ? sharesLabel({ svodSharePercent: contract.svodSharePercent, tvodSharePercent: contract.tvodSharePercent ?? 0 })
-      : null;
+  const waitsForStudio = actions.length > 0 && defaultCommission !== undefined;
+  // The commission the round carries; a template not signed yet prints AI Cinema's default.
+  const commission = defaultCommission !== undefined ? commissionOf(contract, defaultCommission) : null;
+  const printed = contract.commissionPercent != null ? commissionLabel(contract.commissionPercent) : null;
   return (
     <article aria-label={group.title} className={`${CARD} flex flex-col gap-4 p-5`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
@@ -79,7 +76,7 @@ export function ContractRound({
       <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Giá trị hợp đồng">{formatVnd(contract.costVnd ?? contract.budgetVnd)}</Stat>
         <Stat label="Ngân sách tối đa">{formatVnd(contract.budgetVnd)}</Stat>
-        <Stat label="Chia doanh thu">{printed ?? (shares ? sharesLabel(shares) : 'Theo mặc định')}</Stat>
+        <Stat label="Hoa hồng">{printed ?? (commission !== null ? commissionLabel(commission) : 'Theo mặc định')}</Stat>
         <Stat label="Bên đề xuất">{proposerOf(contract)}</Stat>
       </dl>
 
@@ -129,8 +126,7 @@ export function ContractRound({
             actions={actions}
             adminCost={contract.costVnd}
             budgetVnd={contract.budgetVnd}
-            shares={shares!}
-            limits={limits!}
+            commission={commission!}
             hasSignature={hasSignature}
           />
         </>

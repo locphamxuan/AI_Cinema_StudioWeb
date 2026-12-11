@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useActionState, useCallback, useRef, useState } from 'react';
 import { PenLine } from 'lucide-react';
 import { actOnContract, type ContractActionState } from '@/app/actions/contracts';
-import type { ContractOffer, ShareLimits, ShareTerms } from '@/lib/api/types';
-import { checkNewOffer, parseCostVnd, parseSharePercent, sharesLabel, type ContractAction } from '@/lib/domain/contract';
+import type { ContractOffer } from '@/lib/api/types';
+import { checkNewOffer, commissionLabel, parseCommissionPercent, parseCostVnd, type ContractAction } from '@/lib/domain/contract';
 import { formatVnd } from '@/lib/format';
 import { ConfirmDialog } from './ConfirmDialog';
 import { OfferFields, type OfferText } from './OfferFields';
@@ -29,15 +29,14 @@ const CONFIRM_NOTE: Record<ContractAction, string> = {
   counter: 'Đề xuất này được gửi cho AI Cinema; AI Cinema sẽ ký đồng ý hoặc đề xuất lại.',
 };
 
-/** On the contract it was sent, the studio signs the terms printed or proposes another cost and/or revenue shares. */
+/** On the contract it was sent, the studio signs the terms printed or proposes another cost and/or commission. */
 type PriceMode = 'budget' | 'other';
 
 /** The offer typed, when every field reads. */
-function offerOf(text: OfferText, limits: ShareLimits): ContractOffer | null {
+function offerOf(text: OfferText): ContractOffer | null {
   const cost = parseCostVnd(text.cost);
-  const svod = parseSharePercent(text.svod, limits.max.svodSharePercent);
-  const tvod = parseSharePercent(text.tvod, limits.max.tvodSharePercent);
-  return cost.ok && svod.ok && tvod.ok ? { costVnd: cost.value, svodSharePercent: svod.value, tvodSharePercent: tvod.value } : null;
+  const commission = parseCommissionPercent(text.commission);
+  return cost.ok && commission.ok ? { costVnd: cost.value, commissionPercent: commission.value } : null;
 }
 
 /**
@@ -50,17 +49,15 @@ export function ContractActions({
   actions,
   adminCost,
   budgetVnd,
-  shares,
-  limits,
+  commission,
   hasSignature,
 }: {
   contractId: string;
   actions: ContractAction[];
   adminCost: number | null;
   budgetVnd: number;
-  /** The round's revenue shares, or the defaults the template prints. */
-  shares: ShareTerms;
-  limits: ShareLimits;
+  /** The round's commission, or the default the template prints. */
+  commission: number;
   /** Signing draws the profile's signature image: without one the studio is sent to its profile first. */
   hasSignature: boolean;
 }) {
@@ -69,8 +66,7 @@ export function ContractActions({
   const [priceMode, setPriceMode] = useState<PriceMode>('budget');
   const [text, setText] = useState<OfferText>({
     cost: '',
-    svod: String(shares.svodSharePercent),
-    tvod: String(shares.tvodSharePercent),
+    commission: String(commission),
   });
   const [problem, setProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -84,7 +80,7 @@ export function ContractActions({
     return <ErrorCard message="Dự án chưa còn ngân sách sản xuất để ký hợp đồng này. Vui lòng liên hệ AI Cinema để bổ sung ngân sách." />;
   }
   const needsCost = mode === 'counter' || (mode === 'propose' && priceMode === 'other');
-  const offer = offerOf(text, limits);
+  const offer = offerOf(text);
   const signedCost = mode === 'sign' ? adminCost : mode === 'propose' && priceMode === 'budget' ? budgetVnd : null;
 
   /** Checks the form in the browser first, then asks for confirmation. */
@@ -94,9 +90,9 @@ export function ContractActions({
     if (!form?.reportValidity()) return;
     if (needsCost && !offer) {
       const cost = parseCostVnd(text.cost);
-      return setProblem(cost.ok ? 'Tỷ lệ chia chưa hợp lệ; xem gợi ý dưới từng ô.' : cost.message);
+      return setProblem(cost.ok ? 'Tỷ lệ hoa hồng chưa hợp lệ; xem gợi ý dưới ô.' : cost.message);
     }
-    const unchanged = mode === 'counter' && offer ? checkNewOffer(offer, { costVnd: adminCost, ...shares }) : null;
+    const unchanged = mode === 'counter' && offer ? checkNewOffer(offer, { costVnd: adminCost, commissionPercent: commission }) : null;
     if (unchanged) return setProblem(unchanged);
     setProblem(null);
     setConfirming(true);
@@ -143,7 +139,7 @@ export function ContractActions({
               aria-pressed={mode === action}
               className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white dark:aria-pressed:text-slate-900`}
             >
-              {action === 'sign' ? 'Đồng ý đề xuất AI Cinema' : 'Đề xuất giá / tỷ lệ khác'}
+              {action === 'sign' ? 'Đồng ý đề xuất AI Cinema' : 'Đề xuất giá / hoa hồng khác'}
             </button>
           ))}
         </div>
@@ -158,18 +154,18 @@ export function ContractActions({
               aria-pressed={priceMode === option}
               className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white dark:aria-pressed:text-slate-900`}
             >
-              {option === 'budget' ? `Ký đúng đề nghị: ${formatVnd(budgetVnd)}, ${sharesLabel(shares)}` : 'Đề xuất giá / tỷ lệ khác'}
+              {option === 'budget' ? `Ký đúng đề nghị: ${formatVnd(budgetVnd)}, ${commissionLabel(commission).toLowerCase()}` : 'Đề xuất giá / hoa hồng khác'}
             </button>
           ))}
         </div>
       )}
       {mode === 'sign' && adminCost !== null && (
         <p className="text-sm">
-          Ký đồng ý với đề xuất của AI Cinema: <strong className="font-mono">{formatVnd(adminCost)}</strong>, {sharesLabel(shares)}. Hợp
+          Ký đồng ý với đề xuất của AI Cinema: <strong className="font-mono">{formatVnd(adminCost)}</strong>, {commissionLabel(commission).toLowerCase()}. Hợp
           đồng sẽ đủ hai chữ ký.
         </p>
       )}
-      {needsCost && <OfferFields value={text} limits={limits} onChange={setText} />}
+      {needsCost && <OfferFields value={text} onChange={setText} />}
       {hasSignature ? (
         <p className="text-xs text-muted">Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của Hãng phim vào ô Bên B rồi gửi cho AI Cinema.</p>
       ) : (
@@ -196,7 +192,7 @@ export function ContractActions({
           <strong className="tabular-nums">{needsCost ? (offer ? formatVnd(offer.costVnd) : '-') : formatVnd(signedCost)}</strong>
         </p>
         <p>
-          Chia doanh thu cho Hãng phim: <strong>{sharesLabel(needsCost && offer ? offer : shares)}</strong>
+          <strong>{commissionLabel(needsCost && offer ? offer.commissionPercent : commission)}</strong> cho Hãng phim, ngoài giá trị hợp đồng.
         </p>
         <p>Ảnh chữ ký trong hồ sơ của Hãng phim sẽ được ghép vào hợp đồng.</p>
         <p className="text-muted">{CONFIRM_NOTE[mode]}</p>

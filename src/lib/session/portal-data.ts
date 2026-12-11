@@ -9,7 +9,7 @@ export const loadStudio = cache(async () => (await pagePortal()).me());
 export const loadProfile = cache(async () => (await pagePortal()).profile());
 export const loadSignature = cache(async () => (await pagePortal()).signature());
 export const loadContracts = cache(async () => (await pagePortal()).contracts());
-export const loadShareLimits = cache(async () => (await pagePortal()).shareLimits());
+export const loadDefaultCommission = cache(async () => (await pagePortal()).defaultCommission());
 export const loadProjects = cache(async () => (await pagePortal()).projects());
 export const loadNotifications = cache(async (page: number) => (await pagePortal()).notifications(NOTIFICATION_PAGE_SIZE, page));
 export const loadUnreadCount = cache(async () => (await pagePortal()).unreadCount());

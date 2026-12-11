@@ -82,10 +82,8 @@ export interface Contract {
   costVnd: number | null;
   /** Budget ceiling of the round while open (its value until a side proposes less), the signed cost once closed. */
   budgetVnd: number;
-  /** Studio share of the film's Monthly-plan revenue, % (11/12/2026); null on a template not signed yet. */
-  svodSharePercent?: number | null;
-  /** Studio share of its episodes' unlock revenue, %. */
-  tvodSharePercent?: number | null;
+  /** Studio commission on the main Coins members spend unlocking its episodes, % (11/12/2026); null on a template not signed yet. */
+  commissionPercent?: number | null;
   proposedBy: 'ADMIN' | 'STUDIO' | null;
   status: ContractStatus;
   terms: string;
@@ -221,19 +219,13 @@ export interface MySignature {
   updatedAt: string | null;
 }
 
-/** Studio revenue shares, whole percent: of the Monthly plan (SVOD) and of episode unlocks (TVOD). */
-export interface ShareTerms {
-  svodSharePercent: number;
-  tvodSharePercent: number;
-}
-
-/** What a side signs for on a round: the production cost and the two revenue shares, negotiated together. */
-export interface ContractOffer extends ShareTerms {
+/** What a side signs for on a round: the production cost and the studio's commission (whole %), negotiated together. */
+export interface ContractOffer {
   costVnd: number;
+  commissionPercent: number;
 }
 
-/** The shares a new contract prints and the most the studio may propose (AI Cinema's settings). */
-export interface ShareLimits {
-  defaults: ShareTerms;
-  max: ShareTerms;
+/** The commission a new contract prints (AI Cinema's settings); the studio may propose any other from 0 to 100%. */
+export interface DefaultCommission {
+  defaultCommissionPercent: number;
 }

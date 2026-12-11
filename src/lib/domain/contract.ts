@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/http';
-import type { Contract, ContractOffer, ContractStatus, ShareTerms } from '@/lib/api/types';
+import type { Contract, ContractOffer, ContractStatus } from '@/lib/api/types';
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   SENT: 'Chờ Hãng phim ký',
@@ -90,35 +90,25 @@ export function checkSignatureSize(width: number, height: number): string | null
   return null;
 }
 
-export type ShareParse = { ok: true; value: number } | { ok: false; message: string };
+export type PercentParse = { ok: true; value: number } | { ok: false; message: string };
 
-/** Reads a revenue share typed by the studio: a whole percent from 0, at most the ceiling AI Cinema set. */
-export function parseSharePercent(input: string, max = 100): ShareParse {
+/** Reads a commission typed by the studio: a whole percent from 0 to 100 (no ceiling, 11/12/2026). */
+export function parseCommissionPercent(input: string): PercentParse {
   const text = input.trim().replace(/%$/, '').trim();
-  if (!/^\d+$/.test(text)) return { ok: false, message: 'Tỷ lệ chia là số nguyên từ 0.' };
-  const value = Number(text);
-  if (value > max) return { ok: false, message: `Tỷ lệ chia tối đa ${max}%.` };
-  return { ok: true, value };
+  if (!/^\d+$/.test(text) || Number(text) > 100) return { ok: false, message: 'Hoa hồng là số nguyên từ 0 đến 100.' };
+  return { ok: true, value: Number(text) };
 }
 
-/** The shares of a round, or the defaults while it has none (a template the studio has not signed). */
-export function sharesOf(contract: Pick<Contract, 'svodSharePercent' | 'tvodSharePercent'>, defaults: ShareTerms): ShareTerms {
-  return {
-    svodSharePercent: contract.svodSharePercent ?? defaults.svodSharePercent,
-    tvodSharePercent: contract.tvodSharePercent ?? defaults.tvodSharePercent,
-  };
-}
+/** The commission of a round, or the default while it has none (a template the studio has not signed). */
+export const commissionOf = (contract: Pick<Contract, 'commissionPercent'>, defaultPercent: number): number =>
+  contract.commissionPercent ?? defaultPercent;
 
-/** "Gói Tháng 20% · Mở khóa tập 25%", the studio's revenue shares. */
-export const sharesLabel = (shares: ShareTerms) =>
-  `Gói Tháng ${shares.svodSharePercent}% · Mở khóa tập ${shares.tvodSharePercent}%`;
+/** "Hoa hồng 25% doanh thu mở khóa tập", what the studio earns on top of the contract value. */
+export const commissionLabel = (percent: number) => `Hoa hồng ${percent}% doanh thu mở khóa tập`;
 
 /** A counter-offer equal to the round on the table changes nothing: the API refuses it, so it is said here first. */
-export function checkNewOffer(offer: ContractOffer, current: { costVnd: number | null } & ShareTerms): string | null {
-  const same =
-    offer.costVnd === current.costVnd &&
-    offer.svodSharePercent === current.svodSharePercent &&
-    offer.tvodSharePercent === current.tvodSharePercent;
+export function checkNewOffer(offer: ContractOffer, current: { costVnd: number | null; commissionPercent: number }): string | null {
+  const same = offer.costVnd === current.costVnd && offer.commissionPercent === current.commissionPercent;
   return same ? 'Đề xuất này giống đề xuất của AI Cinema; hãy chọn "Đồng ý đề xuất AI Cinema" để ký.' : null;
 }
 
