@@ -2,6 +2,7 @@ import { apiRequest, type FetchLike } from './http';
 import type {
   AuthSession,
   Contract,
+  ContractOffer,
   Delivery,
   LegalProfileInput,
   MySignature,
@@ -9,9 +10,11 @@ import type {
   PortalNotification,
   ProjectDetail,
   ProjectSummary,
+  ShareLimits,
   StudioLegalProfile,
   StudioProfile,
 } from './types';
+import type { FinanceSummary, Statement, StatementDetail, StudioPayments } from './finance-types';
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -20,20 +23,30 @@ export function portalApi(baseUrl: string, token: string, fetchImpl?: FetchLike)
   const get = <T>(path: string) => apiRequest<T>(baseUrl, path, { token, fetchImpl });
   const post = <T>(path: string, json?: unknown) =>
     apiRequest<T>(baseUrl, path, { method: 'POST', token, json, fetchImpl });
-  /** A signing move: the API draws the signature image of the studio account's profile, plus the cost it names. */
-  const signed = <T>(path: string, costVnd?: number) => post<T>(path, costVnd === undefined ? {} : { costVnd });
+  /** A signing move: the API draws the signature image of the studio account's profile, plus the offer it names. */
+  const signed = <T>(path: string, offer?: Partial<ContractOffer>) => post<T>(path, offer ?? {});
   return {
     me: () => get<StudioProfile>('/studio-portal/me'),
     profile: () => get<StudioLegalProfile>('/studio-portal/profile'),
     updateProfile: (body: LegalProfileInput) =>
       apiRequest<StudioLegalProfile>(baseUrl, '/studio-portal/profile', { method: 'PUT', token, json: body, fetchImpl }),
     contracts: () => get<Contract[]>('/studio-portal/contracts'),
-    /** Without a cost the studio signs at the budget ceiling printed on the contract. */
-    proposeCost: (contractId: string, costVnd: number | undefined) =>
-      signed<Contract>(`/studio-portal/contracts/${id(contractId)}/propose`, costVnd),
+    /** Without an offer the studio signs the contract as printed: the budget ceiling and the default shares. */
+    proposeOffer: (contractId: string, offer: ContractOffer | undefined) =>
+      signed<Contract>(`/studio-portal/contracts/${id(contractId)}/propose`, offer),
     signContract: (contractId: string) => signed<Contract>(`/studio-portal/contracts/${id(contractId)}/sign`),
-    counterCost: (contractId: string, costVnd: number) =>
-      signed<Contract>(`/studio-portal/contracts/${id(contractId)}/counter`, costVnd),
+    counterOffer: (contractId: string, offer: ContractOffer) =>
+      signed<Contract>(`/studio-portal/contracts/${id(contractId)}/counter`, offer),
+    /** The shares a new contract prints and the most the studio may propose. */
+    shareLimits: () => get<ShareLimits>('/studio-portal/contracts/share-limits'),
+    financeSummary: () => get<FinanceSummary>('/studio-portal/finance/summary'),
+    statements: () => get<Statement[]>('/studio-portal/finance/statements'),
+    statement: (statementId: string) => get<StatementDetail>(`/studio-portal/finance/statements/${id(statementId)}`),
+    acknowledgeStatement: (statementId: string) =>
+      post<Statement>(`/studio-portal/finance/statements/${id(statementId)}/acknowledge`),
+    disputeStatement: (statementId: string, reason: string) =>
+      post<unknown>(`/studio-portal/finance/statements/${id(statementId)}/disputes`, { reason }),
+    payments: () => get<StudioPayments>('/studio-portal/finance/payments'),
     /** The signature image kept in the account's profile, drawn into every contract it signs. */
     signature: () => get<MySignature>('/me/signature'),
     uploadSignature: (file: Blob) => {

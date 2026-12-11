@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/http';
-import type { Contract, ContractStatus } from '@/lib/api/types';
+import type { Contract, ContractOffer, ContractStatus, ShareTerms } from '@/lib/api/types';
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   SENT: 'Chờ Hãng phim ký',
@@ -90,10 +90,36 @@ export function checkSignatureSize(width: number, height: number): string | null
   return null;
 }
 
-/** A counter-offer at the price already on the table changes nothing: the API refuses it, so it is said here first. */
-export function checkNewCost(cost: number, current: number | null): string | null {
-  if (current === null || cost !== current) return null;
-  return 'Giá này bằng giá AI Cinema đề xuất; hãy chọn "Đồng ý giá AI Cinema" để ký.';
+export type ShareParse = { ok: true; value: number } | { ok: false; message: string };
+
+/** Reads a revenue share typed by the studio: a whole percent from 0, at most the ceiling AI Cinema set. */
+export function parseSharePercent(input: string, max = 100): ShareParse {
+  const text = input.trim().replace(/%$/, '').trim();
+  if (!/^\d+$/.test(text)) return { ok: false, message: 'Tỷ lệ chia là số nguyên từ 0.' };
+  const value = Number(text);
+  if (value > max) return { ok: false, message: `Tỷ lệ chia tối đa ${max}%.` };
+  return { ok: true, value };
+}
+
+/** The shares of a round, or the defaults while it has none (a template the studio has not signed). */
+export function sharesOf(contract: Pick<Contract, 'svodSharePercent' | 'tvodSharePercent'>, defaults: ShareTerms): ShareTerms {
+  return {
+    svodSharePercent: contract.svodSharePercent ?? defaults.svodSharePercent,
+    tvodSharePercent: contract.tvodSharePercent ?? defaults.tvodSharePercent,
+  };
+}
+
+/** "Gói Tháng 20% · Mở khóa tập 25%", the studio's revenue shares. */
+export const sharesLabel = (shares: ShareTerms) =>
+  `Gói Tháng ${shares.svodSharePercent}% · Mở khóa tập ${shares.tvodSharePercent}%`;
+
+/** A counter-offer equal to the round on the table changes nothing: the API refuses it, so it is said here first. */
+export function checkNewOffer(offer: ContractOffer, current: { costVnd: number | null } & ShareTerms): string | null {
+  const same =
+    offer.costVnd === current.costVnd &&
+    offer.svodSharePercent === current.svodSharePercent &&
+    offer.tvodSharePercent === current.tvodSharePercent;
+  return same ? 'Đề xuất này giống đề xuất của AI Cinema; hãy chọn "Đồng ý đề xuất AI Cinema" để ký.' : null;
 }
 
 export const DOCUMENT_LABEL: Record<'ADMIN' | 'STUDIO' | 'FINAL', string> = {

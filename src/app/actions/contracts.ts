@@ -3,9 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { ApiError, describeError } from '@/lib/api/http';
+import type { ContractOffer } from '@/lib/api/types';
 import {
   isStaleRound,
   parseCostVnd,
+  parseSharePercent,
   TAB_AFTER,
   type ContractAction,
   type ContractNotice,
@@ -25,10 +27,21 @@ function showContracts(tab: ContractTab, notice: ContractNotice): never {
   redirect(`/contracts?tab=${tab}&notice=${notice}`);
 }
 
+/** The cost and revenue shares the studio typed, or why they cannot be sent (the API checks the ceilings again). */
+function readOffer(form: FormData): { offer: ContractOffer } | { error: string } {
+  const cost = parseCostVnd(String(form.get('costVnd') ?? ''));
+  if (!cost.ok) return { error: cost.message };
+  const svod = parseSharePercent(String(form.get('svodSharePercent') ?? ''));
+  if (!svod.ok) return { error: svod.message };
+  const tvod = parseSharePercent(String(form.get('tvodSharePercent') ?? ''));
+  if (!tvod.ok) return { error: tvod.message };
+  return { offer: { costVnd: cost.value, svodSharePercent: svod.value, tvodSharePercent: tvod.value } };
+}
+
 /**
  * One form for the three moves of the studio on a contract round; `action` says which. The API draws the signature
- * image of the studio's profile into the contract. Signing the contract it was sent (`propose`) carries a
- * cost only when the studio proposes another price than the offered value (`priceMode=other`).
+ * image of the studio's profile into the contract. Signing the contract it was sent (`propose`) carries an offer
+ * (cost and revenue shares) only when the studio proposes other terms than those printed (`priceMode=other`).
  */
 export async function actOnContract(_previous: ContractActionState, form: FormData): Promise<ContractActionState> {
   const contractId = String(form.get('contractId') ?? '');
@@ -36,18 +49,18 @@ export async function actOnContract(_previous: ContractActionState, form: FormDa
   if (!contractId || !ACTIONS.includes(action)) return { error: 'Yêu cầu không hợp lệ.' };
   if (form.get('agree') !== 'on') return { error: 'Vui lòng xác nhận đã đọc và đồng ý điều khoản trước khi ký.' };
 
-  let cost: number | undefined;
+  let offer: ContractOffer | undefined;
   const named = action === 'counter' || (action === 'propose' && form.get('priceMode') === 'other');
   if (named) {
-    const parsed = parseCostVnd(String(form.get('costVnd') ?? ''));
-    if (!parsed.ok) return { error: parsed.message };
-    cost = parsed.value;
+    const read = readOffer(form);
+    if ('error' in read) return { error: read.error };
+    offer = read.offer;
   }
   try {
     await withPortal((api) => {
-      if (action === 'propose') return api.proposeCost(contractId, cost);
-      // A counter always names its cost: it was parsed above.
-      if (action === 'counter') return api.counterCost(contractId, Number(cost));
+      if (action === 'propose') return api.proposeOffer(contractId, offer);
+      // A counter always names its offer: it was read above.
+      if (action === 'counter') return api.counterOffer(contractId, offer!);
       return api.signContract(contractId);
     });
   } catch (error) {

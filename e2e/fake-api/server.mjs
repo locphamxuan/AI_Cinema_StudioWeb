@@ -3,6 +3,7 @@
 // `/api/notifications*`), keeps its data in memory, and goes back to the seed on `POST /__test/reset`.
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { financeRoute, SHARE_LIMITS } from './finance.mjs';
 import { seed, STUDIO_ACCOUNT } from './seed.mjs';
 
 const PORT = Number(process.env.FAKE_API_PORT ?? 3299);
@@ -85,9 +86,26 @@ function openNextRound(contract, fields) {
   return next;
 }
 
+/** The cost and shares a move names, the defaults standing in for what it leaves out. */
+const offerOf = (body, c) => ({
+  costVnd: body.costVnd ?? c.budgetVnd,
+  svodSharePercent: body.svodSharePercent ?? c.svodSharePercent ?? SHARE_LIMITS.defaults.svodSharePercent,
+  tvodSharePercent: body.tvodSharePercent ?? c.tvodSharePercent ?? SHARE_LIMITS.defaults.tvodSharePercent,
+});
+const asPrinted = (offer, c) =>
+  offer.costVnd === c.budgetVnd &&
+  offer.svodSharePercent === SHARE_LIMITS.defaults.svodSharePercent &&
+  offer.tvodSharePercent === SHARE_LIMITS.defaults.tvodSharePercent;
+
 const CONTRACT_MOVES = {
-  // Without a cost the studio signs at the budget printed on the contract, as the real API does.
-  propose: { from: 'SENT', apply: (c, cost) => Object.assign(c, { costVnd: cost ?? c.budgetVnd, proposedBy: (cost ?? c.budgetVnd) === c.budgetVnd ? 'ADMIN' : 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() }) },
+  // Without an offer the studio signs the contract as printed (budget, default shares), as the real API does.
+  propose: {
+    from: 'SENT',
+    apply: (c, body) => {
+      const offer = offerOf(body, c);
+      return Object.assign(c, { ...offer, proposedBy: asPrinted(offer, c) ? 'ADMIN' : 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() });
+    },
+  },
   sign: {
     from: 'ADMIN_COUNTERED',
     apply: (c) => {
@@ -97,7 +115,7 @@ const CONTRACT_MOVES = {
   },
   counter: {
     from: 'ADMIN_COUNTERED',
-    apply: (c, cost) => openNextRound(c, { costVnd: cost, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() }),
+    apply: (c, body) => openNextRound(c, { ...offerOf(body, c), proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() }),
   },
 };
 
@@ -117,8 +135,14 @@ function contractMove(res, contractId, move, body) {
     const verb = move === 'counter' ? 'answer with another price' : 'sign';
     return fail(res, 409, 'CONFLICT', `Cannot ${verb} a contract that is ${contract.status} (expected ${rule.from})`);
   }
-  if (move === 'counter' && body.costVnd === contract.costVnd) {
-    return fail(res, 400, 'BAD_REQUEST', 'The new cost is the same as the cost of this round; sign the round instead');
+  const shares = [body.svodSharePercent, body.tvodSharePercent];
+  if (move === 'counter' && shares.some((share) => typeof share !== 'number')) return fail(res, 400, 'BAD_REQUEST', 'A counter names the revenue shares');
+  if (shares.some((share, i) => share > Object.values(SHARE_LIMITS.max)[i])) {
+    return fail(res, 400, 'BAD_REQUEST', 'The studio share is above the ceiling');
+  }
+  const same = offerOf(body, contract);
+  if (move === 'counter' && same.costVnd === contract.costVnd && same.svodSharePercent === (contract.svodSharePercent ?? 20) && same.tvodSharePercent === (contract.tvodSharePercent ?? 20)) {
+    return fail(res, 400, 'BAD_REQUEST', 'The offer is the same as this round; sign the round instead');
   }
   const { missing } = profileView();
   if (missing.length) {
@@ -130,7 +154,7 @@ function contractMove(res, contractId, move, body) {
     const message = "The other side's signature image of this round is missing; the round must be sent again";
     return send(res, 409, { error: { code: 'CONFLICT', message, details: { reason: 'COUNTERPART_SIGNATURE_MISSING' } } });
   }
-  const updated = rule.apply(contract, body.costVnd) ?? contract;
+  const updated = rule.apply(contract, body) ?? contract;
   updated.documents = [...(updated.documents ?? []).filter((d) => d.side !== 'STUDIO'), document('STUDIO', updated)];
   updated.updatedAt = now();
   return send(res, 201, withRefs(updated));
@@ -245,6 +269,9 @@ async function route(req, res) {
     db.signature = { hasSignature: false, updatedAt: null };
     return send(res, 204);
   }
+  if (method === 'GET' && path === '/studio-portal/contracts/share-limits') return send(res, 200, SHARE_LIMITS);
+  const finance = financeRoute(db, method, path, body, { send, fail, res });
+  if (finance !== false) return finance;
   if (method === 'GET' && path === '/studio-portal/contracts') {
     return send(res, 200, [...db.contracts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(withRefs));
   }

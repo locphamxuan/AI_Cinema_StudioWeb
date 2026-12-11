@@ -15,6 +15,7 @@ export const IDS = {
   awaitingEpisode: '0b6f0c1e-4444-4a6b-9c55-000000000001',
   failedEpisode: '0b6f0c1e-4444-4a6b-9c55-000000000002',
   failedDelivery: '0b6f0c1e-5555-4a6b-9c55-000000000001',
+  statement: '0b6f0c1e-9999-4a6b-9c55-000000000001',
 };
 
 const ADMIN = { id: '0b6f0c1e-6666-4a6b-9c55-000000000001', fullName: 'Admin AI Cinema' };
@@ -138,6 +139,8 @@ export function seed() {
         previousId: '0b6f0c1e-7777-4a6b-9c55-000000000001',
         status: 'ADMIN_COUNTERED',
         costVnd: 150_000_000,
+        svodSharePercent: 20,
+        tvodSharePercent: 20,
         proposedBy: 'ADMIN',
         adminSignedAt: AT,
         adminSignedBy: ADMIN,
@@ -148,11 +151,39 @@ export function seed() {
       contract('0b6f0c1e-7777-4a6b-9c55-000000000004', IDS.producing, 1, {
         status: 'SIGNED',
         costVnd: 170_000_000,
+        svodSharePercent: 20,
+        tvodSharePercent: 25,
         proposedBy: 'STUDIO',
         studioSignedAt: AT,
         adminSignedAt: AT,
         adminSignedBy: ADMIN,
       }),
+    ],
+    /** A November statement of "Phố đêm" AI Cinema finalized, waiting for the studio's answer. */
+    statements: [
+      {
+        id: IDS.statement,
+        number: 'SK-202611-0B6F0C1E',
+        period: '2026-11',
+        status: 'FINALIZED',
+        svodShareVnd: 1_000_000,
+        tvodShareVnd: 500_000,
+        adjustmentVnd: 0,
+        totalDueVnd: 1_500_000,
+        paidVnd: 0,
+        finalizedAt: AT,
+        acknowledgeBy: '2099-01-01T00:00:00.000Z',
+        acknowledgedAt: null,
+        lines: [
+          {
+            id: 'l1', source: 'TVOD', netVnd: 2_000_000, refundVnd: 0, sharePercent: 25, studioShareVnd: 500_000, unlockCount: 40, watchSeconds: null, totalWatchSeconds: null,
+            movie: { id: IDS.producing, title: 'Phố đêm' }, episode: { id: IDS.awaitingEpisode, episodeNumber: 1, title: 'Đèn đường' }, contract: { id: '0b6f0c1e-7777-4a6b-9c55-000000000004', contractNo: 'AIC-2026-0B6F0C1E-R1' },
+          },
+        ],
+        adjustments: [],
+        payments: [],
+        disputes: [],
+      },
     ],
     notifications: [
       { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_UPDATED', title: 'Hợp đồng phim "Hành trình ánh sáng" có cập nhật', body: 'Quản trị viên đề xuất giá mới', link: '/contracts', readAt: null, createdAt: AT },

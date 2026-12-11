@@ -9,10 +9,12 @@ import {
   contractActions,
   DOCUMENT_LABEL,
   documentHref,
+  sharesLabel,
+  sharesOf,
   type ProjectContracts,
 } from '@/lib/domain/contract';
 import { formatDateTime, formatVnd } from '@/lib/format';
-import type { LegalProfileField } from '@/lib/api/types';
+import type { LegalProfileField, ShareLimits } from '@/lib/api/types';
 
 
 const SIGNING_STEPS = [
@@ -43,8 +45,11 @@ export function ContractRound({
   withActions = false,
   missingProfile = [],
   hasSignature = false,
+  limits,
 }: {
   group: ProjectContracts;
+  /** The default shares and their ceilings; needed only where the studio may sign. */
+  limits?: ShareLimits;
   withActions?: boolean;
   missingProfile?: LegalProfileField[];
   /** Whether the studio account keeps the signature image signing draws in. */
@@ -52,7 +57,13 @@ export function ContractRound({
 }) {
   const contract = group.rounds[0];
   const actions = withActions ? contractActions(contract.status) : [];
-  const waitsForStudio = actions.length > 0;
+  const waitsForStudio = actions.length > 0 && limits !== undefined;
+  const shares = limits ? sharesOf(contract, limits.defaults) : null;
+  // The shares the round carries; a template not signed yet prints AI Cinema's defaults.
+  const printed =
+    contract.svodSharePercent != null
+      ? sharesLabel({ svodSharePercent: contract.svodSharePercent, tvodSharePercent: contract.tvodSharePercent ?? 0 })
+      : null;
   return (
     <article aria-label={group.title} className={`${CARD} flex flex-col gap-4 p-5`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
@@ -65,10 +76,11 @@ export function ContractRound({
         <Badge tone={CONTRACT_STATUS_TONE[contract.status]}>{CONTRACT_STATUS_LABEL[contract.status] ?? contract.status}</Badge>
       </header>
 
-      <dl className="grid gap-2 sm:grid-cols-3">
+      <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Giá trị hợp đồng">{formatVnd(contract.costVnd ?? contract.budgetVnd)}</Stat>
         <Stat label="Ngân sách tối đa">{formatVnd(contract.budgetVnd)}</Stat>
-        <Stat label="Bên đề xuất giá">{proposerOf(contract)}</Stat>
+        <Stat label="Chia doanh thu">{printed ?? (shares ? sharesLabel(shares) : 'Theo mặc định')}</Stat>
+        <Stat label="Bên đề xuất">{proposerOf(contract)}</Stat>
       </dl>
 
       <dl className="grid gap-1 text-xs sm:grid-cols-2">
@@ -111,7 +123,16 @@ export function ContractRound({
               ))}
             </ol>
           )}
-          <ContractActions key={contract.id} contractId={contract.id} actions={actions} adminCost={contract.costVnd} budgetVnd={contract.budgetVnd} hasSignature={hasSignature} />
+          <ContractActions
+            key={contract.id}
+            contractId={contract.id}
+            actions={actions}
+            adminCost={contract.costVnd}
+            budgetVnd={contract.budgetVnd}
+            shares={shares!}
+            limits={limits!}
+            hasSignature={hasSignature}
+          />
         </>
       )}
     </article>

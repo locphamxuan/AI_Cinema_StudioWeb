@@ -13,7 +13,7 @@ import {
   toContractTab,
   type ContractTab,
 } from '@/lib/domain/contract';
-import { loadContracts, loadProfile, loadSignature } from '@/lib/session/portal-data';
+import { loadContracts, loadProfile, loadShareLimits, loadSignature } from '@/lib/session/portal-data';
 
 export const metadata = { title: 'Hợp đồng - Cổng hãng phim' };
 
@@ -28,7 +28,12 @@ const EMPTY: Record<ContractTab, string> = {
 };
 
 async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
-  const [contracts, profile, signature] = await Promise.all([loadContracts(), loadProfile(), loadSignature()]);
+  const [contracts, profile, signature, limits] = await Promise.all([
+    loadContracts(),
+    loadProfile(),
+    loadSignature(),
+    tab === 'todo' ? loadShareLimits() : Promise.resolve(undefined),
+  ]);
   const groups = groupByProject(contracts);
   const byTab = (key: ContractTab) => groups.filter((group) => tabOfProject(group) === key);
   const history = [...contracts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -62,6 +67,7 @@ async function Contracts({ tab, page }: { tab: ContractTab; page: number }) {
               withActions={tab === 'todo'}
               missingProfile={profile.missing}
               hasSignature={signature.hasSignature}
+              limits={limits}
             />
           ))}
         </div>
@@ -92,7 +98,7 @@ export default async function ContractsPage({
   const notice = toContractNotice(params.notice);
   return (
     <>
-      <PageTitle title="Hợp đồng" description="Đọc hợp đồng, rồi ký bằng ảnh chữ ký hoặc đề xuất giá khác." />
+      <PageTitle title="Hợp đồng" description="Đọc hợp đồng, rồi ký bằng ảnh chữ ký hoặc đề xuất giá và tỷ lệ chia doanh thu khác." />
       {notice &&
         (CONTRACT_NOTICE[notice].ok ? (
           <SuccessCard message={CONTRACT_NOTICE[notice].text} />

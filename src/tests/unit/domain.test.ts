@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Contract } from '@/lib/api/types';
 import { ApiError } from '@/lib/api/http';
 import {
-  checkNewCost,
+  checkNewOffer,
+  parseSharePercent,
+  sharesLabel,
+  sharesOf,
   checkSignatureContent,
   checkSignatureImage,
   checkSignatureSize,
@@ -146,10 +149,25 @@ describe('a round that changed meanwhile', () => {
     expect(isStaleRound(conflict("The other side's signature image of this round is missing; the round must be sent again"))).toBe(false);
   });
 
-  it('refuses a counter-offer at the price the Admin already proposed', () => {
-    expect(checkNewCost(150_000_000, 150_000_000)).toContain('bằng giá AI Cinema đề xuất');
-    expect(checkNewCost(160_000_000, 150_000_000)).toBeNull();
-    expect(checkNewCost(160_000_000, null)).toBeNull();
+  it('refuses a counter-offer equal to the one AI Cinema proposed, a new share being a new offer', () => {
+    const current = { costVnd: 150_000_000, svodSharePercent: 20, tvodSharePercent: 20 };
+    expect(checkNewOffer({ ...current }, current)).toContain('giống đề xuất của AI Cinema');
+    expect(checkNewOffer({ ...current, costVnd: 160_000_000 }, current)).toBeNull();
+    expect(checkNewOffer({ ...current, tvodSharePercent: 25 }, current)).toBeNull();
+    expect(checkNewOffer(current, { ...current, costVnd: null })).toBeNull();
+  });
+
+  it('reads a revenue share as a whole percent within the ceiling', () => {
+    expect(parseSharePercent('25')).toEqual({ ok: true, value: 25 });
+    expect(parseSharePercent(' 25 % ')).toEqual({ ok: true, value: 25 });
+    expect(parseSharePercent('0')).toEqual({ ok: true, value: 0 });
+    expect(parseSharePercent('51', 50)).toEqual({ ok: false, message: 'Tỷ lệ chia tối đa 50%.' });
+    expect(parseSharePercent('-1').ok).toBe(false);
+    expect(parseSharePercent('').ok).toBe(false);
+    const defaults = { svodSharePercent: 20, tvodSharePercent: 15 };
+    expect(sharesOf({ svodSharePercent: null, tvodSharePercent: null }, defaults)).toEqual(defaults);
+    expect(sharesOf({ svodSharePercent: 30, tvodSharePercent: 10 }, defaults)).toEqual({ svodSharePercent: 30, tvodSharePercent: 10 });
+    expect(sharesLabel({ svodSharePercent: 20, tvodSharePercent: 25 })).toBe('Gói Tháng 20% · Mở khóa tập 25%');
   });
 
   it('reads the notice of the contracts page from its URL', () => {
