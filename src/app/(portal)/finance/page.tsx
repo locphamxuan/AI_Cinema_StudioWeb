@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MonthlyShareChart, ReceivedCharts } from '@/components/FinanceCharts';
 import { Badge, CARD, EmptyNote, Guarded, PageTitle } from '@/components/ui';
 import { PAYMENT_STATUS_LABEL, STATEMENT_STATUS_LABEL, STATEMENT_STATUS_TONE, monthLabel } from '@/lib/domain/finance';
 import { formatDate, formatVnd } from '@/lib/format';
@@ -34,6 +35,17 @@ async function Finance() {
         <Stat label="Đã nhận" value={formatVnd(share.paidVnd)} />
         <Stat label="Còn chờ nhận" value={formatVnd(share.outstandingVnd)} />
         <Stat label="Phí sản xuất cố định" value={formatVnd(summary.fixedFees.costVnd)} note={`Đã nhận ${formatVnd(summary.fixedFees.paidVnd)} · Còn ${formatVnd(summary.fixedFees.outstandingVnd)}`} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {statements.length > 0 && (
+          <div className="lg:col-span-2">
+            <MonthlyShareChart statements={statements} />
+          </div>
+        )}
+        <div className={statements.length > 0 ? '' : 'lg:col-span-3'}>
+          <ReceivedCharts share={share} fees={summary.fixedFees} />
+        </div>
       </div>
 
       <section className={`${CARD} space-y-3 p-5`} aria-label="Bảng kê hàng tháng">

@@ -17,6 +17,10 @@
   --primary-foreground: #ffffff;
   --surface: #f3f4f6;
   --subtle: #f1f5f9;
+  /* Chart palette, the same steps as AI_Cinema_FE: plan revenue, episode unlocks, money received. */
+  --chart-1: #6646f0;
+  --chart-2: #f59e0b;
+  --chart-3: #10b981;
 }
 
 .dark {
@@ -32,6 +36,9 @@
   --primary-foreground: #0f172a;
   --surface: #07080c;
   --subtle: #1a1d2b;
+  --chart-1: #8b74ff;
+  --chart-2: #fbbf24;
+  --chart-3: #34d399;
 }
 
 @theme inline {
@@ -46,6 +53,9 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
 }
 
 body {
