@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, Clapperboard, FileSignature, Film, LayoutDashboard, LogOut, ScrollText } from 'lucide-react';
+import { Bell, Clapperboard, FileSignature, Film, LayoutDashboard, LogOut, ScrollText, Wallet } from 'lucide-react';
 import { logout } from '@/app/actions/auth';
 import { PendingButton } from './PendingButton';
 import { ThemeToggle } from './ThemeToggle';
@@ -44,6 +44,7 @@ export function PortalHeader({
         { href: '/', label: 'Tổng quan', ariaLabel: 'Tổng quan', icon: LayoutDashboard, badge: 0 },
         { href: '/contracts', label: 'Hợp đồng', ariaLabel: 'Hợp đồng', icon: FileSignature, badge: waitingContracts },
         { href: '/projects', label: 'Dự án', ariaLabel: 'Dự án', icon: Clapperboard, badge: producingProjects },
+        { href: '/finance', label: 'Tài chính', ariaLabel: 'Tài chính', icon: Wallet, badge: 0 },
       ],
     },
     {
