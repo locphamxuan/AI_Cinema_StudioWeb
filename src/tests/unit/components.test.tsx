@@ -74,23 +74,48 @@ const card = (over: Partial<Contract>, missingProfile: LegalProfileField[] = [],
     withActions
     missingProfile={missingProfile}
     hasSignature={hasSignature}
+    defaultCommission={20}
   />
 );
+
+
+const agree = () => userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
 
 describe('ContractRound', () => {
   beforeEach(() => {
     imageSize = { width: 600, height: 200 };
   });
 
-  it('lets the studio agree with or counter the Admin cost', async () => {
+  it('lets the studio agree with or counter the Admin offer', async () => {
     render(card({}));
     expect(screen.getByRole('heading', { name: 'Hành trình ánh sáng' })).toBeInTheDocument();
     expect(screen.getByText('AI Cinema đề xuất giá khác')).toBeInTheDocument();
     expect(screen.getAllByText('150.000.000 VND').length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Đồng ý giá và ký' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
+    expect(screen.getByRole('button', { name: 'Đồng ý và ký' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
     await userEvent.type(screen.getByPlaceholderText('Ví dụ: 170.000.000'), '1500');
     expect(screen.getByText('Giá phải tròn nghìn đồng, ví dụ 170.000.000.')).toBeInTheDocument();
+  });
+
+  it('counters with another commission too, any whole percent up to 100', async () => {
+    vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
+    render(card({ commissionPercent: 25 }));
+    expect(screen.getByText('Hoa hồng 25% doanh thu mở khóa tập')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
+    const commission = screen.getByRole('textbox', { name: /Hoa hồng mở khóa tập/ });
+    expect(commission).toHaveValue('25');
+    await userEvent.type(screen.getByPlaceholderText('Ví dụ: 170.000.000'), '150000000');
+    await agree();
+    // The same offer as AI Cinema's is signed, not countered.
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi đề xuất khác' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('giống đề xuất của AI Cinema');
+    await userEvent.clear(commission);
+    await userEvent.type(commission, '101');
+    expect(screen.getByText('Hoa hồng là số nguyên từ 0 đến 100.')).toBeInTheDocument();
+    await userEvent.clear(commission);
+    await userEvent.type(commission, '80');
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi đề xuất khác' }));
+    expect(screen.getByRole('dialog', { name: 'Gửi đề xuất khác?' })).toHaveTextContent('Hoa hồng 80% doanh thu mở khóa tập');
   });
 
   it('signs with the profile signature image: no image to choose, the cost in a confirmation', async () => {
@@ -99,19 +124,18 @@ describe('ContractRound', () => {
     expect(screen.queryByLabelText(/Ảnh chữ ký của Hãng phim/)).not.toBeInTheDocument();
     expect(screen.getByText(/tự ghép ảnh chữ ký trong hồ sơ/)).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
-    await userEvent.click(screen.getByRole('button', { name: 'Đồng ý giá và ký' }));
-    const dialog = screen.getByRole('dialog', { name: 'Đồng ý giá AI Cinema và ký hợp đồng?' });
+    await userEvent.click(screen.getByRole('button', { name: 'Đồng ý và ký' }));
+    const dialog = screen.getByRole('dialog', { name: 'Đồng ý đề xuất AI Cinema và ký hợp đồng?' });
     expect(dialog).toHaveTextContent('150.000.000 VND');
   });
 
   it('sends the studio to its profile when no signature image is kept there', () => {
     render(card({}, [], false));
     expect(screen.getByRole('link', { name: 'Tải ảnh chữ ký trong Hồ sơ pháp lý' })).toHaveAttribute('href', '/profile');
-    expect(screen.getByRole('button', { name: 'Đồng ý giá và ký' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Đồng ý và ký' })).toBeDisabled();
   });
 
   const sent = { status: 'SENT', costVnd: null, proposedBy: null, adminSignedAt: null } as const;
-  const agree = () => userEvent.click(screen.getByLabelText('Tôi đã đọc điều khoản và ký hợp đồng thay mặt Hãng phim.'));
 
   it('shows the contract the studio received: its value at the budget, the steps and the unsigned PDF', () => {
     render(card(sent));
@@ -158,7 +182,7 @@ describe('ContractRound', () => {
   it('lets the studio propose a price above the offered value', async () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     render(card(sent));
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
     await agree();
     await userEvent.type(screen.getByPlaceholderText('Ví dụ: 170.000.000'), '250000000');
     await userEvent.click(screen.getByRole('button', { name: 'Ký hợp đồng' }));
@@ -169,7 +193,7 @@ describe('ContractRound', () => {
     vi.spyOn(HTMLFormElement.prototype, 'reportValidity').mockReturnValue(true);
     actOnContract.mockClear();
     render(card(sent));
-    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá khác' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
     await agree();
     const cost = screen.getByPlaceholderText('Ví dụ: 170.000.000');
     await userEvent.type(cost, '120000000');

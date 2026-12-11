@@ -9,6 +9,8 @@ import {
   contractActions,
   DOCUMENT_LABEL,
   documentHref,
+  commissionLabel,
+  commissionOf,
   type ProjectContracts,
 } from '@/lib/domain/contract';
 import { formatDateTime, formatVnd } from '@/lib/format';
@@ -43,8 +45,11 @@ export function ContractRound({
   withActions = false,
   missingProfile = [],
   hasSignature = false,
+  defaultCommission,
 }: {
   group: ProjectContracts;
+  /** The commission a template prints; needed only where the studio may sign. */
+  defaultCommission?: number;
   withActions?: boolean;
   missingProfile?: LegalProfileField[];
   /** Whether the studio account keeps the signature image signing draws in. */
@@ -52,7 +57,10 @@ export function ContractRound({
 }) {
   const contract = group.rounds[0];
   const actions = withActions ? contractActions(contract.status) : [];
-  const waitsForStudio = actions.length > 0;
+  const waitsForStudio = actions.length > 0 && defaultCommission !== undefined;
+  // The commission the round carries; a template not signed yet prints AI Cinema's default.
+  const commission = defaultCommission !== undefined ? commissionOf(contract, defaultCommission) : null;
+  const printed = contract.commissionPercent != null ? commissionLabel(contract.commissionPercent) : null;
   return (
     <article aria-label={group.title} className={`${CARD} flex flex-col gap-4 p-5`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
@@ -65,10 +73,11 @@ export function ContractRound({
         <Badge tone={CONTRACT_STATUS_TONE[contract.status]}>{CONTRACT_STATUS_LABEL[contract.status] ?? contract.status}</Badge>
       </header>
 
-      <dl className="grid gap-2 sm:grid-cols-3">
+      <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Giá trị hợp đồng">{formatVnd(contract.costVnd ?? contract.budgetVnd)}</Stat>
         <Stat label="Ngân sách tối đa">{formatVnd(contract.budgetVnd)}</Stat>
-        <Stat label="Bên đề xuất giá">{proposerOf(contract)}</Stat>
+        <Stat label="Hoa hồng">{printed ?? (commission !== null ? commissionLabel(commission) : 'Theo mặc định')}</Stat>
+        <Stat label="Bên đề xuất">{proposerOf(contract)}</Stat>
       </dl>
 
       <dl className="grid gap-1 text-xs sm:grid-cols-2">
@@ -111,7 +120,15 @@ export function ContractRound({
               ))}
             </ol>
           )}
-          <ContractActions key={contract.id} contractId={contract.id} actions={actions} adminCost={contract.costVnd} budgetVnd={contract.budgetVnd} hasSignature={hasSignature} />
+          <ContractActions
+            key={contract.id}
+            contractId={contract.id}
+            actions={actions}
+            adminCost={contract.costVnd}
+            budgetVnd={contract.budgetVnd}
+            commission={commission!}
+            hasSignature={hasSignature}
+          />
         </>
       )}
     </article>

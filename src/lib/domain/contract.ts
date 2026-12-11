@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/http';
-import type { Contract, ContractStatus } from '@/lib/api/types';
+import type { Contract, ContractOffer, ContractStatus } from '@/lib/api/types';
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   SENT: 'Chờ Hãng phim ký',
@@ -90,10 +90,26 @@ export function checkSignatureSize(width: number, height: number): string | null
   return null;
 }
 
-/** A counter-offer at the price already on the table changes nothing: the API refuses it, so it is said here first. */
-export function checkNewCost(cost: number, current: number | null): string | null {
-  if (current === null || cost !== current) return null;
-  return 'Giá này bằng giá AI Cinema đề xuất; hãy chọn "Đồng ý giá AI Cinema" để ký.';
+export type PercentParse = { ok: true; value: number } | { ok: false; message: string };
+
+/** Reads a commission typed by the studio: a whole percent from 0 to 100 (no ceiling, 11/12/2026). */
+export function parseCommissionPercent(input: string): PercentParse {
+  const text = input.trim().replace(/%$/, '').trim();
+  if (!/^\d+$/.test(text) || Number(text) > 100) return { ok: false, message: 'Hoa hồng là số nguyên từ 0 đến 100.' };
+  return { ok: true, value: Number(text) };
+}
+
+/** The commission of a round, or the default while it has none (a template the studio has not signed). */
+export const commissionOf = (contract: Pick<Contract, 'commissionPercent'>, defaultPercent: number): number =>
+  contract.commissionPercent ?? defaultPercent;
+
+/** "Hoa hồng 25% doanh thu mở khóa tập", what the studio earns on top of the contract value. */
+export const commissionLabel = (percent: number) => `Hoa hồng ${percent}% doanh thu mở khóa tập`;
+
+/** A counter-offer equal to the round on the table changes nothing: the API refuses it, so it is said here first. */
+export function checkNewOffer(offer: ContractOffer, current: { costVnd: number | null; commissionPercent: number }): string | null {
+  const same = offer.costVnd === current.costVnd && offer.commissionPercent === current.commissionPercent;
+  return same ? 'Đề xuất này giống đề xuất của AI Cinema; hãy chọn "Đồng ý đề xuất AI Cinema" để ký.' : null;
 }
 
 export const DOCUMENT_LABEL: Record<'ADMIN' | 'STUDIO' | 'FINAL', string> = {

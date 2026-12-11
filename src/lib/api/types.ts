@@ -82,6 +82,8 @@ export interface Contract {
   costVnd: number | null;
   /** Budget ceiling of the round while open (its value until a side proposes less), the signed cost once closed. */
   budgetVnd: number;
+  /** Studio commission on the main Coins members spend unlocking its episodes, % (11/12/2026); null on a template not signed yet. */
+  commissionPercent?: number | null;
   proposedBy: 'ADMIN' | 'STUDIO' | null;
   status: ContractStatus;
   terms: string;
@@ -215,4 +217,15 @@ export interface AiDisclosure {
 export interface MySignature {
   hasSignature: boolean;
   updatedAt: string | null;
+}
+
+/** What a side signs for on a round: the production cost and the studio's commission (whole %), negotiated together. */
+export interface ContractOffer {
+  costVnd: number;
+  commissionPercent: number;
+}
+
+/** The commission a new contract prints (AI Cinema's settings); the studio may propose any other from 0 to 100%. */
+export interface DefaultCommission {
+  defaultCommissionPercent: number;
 }
