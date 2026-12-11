@@ -1,49 +1,10 @@
-/** Studio revenue sharing (BE studio-portal/finance): statements, fees and payments; every amount is whole VND. */
+/** What AI Cinema owes the studio (BE studio-portal/finance, 11/12/2026); every amount is whole VND. */
 
-export type StatementStatus = 'FINALIZED' | 'ACKNOWLEDGED' | 'DISPUTED';
-export type PaymentStatus = 'NOTHING_DUE' | 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'ON_HOLD';
-
-/** The studio's money at a glance (BE StatementStudioService.summary); every amount is whole VND. */
+/** The studio's money at a glance (BE CommissionService.summary). */
 export interface FinanceSummary {
-  revenueShare: { svodShareVnd: number; tvodShareVnd: number; adjustmentVnd: number; totalDueVnd: number; paidVnd: number; outstandingVnd: number };
-  fixedFees: { costVnd: number; paidVnd: number; outstandingVnd: number };
-  awaitingAcknowledgement: number;
-  disputed: number;
-}
-
-/** A monthly revenue-share statement AI Cinema finalized for the studio. */
-export interface Statement {
-  id: string;
-  number: string;
-  /** "YYYY-MM", a month in Vietnam. */
-  period: string;
-  status: StatementStatus;
-  svodShareVnd: number;
-  tvodShareVnd: number;
-  adjustmentVnd: number;
-  totalDueVnd: number;
-  paidVnd: number;
-  outstandingVnd: number;
-  paymentStatus: PaymentStatus;
-  finalizedAt: string | null;
-  /** The last moment to acknowledge or dispute; after it the statement counts as acknowledged. */
-  acknowledgeBy: string | null;
-  acknowledgedAt: string | null;
-}
-
-export interface StatementLine {
-  id: string;
-  source: 'SVOD' | 'TVOD';
-  netVnd: number;
-  refundVnd: number;
-  sharePercent: number;
-  studioShareVnd: number;
-  unlockCount: number | null;
-  watchSeconds: number | null;
-  totalWatchSeconds: number | null;
-  movie: { id: string; title: string };
-  episode: { id: string; episodeNumber: number; title: string } | null;
-  contract: { id: string; contractNo: string };
+  commission: { netVnd: number; commissionVnd: number; paidVnd: number; outstandingVnd: number };
+  /** Each fee at what is owed on it: a replaced studio is owed only what was forfeited to it. */
+  fixedFees: { payableVnd: number; paidVnd: number; outstandingVnd: number };
 }
 
 export interface StudioPaymentRecord {
@@ -55,11 +16,34 @@ export interface StudioPaymentRecord {
   note: string | null;
 }
 
-export interface StatementDetail extends Statement {
-  lines: StatementLine[];
-  adjustments: { id: string; kind: 'MANUAL' | 'CARRY_OVER' | 'SVOD_RECALCULATION'; amountVnd: number; reason: string; createdAt: string }[];
+/** One episode the studio delivered: its unlocks since it was published and the commission on them. */
+export interface EpisodeCommission {
+  episodeId: string;
+  episodeNumber: number;
+  episodeTitle: string;
+  commissionPercent: number;
+  unlockCount: number;
+  grossVnd: number;
+  refundVnd: number;
+  netVnd: number;
+  commissionVnd: number;
+}
+
+/** What the studio earned on one film from episode unlocks, what AI Cinema paid, and what is still owed. */
+export interface FilmCommission {
+  movieId: string;
+  movieTitle: string;
+  commissionPercents: number[];
+  unlockCount: number;
+  netVnd: number;
+  refundVnd: number;
+  commissionVnd: number;
+  paidVnd: number;
+  /** Negative when refunds came after a payment: the next commissions make up for it. */
+  balanceVnd: number;
+  outstandingVnd: number;
+  episodes: EpisodeCommission[];
   payments: StudioPaymentRecord[];
-  disputes: { id: string; reason: string; status: 'OPEN' | 'RESOLVED'; response: string | null; createdAt: string; resolvedAt: string | null }[];
 }
 
 /** The fixed fee of each signed contract, and every payment recorded for the studio. */
@@ -68,12 +52,15 @@ export interface StudioPayments {
     id: string;
     round: number;
     costVnd: number;
+    payableVnd: number;
+    replaced: boolean;
     paidVnd: number;
     outstandingVnd: number;
+    commissionPercent: number | null;
     project: { id: string; movie: { title: string } };
   }[];
   payments: (StudioPaymentRecord & {
-    statement: { id: string; number: string; period: string } | null;
+    movie: { id: string; title: string } | null;
     contract: { id: string; project: { movie: { title: string } } } | null;
   })[];
 }

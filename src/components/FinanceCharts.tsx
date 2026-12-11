@@ -1,30 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import type { Statement } from '@/lib/api/finance-types';
-import { monthLabel } from '@/lib/domain/finance';
+import type { FilmCommission } from '@/lib/api/finance-types';
 import { formatVnd } from '@/lib/format';
 import { CARD } from './ui';
 
 /**
- * The charts of the studio's finance tab. Colour follows the meaning, as on the back office: the Monthly plan in
- * chart-1, episode unlocks in chart-2, money received in chart-3. The tables below carry the exact figures.
+ * The charts of the studio's finance tab. Colour follows the meaning, as on the back office: money received in
+ * chart-3, money still to receive in chart-2. The table below carries the exact figures.
  */
-const PLAN = 'var(--chart-1)';
-const UNLOCKS = 'var(--chart-2)';
 const RECEIVED = 'var(--chart-3)';
-const MONTHS = 12;
-
-const COMPACT = new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 });
-/** "T10/26": a month short enough for the axis. */
-const shortMonth = (period: string) => `T${Number(period.slice(5))}/${period.slice(2, 4)}`;
-
-/** The top of the value axis: a round number just above the largest month, split into four steps. */
-function axisTop(max: number): number {
-  if (max <= 0) return 1;
-  const step = 10 ** Math.floor(Math.log10(max / 4));
-  return Math.ceil(max / 4 / step) * step * 4;
-}
+const WAITING = 'var(--chart-2)';
+const TOP_FILMS = 8;
 
 function Legend({ items }: { items: { label: string; color: string }[] }) {
   return (
@@ -39,92 +25,46 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
   );
 }
 
-/** The revenue share of each month, stacked by source: the Monthly plan under the episode unlocks. */
-export function MonthlyShareChart({ statements }: { statements: Statement[] }) {
-  const months = [...statements].sort((a, b) => a.period.localeCompare(b.period)).slice(-MONTHS);
-  const [active, setActive] = useState<string | null>(null);
-  const top = axisTop(Math.max(0, ...months.map((s) => s.svodShareVnd + s.tvodShareVnd)));
-  const ticks = [4, 3, 2, 1, 0].map((i) => (top / 4) * i);
-  const pct = (n: number) => `${(Math.max(0, n) / top) * 100}%`;
-
+/** The commission of each film, the part received next to the part still to receive, largest first. */
+export function CommissionByFilmChart({ films }: { films: FilmCommission[] }) {
+  const top = [...films].filter((f) => f.commissionVnd > 0).sort((a, b) => b.commissionVnd - a.commissionVnd).slice(0, TOP_FILMS);
+  const max = Math.max(1, ...top.map((f) => f.commissionVnd));
+  const width = (n: number) => `${(Math.max(0, n) / max) * 100}%`;
   return (
-    <section className={`${CARD} space-y-4 p-5`} aria-label="Doanh thu được chia theo tháng">
+    <section className={`${CARD} space-y-4 p-5`} aria-label="Hoa hồng theo phim">
       <div>
-        <h2 className="text-base font-semibold">Doanh thu được chia theo tháng</h2>
-        <p className="text-xs text-muted">Phần chia từ gói Tháng và từ mở khóa tập trên các bảng kê, {months.length} tháng gần nhất.</p>
+        <h2 className="text-base font-semibold">Hoa hồng theo phim</h2>
+        <p className="text-xs text-muted">Phần đã nhận và phần còn chờ nhận của {top.length} phim có hoa hồng lớn nhất.</p>
       </div>
-      <div className="flex gap-2">
-        <div className="relative h-52 w-12 shrink-0 text-right text-[11px] tabular-nums text-muted" aria-hidden="true">
-          {ticks.map((t) => (
-            <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${100 - (t / top) * 100}%` }}>
-              {t === 0 ? '0' : COMPACT.format(t)}
-            </span>
-          ))}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="relative h-52">
-            {ticks.map((t) => (
-              <div key={t} className="absolute inset-x-0 border-t border-border" style={{ top: `${100 - (t / top) * 100}%` }} aria-hidden="true" />
-            ))}
-            <ol className="absolute inset-0 flex items-end justify-around gap-1">
-              {months.map((s) => {
-                const label = `${monthLabel(s.period)}: gói Tháng ${formatVnd(s.svodShareVnd)}, mở khóa tập ${formatVnd(s.tvodShareVnd)}`;
-                return (
-                  <li
-                    key={s.id}
-                    tabIndex={0}
-                    aria-label={label}
-                    onMouseEnter={() => setActive(s.id)}
-                    onMouseLeave={() => setActive(null)}
-                    onFocus={() => setActive(s.id)}
-                    onBlur={() => setActive(null)}
-                    className="relative flex h-full w-full max-w-12 flex-col justify-end rounded-md px-1 outline-none hover:bg-subtle focus-visible:bg-subtle"
-                  >
-                    <span className="flex flex-col gap-0.5" style={{ height: pct(s.svodShareVnd + s.tvodShareVnd) }}>
-                      {s.tvodShareVnd > 0 && <span className="rounded-t-[4px]" style={{ flexGrow: s.tvodShareVnd, backgroundColor: UNLOCKS }} />}
-                      {s.svodShareVnd > 0 && (
-                        <span className={s.tvodShareVnd > 0 ? '' : 'rounded-t-[4px]'} style={{ flexGrow: s.svodShareVnd, backgroundColor: PLAN }} />
-                      )}
-                    </span>
-                    {active === s.id && (
-                      <span role="tooltip" className={`${CARD} absolute bottom-full left-1/2 z-10 mb-2 w-52 -translate-x-1/2 space-y-1 p-3 text-xs shadow-lg`}>
-                        <span className="block font-semibold">{monthLabel(s.period)}</span>
-                        <Row color={PLAN} label="Gói Tháng" value={s.svodShareVnd} />
-                        <Row color={UNLOCKS} label="Mở khóa tập" value={s.tvodShareVnd} />
-                        <span className="flex justify-between border-t border-border pt-1 font-semibold">
-                          <span>Phải trả</span>
-                          <span className="tabular-nums">{formatVnd(s.totalDueVnd)}</span>
-                        </span>
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-          <ol className="mt-1.5 flex justify-around gap-1 text-[11px] text-muted" aria-hidden="true">
-            {months.map((s) => (
-              <li key={s.id} className="w-full max-w-12 text-center">
-                {shortMonth(s.period)}
+      {top.length === 0 ? (
+        <p className="py-8 text-center text-xs text-muted">Chưa có lượt mở khóa tập nào tính hoa hồng.</p>
+      ) : (
+        <ol className="space-y-3">
+          {top.map((f) => {
+            const received = Math.min(f.paidVnd, f.commissionVnd);
+            return (
+              <li
+                key={f.movieId}
+                aria-label={`${f.movieTitle}: hoa hồng ${formatVnd(f.commissionVnd)}, đã nhận ${formatVnd(received)}, còn chờ ${formatVnd(f.outstandingVnd)}`}
+                className="space-y-1"
+              >
+                <div className="flex justify-between gap-3 text-xs">
+                  <span className="truncate font-medium">{f.movieTitle}</span>
+                  <span className="shrink-0 tabular-nums text-muted">{formatVnd(f.commissionVnd)}</span>
+                </div>
+                <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
+                  {received > 0 && <span className="h-full rounded-full" style={{ width: width(received), backgroundColor: RECEIVED }} />}
+                  {f.outstandingVnd > 0 && (
+                    <span className="h-full rounded-full" style={{ width: width(f.outstandingVnd), backgroundColor: WAITING }} />
+                  )}
+                </div>
               </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-      <Legend items={[{ label: 'Gói Tháng', color: PLAN }, { label: 'Mở khóa tập', color: UNLOCKS }]} />
+            );
+          })}
+        </ol>
+      )}
+      <Legend items={[{ label: 'Đã nhận', color: RECEIVED }, { label: 'Còn chờ nhận', color: WAITING }]} />
     </section>
-  );
-}
-
-function Row({ color, label, value }: { color: string; label: string; value: number }) {
-  return (
-    <span className="flex items-center justify-between gap-3">
-      <span className="flex items-center gap-1.5 text-muted">
-        <span className="size-2 rounded-[2px]" style={{ backgroundColor: color }} />
-        {label}
-      </span>
-      <span className="tabular-nums">{formatVnd(value)}</span>
-    </span>
   );
 }
 
@@ -170,8 +110,14 @@ function ReceivedRing({ title, paidVnd, totalVnd }: { title: string; paidVnd: nu
   );
 }
 
-/** How much of the revenue share and of the fixed production fees AI Cinema already paid. */
-export function ReceivedCharts({ share, fees }: { share: { paidVnd: number; totalDueVnd: number }; fees: { paidVnd: number; costVnd: number } }) {
+/** How much of the commission and of the fixed production fees AI Cinema already paid. */
+export function ReceivedCharts({
+  commission,
+  fees,
+}: {
+  commission: { paidVnd: number; commissionVnd: number };
+  fees: { paidVnd: number; payableVnd: number };
+}) {
   return (
     <section className={`${CARD} space-y-4 p-5`} aria-label="Tiến độ nhận tiền">
       <div>
@@ -179,8 +125,8 @@ export function ReceivedCharts({ share, fees }: { share: { paidVnd: number; tota
         <p className="text-xs text-muted">Phần AI Cinema đã thanh toán so với số phải trả.</p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-        <ReceivedRing title="Doanh thu được chia" paidVnd={share.paidVnd} totalVnd={share.totalDueVnd} />
-        <ReceivedRing title="Phí sản xuất cố định" paidVnd={fees.paidVnd} totalVnd={fees.costVnd} />
+        <ReceivedRing title="Hoa hồng mở khóa tập" paidVnd={commission.paidVnd} totalVnd={commission.commissionVnd} />
+        <ReceivedRing title="Phí sản xuất cố định" paidVnd={fees.paidVnd} totalVnd={fees.payableVnd} />
       </div>
     </section>
   );

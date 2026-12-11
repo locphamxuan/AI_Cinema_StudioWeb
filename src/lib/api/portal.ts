@@ -10,11 +10,11 @@ import type {
   PortalNotification,
   ProjectDetail,
   ProjectSummary,
-  ShareLimits,
+  DefaultCommission,
   StudioLegalProfile,
   StudioProfile,
 } from './types';
-import type { FinanceSummary, Statement, StatementDetail, StudioPayments } from './finance-types';
+import type { FilmCommission, FinanceSummary, StudioPayments } from './finance-types';
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -31,21 +31,16 @@ export function portalApi(baseUrl: string, token: string, fetchImpl?: FetchLike)
     updateProfile: (body: LegalProfileInput) =>
       apiRequest<StudioLegalProfile>(baseUrl, '/studio-portal/profile', { method: 'PUT', token, json: body, fetchImpl }),
     contracts: () => get<Contract[]>('/studio-portal/contracts'),
-    /** Without an offer the studio signs the contract as printed: the budget ceiling and the default shares. */
+    /** Without an offer the studio signs the contract as printed: the budget ceiling and the default commission. */
     proposeOffer: (contractId: string, offer: ContractOffer | undefined) =>
       signed<Contract>(`/studio-portal/contracts/${id(contractId)}/propose`, offer),
     signContract: (contractId: string) => signed<Contract>(`/studio-portal/contracts/${id(contractId)}/sign`),
     counterOffer: (contractId: string, offer: ContractOffer) =>
       signed<Contract>(`/studio-portal/contracts/${id(contractId)}/counter`, offer),
-    /** The shares a new contract prints and the most the studio may propose. */
-    shareLimits: () => get<ShareLimits>('/studio-portal/contracts/share-limits'),
+    /** The commission on episode unlocks a new contract prints. */
+    defaultCommission: () => get<DefaultCommission>('/studio-portal/contracts/default-commission'),
     financeSummary: () => get<FinanceSummary>('/studio-portal/finance/summary'),
-    statements: () => get<Statement[]>('/studio-portal/finance/statements'),
-    statement: (statementId: string) => get<StatementDetail>(`/studio-portal/finance/statements/${id(statementId)}`),
-    acknowledgeStatement: (statementId: string) =>
-      post<Statement>(`/studio-portal/finance/statements/${id(statementId)}/acknowledge`),
-    disputeStatement: (statementId: string, reason: string) =>
-      post<unknown>(`/studio-portal/finance/statements/${id(statementId)}/disputes`, { reason }),
+    commissions: () => get<FilmCommission[]>('/studio-portal/finance/commissions'),
     payments: () => get<StudioPayments>('/studio-portal/finance/payments'),
     /** The signature image kept in the account's profile, drawn into every contract it signs. */
     signature: () => get<MySignature>('/me/signature'),

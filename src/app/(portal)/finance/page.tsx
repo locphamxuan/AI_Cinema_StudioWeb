@@ -1,7 +1,6 @@
-import Link from 'next/link';
-import { MonthlyShareChart, ReceivedCharts } from '@/components/FinanceCharts';
-import { Badge, CARD, EmptyNote, Guarded, PageTitle } from '@/components/ui';
-import { PAYMENT_STATUS_LABEL, STATEMENT_STATUS_LABEL, STATEMENT_STATUS_TONE, monthLabel } from '@/lib/domain/finance';
+import { CommissionByFilmChart, ReceivedCharts } from '@/components/FinanceCharts';
+import { CARD, EmptyNote, Guarded, PageTitle } from '@/components/ui';
+import type { FilmCommission } from '@/lib/api/finance-types';
 import { formatDate, formatVnd } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
@@ -20,67 +19,96 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 const TH = 'px-3 py-2 text-left text-xs font-semibold text-muted';
 const TD = 'px-3 py-2 align-top';
 
+/** One film's commission, with its episodes one click away. No member data is ever shown. */
+function FilmRow({ film: f }: { film: FilmCommission }) {
+  return (
+    <tr className="border-b border-border last:border-0">
+      <td className={TD}>
+        <details>
+          <summary className="cursor-pointer font-semibold">{f.movieTitle}</summary>
+          <ul className="mt-2 space-y-1 text-xs text-muted">
+            {f.episodes.map((e) => (
+              <li key={e.episodeId} className="flex flex-wrap justify-between gap-2">
+                <span>
+                  Tập {e.episodeNumber} · {e.episodeTitle} · {e.unlockCount.toLocaleString('vi-VN')} lượt mở · {e.commissionPercent}%
+                </span>
+                <span className="tabular-nums">{formatVnd(e.commissionVnd)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </td>
+      <td className={`${TD} text-right tabular-nums`}>{f.unlockCount.toLocaleString('vi-VN')}</td>
+      <td className={`${TD} text-right tabular-nums`}>
+        {formatVnd(f.netVnd)}
+        {f.refundVnd > 0 && <span className="block text-xs text-muted">đã trừ hoàn {formatVnd(f.refundVnd)}</span>}
+      </td>
+      <td className={`${TD} text-right tabular-nums`}>{formatVnd(f.commissionVnd)}</td>
+      <td className={`${TD} text-right tabular-nums`}>{formatVnd(f.paidVnd)}</td>
+      <td className={`${TD} text-right font-semibold tabular-nums`}>
+        {formatVnd(f.outstandingVnd)}
+        {f.balanceVnd < 0 && (
+          <span className="block text-xs font-normal text-amber-700 dark:text-amber-300">
+            Đã nhận dư {formatVnd(-f.balanceVnd)}, trừ vào hoa hồng sau
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+}
+
 /**
- * The studio's money (RS-11): revenue share accrued, paid and owed, the fixed fees of its signed contracts, its
- * monthly statements and every payment AI Cinema recorded. Read-only, except answering a statement.
+ * What AI Cinema owes the studio (11/12/2026), read-only: the commission on the unlocks of the episodes it delivered,
+ * film by film and updated as members unlock, the fixed fees of its contracts and every payment AI Cinema recorded.
  */
 async function Finance() {
   const api = await pagePortal();
-  const [summary, statements, { fees, payments }] = await Promise.all([api.financeSummary(), api.statements(), api.payments()]);
-  const share = summary.revenueShare;
+  const [summary, films, { fees, payments }] = await Promise.all([api.financeSummary(), api.commissions(), api.payments()]);
+  const { commission, fixedFees } = summary;
   return (
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Doanh thu được chia" value={formatVnd(share.totalDueVnd)} note={`Gói Tháng ${formatVnd(share.svodShareVnd)} · Mở khóa tập ${formatVnd(share.tvodShareVnd)}`} />
-        <Stat label="Đã nhận" value={formatVnd(share.paidVnd)} />
-        <Stat label="Còn chờ nhận" value={formatVnd(share.outstandingVnd)} />
-        <Stat label="Phí sản xuất cố định" value={formatVnd(summary.fixedFees.costVnd)} note={`Đã nhận ${formatVnd(summary.fixedFees.paidVnd)} · Còn ${formatVnd(summary.fixedFees.outstandingVnd)}`} />
+        <Stat label="Hoa hồng phát sinh" value={formatVnd(commission.commissionVnd)} note={`Trên ${formatVnd(commission.netVnd)} doanh thu mở khóa tập`} />
+        <Stat label="Hoa hồng đã nhận" value={formatVnd(commission.paidVnd)} />
+        <Stat label="Hoa hồng còn chờ nhận" value={formatVnd(commission.outstandingVnd)} />
+        <Stat
+          label="Phí sản xuất cố định"
+          value={formatVnd(fixedFees.payableVnd)}
+          note={`Đã nhận ${formatVnd(fixedFees.paidVnd)} · Còn ${formatVnd(fixedFees.outstandingVnd)}`}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {statements.length > 0 && (
-          <div className="lg:col-span-2">
-            <MonthlyShareChart statements={statements} />
-          </div>
-        )}
-        <div className={statements.length > 0 ? '' : 'lg:col-span-3'}>
-          <ReceivedCharts share={share} fees={summary.fixedFees} />
+        <div className="lg:col-span-2">
+          <CommissionByFilmChart films={films} />
         </div>
+        <ReceivedCharts commission={commission} fees={fixedFees} />
       </div>
 
-      <section className={`${CARD} space-y-3 p-5`} aria-label="Bảng kê hàng tháng">
-        <h2 className="text-base font-semibold">Bảng kê hàng tháng</h2>
-        {summary.awaitingAcknowledgement > 0 && (
-          <p className="text-sm text-amber-700 dark:text-amber-300">{summary.awaitingAcknowledgement} bảng kê đang chờ Hãng phim xác nhận.</p>
-        )}
-        {statements.length === 0 ? (
-          <EmptyNote>AI Cinema chưa gửi bảng kê nào. Bảng kê tháng trước được gửi vào đầu mỗi tháng.</EmptyNote>
+      <section className={`${CARD} space-y-3 p-5`} aria-label="Hoa hồng theo từng phim">
+        <h2 className="text-base font-semibold">Hoa hồng theo từng phim</h2>
+        <p className="text-xs text-muted">
+          Hoa hồng = (Xu chính thành viên trả để mở khóa các tập Hãng phim giao − Xu hoàn) × tỷ lệ trong hợp đồng. Doanh thu gói
+          Tháng thuộc về AI Cinema, không tính hoa hồng.
+        </p>
+        {films.length === 0 ? (
+          <EmptyNote>Chưa có lượt mở khóa tập nào tính hoa hồng.</EmptyNote>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border">
-                  <th className={TH}>Tháng</th>
-                  <th className={TH}>Trạng thái</th>
-                  <th className={`${TH} text-right`}>Phải trả</th>
-                  <th className={TH}>Thanh toán</th>
+                  <th className={TH}>Phim</th>
+                  <th className={`${TH} text-right`}>Lượt mở khóa</th>
+                  <th className={`${TH} text-right`}>Doanh thu mở khóa tập</th>
+                  <th className={`${TH} text-right`}>Hoa hồng</th>
+                  <th className={`${TH} text-right`}>Đã nhận</th>
+                  <th className={`${TH} text-right`}>Còn chờ nhận</th>
                 </tr>
               </thead>
               <tbody>
-                {statements.map((s) => (
-                  <tr key={s.id} className="border-b border-border last:border-0">
-                    <td className={TD}>
-                      <Link href={`/finance/${s.id}`} className="font-semibold hover:underline">
-                        {monthLabel(s.period)}
-                      </Link>
-                      <p className="text-xs text-muted">{s.number}</p>
-                    </td>
-                    <td className={TD}>
-                      <Badge tone={STATEMENT_STATUS_TONE[s.status]}>{STATEMENT_STATUS_LABEL[s.status]}</Badge>
-                    </td>
-                    <td className={`${TD} text-right tabular-nums`}>{formatVnd(s.totalDueVnd)}</td>
-                    <td className={TD}>{PAYMENT_STATUS_LABEL[s.paymentStatus]}</td>
-                  </tr>
+                {films.map((f) => (
+                  <FilmRow key={f.movieId} film={f} />
                 ))}
               </tbody>
             </table>
@@ -96,9 +124,15 @@ async function Finance() {
           <ul className="space-y-1.5 text-sm">
             {fees.map((f) => (
               <li key={f.id} className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium">{f.project.movie.title}</span>
+                <span className="font-medium">
+                  {f.project.movie.title}
+                  <span className="font-normal text-muted">
+                    {' '}· {f.commissionPercent === null ? 'không có hoa hồng' : `hoa hồng ${f.commissionPercent}%`}
+                    {f.replaced && ' · Hãng phim đã được thay, chỉ nhận phần đã chi'}
+                  </span>
+                </span>
                 <span className="tabular-nums text-muted">
-                  {formatVnd(f.costVnd)} · đã nhận {formatVnd(f.paidVnd)} · còn {formatVnd(f.outstandingVnd)}
+                  {formatVnd(f.payableVnd)} · đã nhận {formatVnd(f.paidVnd)} · còn {formatVnd(f.outstandingVnd)}
                 </span>
               </li>
             ))}
@@ -116,7 +150,7 @@ async function Finance() {
               <li key={p.id} className="flex flex-wrap justify-between gap-2">
                 <span>
                   {formatDate(p.paidOn)} ·{' '}
-                  {p.statement ? `Bảng kê ${monthLabel(p.statement.period)}` : `Phí sản xuất "${p.contract?.project.movie.title ?? ''}"`}
+                  {p.movie ? `Hoa hồng phim "${p.movie.title}"` : `Phí sản xuất "${p.contract?.project.movie.title ?? ''}"`}
                 </span>
                 <span className="tabular-nums">
                   {formatVnd(p.amountVnd)} · {p.method} · mã {p.reference}
@@ -133,7 +167,7 @@ async function Finance() {
 export default function FinancePage() {
   return (
     <>
-      <PageTitle title="Tài chính" description="Doanh thu được chia theo hợp đồng, bảng kê hàng tháng và các khoản AI Cinema đã thanh toán." />
+      <PageTitle title="Tài chính" description="Hoa hồng mở khóa tập theo hợp đồng, phí sản xuất cố định và các khoản AI Cinema đã thanh toán." />
       <Guarded load={Finance} />
     </>
   );
