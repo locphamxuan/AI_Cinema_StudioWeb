@@ -80,11 +80,11 @@ describe('portalApi', () => {
     await api.profile();
     const profile = { phone: '0901234567', address: 'Số 1', taxCode: '0312345678', bankAccount: '0123456', bankName: 'ACB', representativeTitle: 'GĐ' };
     await api.updateProfile(profile);
-    await api.proposeOffer('c1', { costVnd: 170_000_000, svodSharePercent: 20, tvodSharePercent: 25 });
+    await api.proposeOffer('c1', { costVnd: 170_000_000, commissionPercent: 25 });
     await api.proposeOffer('c1', undefined);
     await api.signContract('c1');
-    await api.counterOffer('c1', { costVnd: 150_000_000, svodSharePercent: 30, tvodSharePercent: 20 });
-    await api.shareLimits();
+    await api.counterOffer('c1', { costVnd: 150_000_000, commissionPercent: 30 });
+    await api.defaultCommission();
     await api.signature();
     await api.uploadSignature(new File(['png'], 'ky.png', { type: 'image/png' }));
     await api.removeSignature();
@@ -95,10 +95,7 @@ describe('portalApi', () => {
     await api.markAllRead();
     await api.retryDelivery('m/1');
     await api.financeSummary();
-    await api.statements();
-    await api.statement('s/1');
-    await api.acknowledgeStatement('s1');
-    await api.disputeStatement('s1', 'Thiếu lượt mở khóa');
+    await api.commissions();
     await api.payments();
     const bodyOf = (body: unknown) =>
       body instanceof FormData ? `form:${[...body.keys()].join(',')}:${String(body.get('costVnd'))}` : body;
@@ -107,11 +104,11 @@ describe('portalApi', () => {
       ['GET', '/studio-portal/me', undefined],
       ['GET', '/studio-portal/profile', undefined],
       ['PUT', '/studio-portal/profile', JSON.stringify(profile)],
-      ['POST', '/studio-portal/contracts/c1/propose', JSON.stringify({ costVnd: 170_000_000, svodSharePercent: 20, tvodSharePercent: 25 })],
+      ['POST', '/studio-portal/contracts/c1/propose', JSON.stringify({ costVnd: 170_000_000, commissionPercent: 25 })],
       ['POST', '/studio-portal/contracts/c1/propose', '{}'],
       ['POST', '/studio-portal/contracts/c1/sign', '{}'],
-      ['POST', '/studio-portal/contracts/c1/counter', JSON.stringify({ costVnd: 150_000_000, svodSharePercent: 30, tvodSharePercent: 20 })],
-      ['GET', '/studio-portal/contracts/share-limits', undefined],
+      ['POST', '/studio-portal/contracts/c1/counter', JSON.stringify({ costVnd: 150_000_000, commissionPercent: 30 })],
+      ['GET', '/studio-portal/contracts/default-commission', undefined],
       ['GET', '/me/signature', undefined],
       ['POST', '/me/signature', 'form:file:null'],
       ['DELETE', '/me/signature', undefined],
@@ -122,10 +119,7 @@ describe('portalApi', () => {
       ['PATCH', '/notifications/read-all', undefined],
       ['POST', '/studio-portal/media-assets/m%2F1/retry', undefined],
       ['GET', '/studio-portal/finance/summary', undefined],
-      ['GET', '/studio-portal/finance/statements', undefined],
-      ['GET', '/studio-portal/finance/statements/s%2F1', undefined],
-      ['POST', '/studio-portal/finance/statements/s1/acknowledge', undefined],
-      ['POST', '/studio-portal/finance/statements/s1/disputes', JSON.stringify({ reason: 'Thiếu lượt mở khóa' })],
+      ['GET', '/studio-portal/finance/commissions', undefined],
       ['GET', '/studio-portal/finance/payments', undefined],
     ]);
   });

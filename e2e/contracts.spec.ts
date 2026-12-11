@@ -109,20 +109,21 @@ test('a round the Admin moved on meanwhile is not signed: the page reloads and s
   await expect(page.getByRole('link', { name: /^Cần ký/ })).toContainText('1');
 });
 
-test('counters the Admin with another cost and revenue shares, which opens a new round', async ({ page }) => {
+test('counters the Admin with another cost and commission, which opens a new round', async ({ page }) => {
   const card = project(page, 'Hành trình ánh sáng');
-  await expect(card.getByText('Gói Tháng 20% · Mở khóa tập 20%', { exact: true })).toBeVisible();
-  await card.getByRole('button', { name: 'Đề xuất giá / tỷ lệ khác', exact: true }).click();
+  await expect(card.getByText('Hoa hồng 20% doanh thu mở khóa tập', { exact: true })).toBeVisible();
+  await card.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác', exact: true }).click();
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('160.000.000');
   await expect(card.getByText('= 160.000.000 VND')).toBeVisible();
-  const tvod = card.getByRole('textbox', { name: /Chia doanh thu mở khóa tập/ });
-  await tvod.fill('60');
-  await expect(card.getByText('Tỷ lệ chia tối đa 50%.')).toBeVisible();
-  await tvod.fill('30');
+  // Any whole percent up to 100 may be proposed: there is no ceiling (11/12/2026).
+  const commission = card.getByRole('textbox', { name: /Hoa hồng mở khóa tập/ });
+  await commission.fill('101');
+  await expect(card.getByText('Hoa hồng là số nguyên từ 0 đến 100.')).toBeVisible();
+  await commission.fill('70');
   await agree(card);
   await card.getByRole('button', { name: 'Gửi đề xuất khác' }).click();
   await expect(page.getByRole('dialog')).toContainText('160.000.000 VND');
-  await expect(page.getByRole('dialog')).toContainText('Gói Tháng 20% · Mở khóa tập 30%');
+  await expect(page.getByRole('dialog')).toContainText('Hoa hồng 70% doanh thu mở khóa tập');
   await confirmSign(page, 'Gửi đề xuất khác');
   await openTab(page, 'Chờ AI Cinema ký');
   const waiting = project(page, 'Hành trình ánh sáng');
@@ -147,7 +148,7 @@ test('signs the contract just received at its budget, after downloading it', asy
 
 test('proposes a lower cost on the contract just received', async ({ page }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await card.getByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }).click();
+  await card.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }).click();
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('1500');
   await expect(card.getByText('Giá phải tròn nghìn đồng, ví dụ 170.000.000.')).toBeVisible();
   await agree(card);
@@ -162,7 +163,7 @@ test('proposes a lower cost on the contract just received', async ({ page }) => 
 
 test('a counter at the price the Admin already proposed is refused before anything is sent', async ({ page }) => {
   const card = project(page, 'Hành trình ánh sáng');
-  await card.getByRole('button', { name: 'Đề xuất giá / tỷ lệ khác', exact: true }).click();
+  await card.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác', exact: true }).click();
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('150.000.000');
   await agree(card);
   await card.getByRole('button', { name: 'Gửi đề xuất khác' }).click();
@@ -209,7 +210,7 @@ test('a round the Admin signed before signature images is explained, and nothing
 
 test('the whole negotiation: sign the contract received, answer the Admin counter, sign it', async ({ page, request }) => {
   const card = project(page, 'Mùa hạ cuối');
-  await card.getByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }).click();
+  await card.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }).click();
   await card.getByPlaceholder('Ví dụ: 170.000.000').fill('180.000.000');
   await agree(card);
   await card.getByRole('button', { name: 'Ký hợp đồng' }).click();

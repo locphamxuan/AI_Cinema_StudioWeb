@@ -182,26 +182,26 @@ describe('actOnContract', () => {
     vi.stubGlobal('fetch', fetchMock);
     const state = await actOnContract(
       {},
-      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '170.000.000', svodSharePercent: '20', tvodSharePercent: '25%', agree: 'on' }),
+      form({ contractId: 'c1', action: 'propose', priceMode: 'other', costVnd: '170.000.000', commissionPercent: '25%', agree: 'on' }),
     );
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/propose');
-    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 170_000_000, svodSharePercent: 20, tvodSharePercent: 25 }));
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 170_000_000, commissionPercent: 25 }));
     expect(state.error).toBe('Dự án đã có hợp đồng.');
   });
 
-  it('counters with the cost and shares typed, and refuses a malformed request, a missing cost or share', async () => {
+  it('counters with the cost and commission typed, and refuses a malformed request, a missing cost or commission', async () => {
     signedIn();
     const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => json({ id: 'c2' }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(
-      actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', svodSharePercent: '20', tvodSharePercent: '20', agree: 'on' })),
+      actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', commissionPercent: '20', agree: 'on' })),
     ).rejects.toThrow('REDIRECT /contracts?tab=waiting&notice=counter');
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/counter');
-    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 160_000_000, svodSharePercent: 20, tvodSharePercent: 20 }));
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 160_000_000, commissionPercent: 20 }));
     const missing = await actOnContract({}, form({ contractId: 'c1', action: 'counter', agree: 'on' }));
     expect(missing.error).toBe('Vui lòng nhập giá sản xuất.');
-    const noShare = await actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', svodSharePercent: '2.5', agree: 'on' }));
-    expect(noShare.error).toBe('Tỷ lệ chia là số nguyên từ 0.');
+    const noShare = await actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', commissionPercent: '2.5', agree: 'on' }));
+    expect(noShare.error).toBe('Hoa hồng là số nguyên từ 0 đến 100.');
     expect((await actOnContract({}, new FormData())).error).toBe('Yêu cầu không hợp lệ.');
   });
 

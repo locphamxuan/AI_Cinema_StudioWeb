@@ -3,7 +3,7 @@
 // `/api/notifications*`), keeps its data in memory, and goes back to the seed on `POST /__test/reset`.
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { financeRoute, SHARE_LIMITS } from './finance.mjs';
+import { DEFAULT_COMMISSION, financeRoute } from './finance.mjs';
 import { seed, STUDIO_ACCOUNT } from './seed.mjs';
 
 const PORT = Number(process.env.FAKE_API_PORT ?? 3299);
@@ -86,19 +86,16 @@ function openNextRound(contract, fields) {
   return next;
 }
 
-/** The cost and shares a move names, the defaults standing in for what it leaves out. */
+/** The cost and commission a move names, the defaults standing in for what it leaves out. */
 const offerOf = (body, c) => ({
   costVnd: body.costVnd ?? c.budgetVnd,
-  svodSharePercent: body.svodSharePercent ?? c.svodSharePercent ?? SHARE_LIMITS.defaults.svodSharePercent,
-  tvodSharePercent: body.tvodSharePercent ?? c.tvodSharePercent ?? SHARE_LIMITS.defaults.tvodSharePercent,
+  commissionPercent: body.commissionPercent ?? c.commissionPercent ?? DEFAULT_COMMISSION.defaultCommissionPercent,
 });
 const asPrinted = (offer, c) =>
-  offer.costVnd === c.budgetVnd &&
-  offer.svodSharePercent === SHARE_LIMITS.defaults.svodSharePercent &&
-  offer.tvodSharePercent === SHARE_LIMITS.defaults.tvodSharePercent;
+  offer.costVnd === c.budgetVnd && offer.commissionPercent === DEFAULT_COMMISSION.defaultCommissionPercent;
 
 const CONTRACT_MOVES = {
-  // Without an offer the studio signs the contract as printed (budget, default shares), as the real API does.
+  // Without an offer the studio signs the contract as printed (budget, default commission), as the real API does.
   propose: {
     from: 'SENT',
     apply: (c, body) => {
@@ -135,13 +132,14 @@ function contractMove(res, contractId, move, body) {
     const verb = move === 'counter' ? 'answer with another price' : 'sign';
     return fail(res, 409, 'CONFLICT', `Cannot ${verb} a contract that is ${contract.status} (expected ${rule.from})`);
   }
-  const shares = [body.svodSharePercent, body.tvodSharePercent];
-  if (move === 'counter' && shares.some((share) => typeof share !== 'number')) return fail(res, 400, 'BAD_REQUEST', 'A counter names the revenue shares');
-  if (shares.some((share, i) => share > Object.values(SHARE_LIMITS.max)[i])) {
-    return fail(res, 400, 'BAD_REQUEST', 'The studio share is above the ceiling');
+  const percent = body.commissionPercent;
+  if (move === 'counter' && typeof percent !== 'number') return fail(res, 400, 'BAD_REQUEST', 'A counter names the commission');
+  if (percent !== undefined && !(Number.isInteger(percent) && percent >= 0 && percent <= 100)) {
+    return fail(res, 400, 'BAD_REQUEST', 'A commission is a whole percent from 0 to 100');
   }
   const same = offerOf(body, contract);
-  if (move === 'counter' && same.costVnd === contract.costVnd && same.svodSharePercent === (contract.svodSharePercent ?? 20) && same.tvodSharePercent === (contract.tvodSharePercent ?? 20)) {
+  const current = contract.commissionPercent ?? DEFAULT_COMMISSION.defaultCommissionPercent;
+  if (move === 'counter' && same.costVnd === contract.costVnd && same.commissionPercent === current) {
     return fail(res, 400, 'BAD_REQUEST', 'The offer is the same as this round; sign the round instead');
   }
   const { missing } = profileView();
@@ -269,7 +267,7 @@ async function route(req, res) {
     db.signature = { hasSignature: false, updatedAt: null };
     return send(res, 204);
   }
-  if (method === 'GET' && path === '/studio-portal/contracts/share-limits') return send(res, 200, SHARE_LIMITS);
+  if (method === 'GET' && path === '/studio-portal/contracts/default-commission') return send(res, 200, DEFAULT_COMMISSION);
   const finance = financeRoute(db, method, path, body, { send, fail, res });
   if (finance !== false) return finance;
   if (method === 'GET' && path === '/studio-portal/contracts') {

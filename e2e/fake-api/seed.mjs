@@ -15,7 +15,6 @@ export const IDS = {
   awaitingEpisode: '0b6f0c1e-4444-4a6b-9c55-000000000001',
   failedEpisode: '0b6f0c1e-4444-4a6b-9c55-000000000002',
   failedDelivery: '0b6f0c1e-5555-4a6b-9c55-000000000001',
-  statement: '0b6f0c1e-9999-4a6b-9c55-000000000001',
 };
 
 const ADMIN = { id: '0b6f0c1e-6666-4a6b-9c55-000000000001', fullName: 'Admin AI Cinema' };
@@ -139,8 +138,7 @@ export function seed() {
         previousId: '0b6f0c1e-7777-4a6b-9c55-000000000001',
         status: 'ADMIN_COUNTERED',
         costVnd: 150_000_000,
-        svodSharePercent: 20,
-        tvodSharePercent: 20,
+        commissionPercent: 20,
         proposedBy: 'ADMIN',
         adminSignedAt: AT,
         adminSignedBy: ADMIN,
@@ -151,61 +149,36 @@ export function seed() {
       contract('0b6f0c1e-7777-4a6b-9c55-000000000004', IDS.producing, 1, {
         status: 'SIGNED',
         costVnd: 170_000_000,
-        svodSharePercent: 20,
-        tvodSharePercent: 25,
+        commissionPercent: 25,
         proposedBy: 'STUDIO',
         studioSignedAt: AT,
         adminSignedAt: AT,
         adminSignedBy: ADMIN,
       }),
     ],
-    /** A November statement of "Phố đêm" AI Cinema finalized, waiting for the studio's answer, and three earlier months already acknowledged and paid. */
-    statements: [
+    /**
+     * The commission of "Phố đêm", whose first episode the studio delivered: unlocked 40 times, 25% of what members
+     * paid, part of it already transferred; and an older film whose refunds came after its payment.
+     */
+    commissions: [
       {
-        id: IDS.statement,
-        number: 'SK-202611-0B6F0C1E',
-        period: '2026-11',
-        status: 'FINALIZED',
-        svodShareVnd: 1_000_000,
-        tvodShareVnd: 500_000,
-        adjustmentVnd: 0,
-        totalDueVnd: 1_500_000,
-        paidVnd: 0,
-        finalizedAt: AT,
-        acknowledgeBy: '2099-01-01T00:00:00.000Z',
-        acknowledgedAt: null,
-        lines: [
-          {
-            id: 'l1', source: 'TVOD', netVnd: 2_000_000, refundVnd: 0, sharePercent: 25, studioShareVnd: 500_000, unlockCount: 40, watchSeconds: null, totalWatchSeconds: null,
-            movie: { id: IDS.producing, title: 'Phố đêm' }, episode: { id: IDS.awaitingEpisode, episodeNumber: 1, title: 'Đèn đường' }, contract: { id: '0b6f0c1e-7777-4a6b-9c55-000000000004', contractNo: 'AIC-2026-0B6F0C1E-R1' },
-          },
+        movieId: IDS.producing,
+        movieTitle: 'Phố đêm',
+        commissionPercents: [25],
+        episodes: [
+          { episodeId: IDS.awaitingEpisode, episodeNumber: 1, episodeTitle: 'Đèn đường', commissionPercent: 25, unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000 },
         ],
-        adjustments: [],
-        payments: [],
-        disputes: [],
+        payments: [{ id: 'pay-1', amountVnd: 200_000, paidOn: '2026-12-05', reference: 'FT26339001', method: 'Chuyển khoản ngân hàng', note: null }],
       },
-      ...[
-        ['2026-10', 900_000, 300_000],
-        ['2026-09', 800_000, 420_000],
-        ['2026-08', 600_000, 350_000],
-      ].map(([period, svodShareVnd, tvodShareVnd], i) => ({
-        id: `0b6f0c1e-6666-4a6b-9c55-00000000000${i + 1}`,
-        number: `SK-${period.replace('-', '')}-0B6F0C1E`,
-        period,
-        status: 'ACKNOWLEDGED',
-        svodShareVnd,
-        tvodShareVnd,
-        adjustmentVnd: 0,
-        totalDueVnd: svodShareVnd + tvodShareVnd,
-        paidVnd: svodShareVnd + tvodShareVnd,
-        finalizedAt: AT,
-        acknowledgeBy: AT,
-        acknowledgedAt: AT,
-        lines: [],
-        adjustments: [],
-        payments: [],
-        disputes: [],
-      })),
+      {
+        movieId: '0b6f0c1e-3333-4a6b-9c55-000000000009',
+        movieTitle: 'Gió bấc',
+        commissionPercents: [20],
+        episodes: [
+          { episodeId: '0b6f0c1e-4444-4a6b-9c55-000000000009', episodeNumber: 1, episodeTitle: 'Mở đầu', commissionPercent: 20, unlockCount: 10, grossVnd: 1_000_000, refundVnd: 600_000, netVnd: 400_000, commissionVnd: 80_000 },
+        ],
+        payments: [{ id: 'pay-2', amountVnd: 100_000, paidOn: '2026-11-20', reference: 'FT26324002', method: 'Chuyển khoản ngân hàng', note: null }],
+      },
     ],
     notifications: [
       { id: '0b6f0c1e-8888-4a6b-9c55-000000000001', type: 'CONTRACT_UPDATED', title: 'Hợp đồng phim "Hành trình ánh sáng" có cập nhật', body: 'Quản trị viên đề xuất giá mới', link: '/contracts', readAt: null, createdAt: AT },
