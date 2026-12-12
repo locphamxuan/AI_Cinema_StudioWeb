@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, Clapperboard, FileSignature, Film, LayoutDashboard, LogOut, ScrollText, Wallet } from 'lucide-react';
+import { Bell, Clapperboard, FileSignature, LayoutDashboard, LogOut, ScrollText, Wallet } from 'lucide-react';
 import { logout } from '@/app/actions/auth';
+import { BrandMark } from './BrandMark';
 import { PendingButton } from './PendingButton';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -60,9 +61,7 @@ export function PortalHeader({
     <aside className="flex w-full shrink-0 flex-col gap-4 p-3 text-foreground md:sticky md:top-0 md:h-screen md:w-64">
       <div className="flex items-center justify-between gap-2 px-1">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-lg p-1">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Film className="size-4" aria-hidden="true" />
-          </span>
+          <BrandMark className="size-8" />
           <span className="grid min-w-0 leading-tight">
             <span className="truncate text-sm font-bold tracking-tight">AI Cinema</span>
             <span className="truncate text-xs text-muted">Hãng phim đối tác</span>

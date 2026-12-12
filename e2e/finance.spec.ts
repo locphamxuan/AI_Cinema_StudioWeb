@@ -1,23 +1,27 @@
 import { expect, test } from './fixtures';
 
-test('ST-STUDIO-20 reads its commission film by film, the fixed fees and the payments AI Cinema recorded', async ({ loggedIn: page }) => {
+test('ST-STUDIO-20 reads its commission film by film and the value of its contracts, with no payment shown', async ({ loggedIn: page }) => {
   await page.getByRole('link', { name: 'Tài chính', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tài chính', level: 1 })).toBeVisible();
-  await expect(page.getByLabel('Phí sản xuất cố định').getByText('Phố đêm')).toBeVisible();
-  await expect(page.getByLabel('Phí sản xuất cố định').getByText(/hoa hồng 25%/)).toBeVisible();
-  // The charts: each film's commission received against still to receive, and the share of all of it received.
-  const chart = page.getByRole('region', { name: 'Hoa hồng theo phim' });
-  await expect(chart.getByLabel('Phố đêm: hoa hồng 500.000 VND, đã nhận 200.000 VND, còn chờ 300.000 VND')).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Hoa hồng mở khóa tập: đã nhận 52%' })).toBeVisible();
+  await expect(page.getByText('Trên 2.400.000 VND doanh thu mở khóa tập')).toBeVisible();
 
-  const table = page.getByRole('region', { name: 'Hoa hồng theo từng phim' });
-  // Refunds after a payment leave the studio paid more than earned: the next commission makes up for it.
-  await expect(table.getByText('Đã nhận dư 20.000 VND, trừ vào hoa hồng sau')).toBeVisible();
+  // The charts: commission by film, the revenue it is worked out on, and the contract values earned or pending.
+  const byFilm = page.getByRole('region', { name: 'Hoa hồng theo phim', exact: true });
+  await expect(byFilm.getByLabel('Phố đêm: hoa hồng 500.000 VND')).toBeVisible();
+  const revenue = page.getByRole('region', { name: 'Doanh thu mở khóa và hoa hồng' });
+  await expect(revenue.getByLabel('Gió bấc: doanh thu tính hoa hồng 400.000 VND, hoa hồng 80.000 VND')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Giá trị hợp đồng: 23% đã đủ điều kiện thanh toán' })).toBeVisible();
+
   // Totals per episode only: never a member's data (privacy).
-  await table.getByText('Phố đêm').click();
-  await expect(table.getByText('Tập 1 · Đèn đường · 40 lượt mở · 25%')).toBeVisible();
+  const commissions = page.getByRole('region', { name: 'Hoa hồng theo từng phim' });
+  await commissions.getByRole('button', { name: 'Phố đêm' }).click();
+  await expect(commissions.getByText('Tập 1 · Đèn đường')).toBeVisible();
+  await expect(commissions.getByRole('row', { name: /Tổng cộng 50/ })).toContainText('580.000 VND');
 
-  const history = page.getByRole('region', { name: 'Lịch sử thanh toán' });
-  await expect(history.getByText(/Hoa hồng phim "Phố đêm"/)).toBeVisible();
-  await expect(page.getByText(/bảng kê/i)).toHaveCount(0);
+  const contracts = page.getByRole('region', { name: 'Bảng giá trị hợp đồng' });
+  await expect(contracts.getByRole('row', { name: /Phố đêm/ })).toContainText('Chờ AI Cinema duyệt phim');
+  await expect(contracts.getByRole('row', { name: /Gió bấc/ })).toContainText('Đủ điều kiện thanh toán');
+
+  // Payments are reconciled outside the system: nothing on the page says paid, owed or a fixed fee.
+  await expect(page.getByText(/đã nhận|còn chờ nhận|còn nợ|đã thanh toán|phí sản xuất/i)).toHaveCount(0);
 });

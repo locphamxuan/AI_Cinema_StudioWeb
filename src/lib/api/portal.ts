@@ -14,7 +14,7 @@ import type {
   StudioLegalProfile,
   StudioProfile,
 } from './types';
-import type { FilmCommission, FinanceSummary, StudioPayments } from './finance-types';
+import type { ContractValue, FilmCommission, FinanceSummary } from './finance-types';
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -41,7 +41,8 @@ export function portalApi(baseUrl: string, token: string, fetchImpl?: FetchLike)
     defaultCommission: () => get<DefaultCommission>('/studio-portal/contracts/default-commission'),
     financeSummary: () => get<FinanceSummary>('/studio-portal/finance/summary'),
     commissions: () => get<FilmCommission[]>('/studio-portal/finance/commissions'),
-    payments: () => get<StudioPayments>('/studio-portal/finance/payments'),
+    /** The value of each signed contract and whether the Content Manager approved every episode of the film. */
+    contractValues: () => get<ContractValue[]>('/studio-portal/finance/contracts'),
     /** The signature image kept in the account's profile, drawn into every contract it signs. */
     signature: () => get<MySignature>('/me/signature'),
     uploadSignature: (file: Blob) => {

@@ -30,7 +30,7 @@ describe('notifications for the studio', () => {
     expect(studioWording({ type: 'PROJECT_STOPPED', title: 'x', body: 'Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'PROJECT_STOPPED', title: 'x', body: 'Lý do: Hết ngân sách' }).body).toBe('Lý do: Hết ngân sách');
     expect(studioWording({ type: 'HLS_LINK_DEAD', title: 'x', body: 'HTTP 404. Hãy nhờ hãng phim sửa link hoặc giao lại tập.' }).body).toBe(
-      'Link phim của tập này không mở được nữa. Hãy sửa link hoặc nộp lại tập.',
+      'Liên kết phim của tập này không mở được nữa. Hãy sửa tệp ở liên kết đó hoặc nộp lại phim.',
     );
   });
 

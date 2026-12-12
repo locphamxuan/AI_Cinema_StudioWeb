@@ -1,7 +1,7 @@
 import { proposerOf } from '@/lib/domain/contract';
 import { Badge } from './ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, documentHref } from '@/lib/domain/contract';
-import { formatDateTime, formatVnd } from '@/lib/format';
+import { formatDateTime, formatVnd, UNKNOWN_STATUS } from '@/lib/format';
 import type { Contract } from '@/lib/api/types';
 
 
@@ -15,7 +15,7 @@ export function QuoteHistory({ rounds }: { rounds: Contract[] }) {
           <tr>
             <th scope="col" className="px-4 py-2.5 font-medium">Dự án</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Vòng</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-medium">Giá</th>
+            <th scope="col" className="px-4 py-2.5 text-right font-medium">Giá trị hợp đồng</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Bên đề xuất</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Trạng thái</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Cập nhật</th>
@@ -31,7 +31,7 @@ export function QuoteHistory({ rounds }: { rounds: Contract[] }) {
               </td>
               <td className="px-4 py-2.5">{proposerOf(round)}</td>
               <td className="px-4 py-2.5">
-                <Badge tone={CONTRACT_STATUS_TONE[round.status]}>{CONTRACT_STATUS_LABEL[round.status] ?? round.status}</Badge>
+                <Badge tone={CONTRACT_STATUS_TONE[round.status]}>{CONTRACT_STATUS_LABEL[round.status] ?? UNKNOWN_STATUS}</Badge>
               </td>
               <td className="px-4 py-2.5 text-muted">
                 {formatDateTime(round.updatedAt)}

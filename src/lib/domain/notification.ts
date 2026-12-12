@@ -19,7 +19,7 @@ const KIND: Record<string, { tag: string; tone: Tone }> = {
   CONTENT_CHANGES_REQUESTED: { tag: 'Cần sửa phim', tone: 'action' },
   CONTENT_APPROVED: { tag: 'Phim đã duyệt', tone: 'done' },
   MEDIA_FAILED: { tag: 'Lỗi xử lý phim', tone: 'action' },
-  HLS_LINK_DEAD: { tag: 'Link phim lỗi', tone: 'action' },
+  HLS_LINK_DEAD: { tag: 'Liên kết phim lỗi', tone: 'action' },
   EPISODE_OVERDUE: { tag: 'Trễ hạn', tone: 'action' },
   PROJECT_STOPPED: { tag: 'Dự án đã dừng', tone: 'danger' },
 };
@@ -50,6 +50,6 @@ export function studioWording(item: Pick<PortalNotification, 'type' | 'title' | 
   const title = asAiCinema(item.title);
   if (!item.body) return { title, body: null };
   if (CLOSED_KINDS.has(item.type)) return { title, body: /^Lý do:/.test(item.body) ? item.body : `Lý do: ${item.body}` };
-  if (item.type === 'HLS_LINK_DEAD') return { title, body: 'Link phim của tập này không mở được nữa. Hãy sửa link hoặc nộp lại tập.' };
+  if (item.type === 'HLS_LINK_DEAD') return { title, body: 'Liên kết phim của tập này không mở được nữa. Hãy sửa tệp ở liên kết đó hoặc nộp lại phim.' };
   return { title, body: isoDays(asAiCinema(item.body)) };
 }

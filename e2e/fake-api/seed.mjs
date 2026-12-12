@@ -17,6 +17,7 @@ export const IDS = {
   failedDelivery: '0b6f0c1e-5555-4a6b-9c55-000000000001',
 };
 
+const FINISHED_FILM = '0b6f0c1e-3333-4a6b-9c55-000000000009';
 const ADMIN = { id: '0b6f0c1e-6666-4a6b-9c55-000000000001', fullName: 'Admin AI Cinema' };
 const TERMS = 'Hãng phim sản xuất đúng Kịch bản Final và tiến độ đã thống nhất; Hãng phim không chia sẻ phim cho bên thứ ba.';
 const AT = '2026-11-07T03:00:00.000Z';
@@ -157,27 +158,46 @@ export function seed() {
       }),
     ],
     /**
-     * The commission of "Phố đêm", whose first episode the studio delivered: unlocked 40 times, 25% of what members
-     * paid, part of it already transferred; and an older film whose refunds came after its payment.
+     * The commission of "Phố đêm", whose first episode the studio delivered (40 unlocks, 25% of what members paid),
+     * and of "Gió bấc", a film finished earlier whose refunds take part of its unlocks back.
      */
     commissions: [
       {
         movieId: IDS.producing,
         movieTitle: 'Phố đêm',
+        studioId: IDS.studio,
+        studioName: 'Lumen Studio',
         commissionPercents: [25],
         episodes: [
-          { episodeId: IDS.awaitingEpisode, episodeNumber: 1, episodeTitle: 'Đèn đường', commissionPercent: 25, unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000 },
+          { episodeId: IDS.awaitingEpisode, episodeNumber: 1, episodeTitle: 'Đèn đường', contractId: '0b6f0c1e-7777-4a6b-9c55-000000000004', commissionPercent: 25, unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000 },
         ],
-        payments: [{ id: 'pay-1', amountVnd: 200_000, paidOn: '2026-12-05', reference: 'FT26339001', method: 'Chuyển khoản ngân hàng', note: null }],
       },
       {
-        movieId: '0b6f0c1e-3333-4a6b-9c55-000000000009',
+        movieId: FINISHED_FILM,
         movieTitle: 'Gió bấc',
+        studioId: IDS.studio,
+        studioName: 'Lumen Studio',
         commissionPercents: [20],
         episodes: [
-          { episodeId: '0b6f0c1e-4444-4a6b-9c55-000000000009', episodeNumber: 1, episodeTitle: 'Mở đầu', commissionPercent: 20, unlockCount: 10, grossVnd: 1_000_000, refundVnd: 600_000, netVnd: 400_000, commissionVnd: 80_000 },
+          { episodeId: '0b6f0c1e-4444-4a6b-9c55-000000000009', episodeNumber: 1, episodeTitle: 'Mở đầu', contractId: '0b6f0c1e-7777-4a6b-9c55-000000000009', commissionPercent: 20, unlockCount: 10, grossVnd: 1_000_000, refundVnd: 600_000, netVnd: 400_000, commissionVnd: 80_000 },
         ],
-        payments: [{ id: 'pay-2', amountVnd: 100_000, paidOn: '2026-11-20', reference: 'FT26324002', method: 'Chuyển khoản ngân hàng', note: null }],
+      },
+    ],
+    /** The contract of a film finished earlier, seen on the finance page only: every episode approved, value earned. */
+    finishedContracts: [
+      {
+        id: '0b6f0c1e-7777-4a6b-9c55-000000000009',
+        round: 1,
+        createdAt: '2026-09-01T03:00:00.000Z',
+        commissionPercent: 20,
+        costVnd: 50_000_000,
+        valueVnd: 50_000_000,
+        replaced: false,
+        approvedEpisodes: 1,
+        totalEpisodes: 1,
+        earned: true,
+        studio: { id: IDS.studio, name: 'Lumen Studio' },
+        project: { id: FINISHED_FILM, movie: { title: 'Gió bấc' } },
       },
     ],
     notifications: [

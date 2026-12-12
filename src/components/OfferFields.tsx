@@ -19,7 +19,7 @@ export function OfferFields({ value, onChange }: { value: OfferText; onChange: (
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="block space-y-1.5 text-sm">
-        <span className="block text-xs font-semibold text-muted">Giá sản xuất (VND, tròn nghìn đồng)</span>
+        <span className="block text-xs font-semibold text-muted">Giá trị hợp đồng (VND, tròn nghìn đồng)</span>
         <input
           name="costVnd"
           inputMode="numeric"
@@ -46,7 +46,7 @@ export function OfferFields({ value, onChange }: { value: OfferText; onChange: (
           aria-invalid={!commission.ok}
         />
         <span className={commission.ok ? HINT_OK : HINT_BAD}>
-          {commission.ok ? 'Phần Xu chính thành viên trả để mở khóa các tập Hãng phim giao, từ 0 đến 100%.' : commission.message}
+          {commission.ok ? 'Phần Xu chính thành viên trả để mở khóa các tập do Hãng phim nộp, từ 0 đến 100%.' : commission.message}
         </span>
       </label>
     </div>

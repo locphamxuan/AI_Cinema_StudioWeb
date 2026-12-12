@@ -54,7 +54,7 @@ export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; ep
     return (
       <div className="space-y-3">
         <UploadBar upload={upload} />
-        <p className="text-xs text-muted">Có thể mở trang khác trong Cổng hãng phim; phim vẫn tiếp tục tải lên. Đừng đóng hoặc tải lại tab này.</p>
+        <p className="text-xs text-muted">Có thể mở trang khác trong Cổng hãng phim; phim vẫn tiếp tục tải lên. Đừng đóng hoặc tải lại trang này.</p>
       </div>
     );
   }
@@ -92,7 +92,7 @@ export function SubmitFilmForm({ projectId, episodeId }: { projectId: string; ep
         <p className="text-xs text-muted">
           {file
             ? `Đã chọn ${file.name} (${formatBytes(file.size)}).`
-            : 'MP4, M4V hoặc MOV, tối đa 2 GB, đã ghép phụ đề tiếng Anh dạng track (không in cứng vào hình).'}
+            : 'MP4, M4V hoặc MOV, tối đa 2 GB, có sẵn phụ đề tiếng Anh bật/tắt được trong tệp (không in cứng lên hình).'}
         </p>
       </fieldset>
       <AiDisclosureFields disclosure={disclosure} onDisclosure={setDisclosure} labelType={labelType} onLabelType={setLabelType} />
