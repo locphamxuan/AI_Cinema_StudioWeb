@@ -39,7 +39,7 @@ export type CostParse = { ok: true; value: number } | { ok: false; message: stri
 /** Reads a cost typed by the studio: "170.000.000", "170 000 000" and "170000000" are the same amount. */
 export function parseCostVnd(input: string): CostParse {
   const digits = input.replace(/[\s.,_]/g, '').replace(/(vnd|đ|₫)$/i, '');
-  if (!digits) return { ok: false, message: 'Vui lòng nhập giá sản xuất.' };
+  if (!digits) return { ok: false, message: 'Vui lòng nhập giá trị hợp đồng.' };
   if (!/^\d+$/.test(digits)) return { ok: false, message: 'Giá chỉ gồm chữ số (VND).' };
   const value = Number(digits);
   if (value < MIN_COST_VND) return { ok: false, message: 'Giá tối thiểu là 1.000 VND.' };

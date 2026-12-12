@@ -1,67 +1,66 @@
-// What AI Cinema owes the studio (BE CommissionService, 11/12/2026): the commission on the unlocks of the episodes it
-// delivered, film by film, the fixed fees of its signed contracts and every payment recorded, read-only.
+// What the studio earns (BE CommissionService and ContractValueService, owner 12/12/2026): the commission on the
+// unlocks of the episodes it delivered, film by film, and the value of each signed contract, earned once AI Cinema
+// approved every episode of the film. Payments are reconciled outside the system, so no route here records one.
 
 /** The commission on episode unlocks a new contract prints; the studio may propose any other from 0 to 100%. */
 export const DEFAULT_COMMISSION = { defaultCommissionPercent: 20 };
 
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0);
 
-/** One film's payable, worked out from its episodes and the payments recorded for it. */
+/** One film's commission, worked out from its episodes. */
 function ledger(film) {
-  const commissionVnd = sum(film.episodes, (e) => e.commissionVnd);
-  const paidVnd = sum(film.payments, (p) => p.amountVnd);
   return {
     ...film,
     unlockCount: sum(film.episodes, (e) => e.unlockCount),
-    netVnd: sum(film.episodes, (e) => e.netVnd),
+    grossVnd: sum(film.episodes, (e) => e.grossVnd),
     refundVnd: sum(film.episodes, (e) => e.refundVnd),
-    commissionVnd,
-    paidVnd,
-    balanceVnd: commissionVnd - paidVnd,
-    outstandingVnd: Math.max(0, commissionVnd - paidVnd),
+    netVnd: sum(film.episodes, (e) => e.netVnd),
+    commissionVnd: sum(film.episodes, (e) => e.commissionVnd),
   };
 }
 
-function fees(db) {
-  return db.contracts
+/** Episode states from the Content Manager's approval on. */
+const APPROVED = new Set(['APPROVED', 'LABELED', 'COMPLIANCE_PASSED', 'SCHEDULED', 'PUBLISHED', 'UNPUBLISHED']);
+
+/** Every signed contract of the studio, newest first: those of the projects on screen and the finished films. */
+function contractValues(db) {
+  const signed = db.contracts
     .filter((c) => c.status === 'SIGNED')
-    .map((c) => ({
-      id: c.id,
-      round: c.round,
-      costVnd: c.costVnd,
-      payableVnd: c.costVnd,
-      replaced: false,
-      paidVnd: 0,
-      outstandingVnd: c.costVnd,
-      commissionPercent: c.commissionPercent ?? null,
-      project: { id: c.projectId, movie: { title: db.projects.find((p) => p.id === c.projectId)?.title } },
-    }));
+    .map((c) => {
+      const project = db.projects.find((p) => p.id === c.projectId);
+      const episodes = project?.episodes ?? [];
+      const approvedEpisodes = episodes.filter((e) => APPROVED.has(e.status)).length;
+      return {
+        id: c.id,
+        round: c.round,
+        createdAt: c.createdAt,
+        commissionPercent: c.commissionPercent ?? null,
+        costVnd: c.costVnd,
+        valueVnd: c.costVnd,
+        replaced: false,
+        approvedEpisodes,
+        totalEpisodes: episodes.length,
+        earned: episodes.length > 0 && approvedEpisodes === episodes.length,
+        studio: { id: db.studio.id, name: db.studio.name },
+        project: { id: c.projectId, movie: { title: project?.title } },
+      };
+    });
+  return [...signed, ...db.finishedContracts];
 }
 
 /** Answers a finance route, or returns false when the path is not one. */
 export function financeRoute(db, method, path, _body, { send, res }) {
   if (method !== 'GET') return false;
   if (path === '/studio-portal/finance/commissions') return send(res, 200, db.commissions.map(ledger));
+  if (path === '/studio-portal/finance/contracts') return send(res, 200, contractValues(db));
   if (path === '/studio-portal/finance/summary') {
     const films = db.commissions.map(ledger);
-    const contracts = fees(db);
+    const contracts = contractValues(db);
+    const value = (earned) => sum(contracts.filter((c) => c.earned === earned), (c) => c.valueVnd);
     return send(res, 200, {
-      commission: {
-        netVnd: sum(films, (f) => f.netVnd),
-        commissionVnd: sum(films, (f) => f.commissionVnd),
-        paidVnd: sum(films, (f) => f.paidVnd),
-        outstandingVnd: sum(films, (f) => f.outstandingVnd),
-      },
-      fixedFees: {
-        payableVnd: sum(contracts, (f) => f.payableVnd),
-        paidVnd: 0,
-        outstandingVnd: sum(contracts, (f) => f.outstandingVnd),
-      },
+      commission: { netVnd: sum(films, (f) => f.netVnd), commissionVnd: sum(films, (f) => f.commissionVnd) },
+      contractValue: { earnedVnd: value(true), pendingVnd: value(false), contracts: contracts.length },
     });
-  }
-  if (path === '/studio-portal/finance/payments') {
-    const payments = db.commissions.flatMap((f) => f.payments.map((p) => ({ ...p, movie: { id: f.movieId, title: f.movieTitle }, contract: null })));
-    return send(res, 200, { fees: fees(db), payments });
   }
   return false;
 }

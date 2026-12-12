@@ -199,7 +199,7 @@ describe('actOnContract', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3001/api/studio-portal/contracts/c1/counter');
     expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ costVnd: 160_000_000, commissionPercent: 20 }));
     const missing = await actOnContract({}, form({ contractId: 'c1', action: 'counter', agree: 'on' }));
-    expect(missing.error).toBe('Vui lòng nhập giá sản xuất.');
+    expect(missing.error).toBe('Vui lòng nhập giá trị hợp đồng.');
     const noShare = await actOnContract({}, form({ contractId: 'c1', action: 'counter', costVnd: '160000000', commissionPercent: '2.5', agree: 'on' }));
     expect(noShare.error).toBe('Hoa hồng là số nguyên từ 0 đến 100.');
     expect((await actOnContract({}, new FormData())).error).toBe('Yêu cầu không hợp lệ.');

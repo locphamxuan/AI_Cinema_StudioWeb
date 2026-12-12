@@ -42,8 +42,8 @@ export function RetryDeliveryButton({ mediaAssetId, version }: { mediaAssetId: s
           formRef.current?.requestSubmit();
         }}
       >
-        <p>AI Cinema xử lý lại video từ tệp hoặc link đã nộp. Nếu lỗi do link, hãy sửa tệp ở link đó trước.</p>
-        <p className="text-muted">Muốn đổi sang tệp hoặc link khác, dùng nút Nộp lại phim.</p>
+        <p>AI Cinema xử lý lại video từ bản đã nộp. Nếu bản đó nộp bằng liên kết, hãy sửa tệp ở liên kết đó trước.</p>
+        <p className="text-muted">Muốn nộp tệp khác, hãy dùng nút Nộp lại phim.</p>
       </ConfirmDialog>
     </form>
   );

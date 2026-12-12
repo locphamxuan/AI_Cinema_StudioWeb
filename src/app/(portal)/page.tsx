@@ -5,7 +5,7 @@ import { ProfileNotice } from '@/components/ProfileNotice';
 import { Badge, BUTTON, CARD, Facts, Guarded } from '@/components/ui';
 import { groupByProject, tabOfProject } from '@/lib/domain/contract';
 import { isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
-import { formatDateTime, formatVnd } from '@/lib/format';
+import { formatDateTime, formatVnd, UNKNOWN_STATUS } from '@/lib/format';
 import {
   loadContracts,
   loadProfile,
@@ -97,7 +97,7 @@ async function Overview() {
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 rounded-md bg-primary-foreground/15 px-2.5 py-1 text-[11px] font-semibold">
               <span className="size-2 rounded-full bg-primary-foreground" aria-hidden="true" />
-              {PROJECT_STATUS_LABEL[heroProject.status] ?? heroProject.status}
+              {PROJECT_STATUS_LABEL[heroProject.status] ?? UNKNOWN_STATUS}
             </span>
             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{heroProject.title}</h2>
             <p className="text-xs opacity-85 sm:text-sm">

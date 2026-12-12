@@ -96,7 +96,7 @@ describe('portalApi', () => {
     await api.retryDelivery('m/1');
     await api.financeSummary();
     await api.commissions();
-    await api.payments();
+    await api.contractValues();
     const bodyOf = (body: unknown) =>
       body instanceof FormData ? `form:${[...body.keys()].join(',')}:${String(body.get('costVnd'))}` : body;
     const calls = fetchImpl.mock.calls.map(([url, init]) => [init?.method, url.replace(BASE, ''), bodyOf(init?.body)]);
@@ -120,7 +120,7 @@ describe('portalApi', () => {
       ['POST', '/studio-portal/media-assets/m%2F1/retry', undefined],
       ['GET', '/studio-portal/finance/summary', undefined],
       ['GET', '/studio-portal/finance/commissions', undefined],
-      ['GET', '/studio-portal/finance/payments', undefined],
+      ['GET', '/studio-portal/finance/contracts', undefined],
     ]);
   });
 
