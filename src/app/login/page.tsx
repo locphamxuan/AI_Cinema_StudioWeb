@@ -1,4 +1,4 @@
-import { Film } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 import { LoginForm } from '@/components/LoginForm';
 import { PosterWall } from '@/components/PosterWall';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -17,9 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="relative z-10 w-full max-w-sm space-y-6 rounded-2xl border border-border bg-card/95 p-8 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="space-y-4 text-center">
-          <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Film className="size-5" aria-hidden="true" />
-          </span>
+          <BrandMark className="mx-auto size-12" />
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight">Cổng hãng phim</h1>
             <p className="text-sm leading-relaxed text-muted">Dành cho Hãng phim đối tác của AI Cinema</p>

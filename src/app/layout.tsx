@@ -7,7 +7,7 @@ import './globals.css';
 const body = Be_Vietnam_Pro({ variable: '--font-face-body', subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '700'], display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Studio Web - AI Cinema',
+  title: 'Cổng hãng phim - AI Cinema',
   description: 'Nơi Hãng phim đối tác ký hợp đồng và nộp phim cho AI Cinema.',
 };
 
