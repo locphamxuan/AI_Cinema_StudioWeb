@@ -4,7 +4,7 @@ import { SubmitFilmForm } from '@/components/SubmitFilmForm';
 import { CARD, ErrorCard, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { hasSignedContract } from '@/lib/domain/contract';
 import { canSubmit, EPISODE_STATUS_LABEL, episodeHeading, episodePlace } from '@/lib/domain/episode';
-import { formatDate, formatDuration } from '@/lib/format';
+import { formatDate, formatDuration, UNKNOWN_STATUS } from '@/lib/format';
 import { pagePortal } from '@/lib/session/server';
 
 export const metadata = { title: 'Nộp phim - Cổng hãng phim' };
@@ -19,7 +19,7 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
     <>
       <PageTitle
         title={`Nộp phim - ${episodeHeading(episodePlace(project.episodes, episode, project.projectType), episode.title)}`}
-        description={`${project.title} · ${EPISODE_STATUS_LABEL[episode.status] ?? episode.status} · Hạn phải giao ${formatDate(
+        description={`${project.title} · ${EPISODE_STATUS_LABEL[episode.status] ?? UNKNOWN_STATUS} · Hạn phải giao ${formatDate(
           episode.deliveryDeadline ?? episode.dueDate,
         )} · Thời lượng mục tiêu ${formatDuration(episode.targetDurationSeconds)}`}
       />
@@ -34,7 +34,7 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
           <SubmitFilmForm projectId={project.id} episodeId={episode.id} />
         </section>
       ) : (
-        <InfoCard message={check.reason || `Tập đang ở trạng thái "${EPISODE_STATUS_LABEL[episode.status] ?? episode.status}", chưa nhận phim lúc này.`} />
+        <InfoCard message={check.reason || `Tập đang ở trạng thái "${EPISODE_STATUS_LABEL[episode.status] ?? UNKNOWN_STATUS}", chưa nhận phim lúc này.`} />
       )}
     </>
   );

@@ -184,7 +184,7 @@ describe('parseCostVnd', () => {
   });
 
   it.each([
-    ['', 'Vui lòng nhập giá sản xuất.'],
+    ['', 'Vui lòng nhập giá trị hợp đồng.'],
     ['abc', 'Giá chỉ gồm chữ số (VND).'],
     ['-5000', 'Giá chỉ gồm chữ số (VND).'],
     ['500', 'Giá tối thiểu là 1.000 VND.'],

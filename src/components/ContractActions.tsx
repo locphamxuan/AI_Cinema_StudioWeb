@@ -188,7 +188,7 @@ export function ContractActions({
       </button>
       <ConfirmDialog open={confirming} title={CONFIRM_TITLE[mode]} confirmLabel={SUBMIT_LABEL[mode]} onConfirm={confirm} onCancel={closeConfirm}>
         <p>
-          Giá sản xuất:{' '}
+          Giá trị hợp đồng:{' '}
           <strong className="tabular-nums">{needsCost ? (offer ? formatVnd(offer.costVnd) : '-') : formatVnd(signedCost)}</strong>
         </p>
         <p>

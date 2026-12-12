@@ -6,7 +6,7 @@ import { PosterUpload } from '@/components/PosterUpload';
 import { Badge, CARD, EmptyNote, Facts, Guarded, InfoCard, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, hasSignedContract } from '@/lib/domain/contract';
 import { acceptsPoster, closedProjectNote, episodePlace, isClosedProject, PROJECT_STATUS_LABEL } from '@/lib/domain/episode';
-import { formatDateTime, formatVnd } from '@/lib/format';
+import { formatDateTime, formatVnd, UNKNOWN_STATUS } from '@/lib/format';
 import { MOVIE_PROJECT_TYPE_LABEL } from '@/lib/api/types';
 import { pagePortal } from '@/lib/session/server';
 
@@ -27,7 +27,7 @@ async function Project({ projectId }: { projectId: string }) {
   }
   return (
     <>
-      <PageTitle title={project.title} description={PROJECT_STATUS_LABEL[project.status] ?? project.status} />
+      <PageTitle title={project.title} description={PROJECT_STATUS_LABEL[project.status] ?? UNKNOWN_STATUS} />
       {closedNote && <InfoCard message={closedNote} />}
       {!closed && !signed && <InfoCard message="Chỉ nộp phim được khi hợp đồng đủ hai chữ ký." />}
       <div className="space-y-5">
@@ -67,7 +67,7 @@ async function Project({ projectId }: { projectId: string }) {
               items={[
                 ['Trạng thái', <Badge key="s" tone={CONTRACT_STATUS_TONE[latest.status]}>{CONTRACT_STATUS_LABEL[latest.status]}</Badge>],
                 ['Vòng', String(latest.round)],
-                ['Giá sản xuất', <span key="cost" className="font-mono font-bold">{formatVnd(latest.costVnd)}</span>],
+                ['Giá trị hợp đồng', <span key="cost" className="font-mono font-bold">{formatVnd(latest.costVnd)}</span>],
               ]}
             />
           ) : (

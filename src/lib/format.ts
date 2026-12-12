@@ -22,6 +22,9 @@ export function formatDate(iso: string | null | undefined): string {
   return date ? DATE.format(date) : '-';
 }
 
+/** Shown for a status this version of the site does not know: never its raw code. */
+export const UNKNOWN_STATUS = 'Chưa rõ trạng thái';
+
 /** 170000000 → "170.000.000 VND" */
 export function formatVnd(amount: number | null | undefined): string {
   return amount === null || amount === undefined ? 'Chưa có giá' : `${NUMBER.format(amount)} VND`;

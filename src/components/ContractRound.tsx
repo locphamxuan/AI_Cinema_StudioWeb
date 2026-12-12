@@ -13,7 +13,7 @@ import {
   commissionOf,
   type ProjectContracts,
 } from '@/lib/domain/contract';
-import { formatDateTime, formatVnd } from '@/lib/format';
+import { formatDateTime, formatVnd, UNKNOWN_STATUS } from '@/lib/format';
 import type { LegalProfileField } from '@/lib/api/types';
 
 
@@ -70,7 +70,7 @@ export function ContractRound({
             Vòng {contract.round}, gửi {formatDateTime(contract.createdAt)}
           </p>
         </div>
-        <Badge tone={CONTRACT_STATUS_TONE[contract.status]}>{CONTRACT_STATUS_LABEL[contract.status] ?? contract.status}</Badge>
+        <Badge tone={CONTRACT_STATUS_TONE[contract.status]}>{CONTRACT_STATUS_LABEL[contract.status] ?? UNKNOWN_STATUS}</Badge>
       </header>
 
       <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

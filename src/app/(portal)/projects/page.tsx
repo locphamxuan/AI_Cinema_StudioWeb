@@ -4,7 +4,7 @@ import { Pager } from '@/components/Pager';
 import { Badge, BUTTON, CARD, EmptyNote, Guarded, PageTitle } from '@/components/ui';
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_TONE, paginate } from '@/lib/domain/contract';
 import { PROJECT_STATUS_LABEL, PROJECT_STATUS_TONE } from '@/lib/domain/episode';
-import { formatDateTime, formatVnd } from '@/lib/format';
+import { formatDateTime, formatVnd, UNKNOWN_STATUS } from '@/lib/format';
 import { loadProjects } from '@/lib/session/portal-data';
 
 export const metadata = { title: 'Dự án - Cổng hãng phim' };
@@ -30,7 +30,7 @@ async function Projects({ page }: { page: number }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge tone={PROJECT_STATUS_TONE[project.status] ?? 'muted'}>
-                    {PROJECT_STATUS_LABEL[project.status] ?? project.status}
+                    {PROJECT_STATUS_LABEL[project.status] ?? UNKNOWN_STATUS}
                   </Badge>
                   {project.contract && (
                     <Badge tone={CONTRACT_STATUS_TONE[project.contract.status]}>

@@ -8,7 +8,7 @@ import { BUTTON, ErrorCard, INPUT, SuccessCard } from './ui';
 
 /** `maxLength` as the API's limits (bankAccount leaves room for the spaces and dots that group its digits). */
 const FIELDS: { name: keyof LegalProfileInput; hint: string; placeholder: string; maxLength: number; inputMode?: 'numeric' | 'tel'; type?: 'tel' }[] = [
-  { name: 'phone', hint: 'Số điện thoại liên hệ của hãng phim, in ở phần Bên B.', placeholder: '028 3822 1234', maxLength: 30, inputMode: 'tel', type: 'tel' },
+  { name: 'phone', hint: 'Số điện thoại liên hệ của Hãng phim, in ở phần Bên B.', placeholder: '028 3822 1234', maxLength: 30, inputMode: 'tel', type: 'tel' },
   { name: 'address', hint: 'Như trên giấy chứng nhận đăng ký doanh nghiệp.', placeholder: 'Số nhà, đường, phường, quận, tỉnh/thành', maxLength: 500 },
   { name: 'taxCode', hint: '10 chữ số, hoặc 10 chữ số, dấu "-" và 3 chữ số với chi nhánh.', placeholder: '0312345678', maxLength: 14, inputMode: 'numeric' },
   { name: 'bankAccount', hint: 'Tài khoản nhận thanh toán, 6 đến 19 chữ số.', placeholder: '0123456789', maxLength: 30, inputMode: 'numeric' },

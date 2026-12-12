@@ -4,7 +4,7 @@ import { Badge, BUTTON, type Tone } from './ui';
 import { RetryDeliveryButton } from './RetryDeliveryButton';
 import { EpisodeUploadProgress } from './UploadProgress';
 import { canRetry, canSubmit, EPISODE_STATUS_LABEL, episodeHeading, INGEST_STATUS_LABEL } from '@/lib/domain/episode';
-import { daysUntil, formatBytes, formatDate, formatDateTime, formatDuration } from '@/lib/format';
+import { daysUntil, formatBytes, formatDate, formatDateTime, formatDuration, UNKNOWN_STATUS } from '@/lib/format';
 import type { EpisodeStatus, PortalEpisode, ProjectStatus } from '@/lib/api/types';
 import { inVietnamese } from '@/lib/api/apiMessages';
 
@@ -55,7 +55,7 @@ export function EpisodeCard({
             Hạn phải giao: <Deadline iso={deadline} open={check.allowed} /> · Thời lượng mục tiêu {formatDuration(episode.targetDurationSeconds)}
           </p>
         </div>
-        <Badge tone={TONE[episode.status] ?? 'muted'}>{EPISODE_STATUS_LABEL[episode.status] ?? episode.status}</Badge>
+        <Badge tone={TONE[episode.status] ?? 'muted'}>{EPISODE_STATUS_LABEL[episode.status] ?? UNKNOWN_STATUS}</Badge>
       </div>
       {episode.script?.trim() && (
         <details className="rounded-2xl border border-border bg-background p-4">
@@ -79,7 +79,7 @@ export function EpisodeCard({
       {delivery ? (
         <div className="rounded-2xl border border-border bg-background p-4 text-sm">
           <p>
-            Mới nhất: <strong>bản {delivery.version}</strong> · {INGEST_STATUS_LABEL[delivery.ingestStatus] ?? delivery.ingestStatus} ·{' '}
+            Mới nhất: <strong>bản {delivery.version}</strong> · {INGEST_STATUS_LABEL[delivery.ingestStatus] ?? UNKNOWN_STATUS} ·{' '}
             {formatDateTime(delivery.createdAt)}
           </p>
           {delivery.failureReason && <p className="mt-1 text-red-600 dark:text-red-300">Lỗi xử lý: {inVietnamese(delivery.failureReason, 'Xử lý video không thành công. Hãy xử lý lại hoặc nộp bản khác.')}</p>}

@@ -21,7 +21,7 @@ export const INGEST_STATUS_LABEL: Record<IngestStatus, string> = {
   DOWNLOADING: 'Đang tải về',
   TRANSCODING: 'Đang xử lý video',
   VALIDATING: 'Đang kiểm tra',
-  READY: 'Sẵn sàng',
+  READY: 'Đã xử lý xong',
   FAILED: 'Lỗi xử lý',
   SUPERSEDED: 'Đã có bản mới hơn',
 };
