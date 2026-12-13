@@ -5,7 +5,7 @@ import { formatVnd } from '@/lib/format';
 import { INPUT } from './ui';
 
 const HINT_OK = 'block text-xs text-muted';
-const HINT_BAD = 'block text-xs text-red-600 dark:text-red-300';
+const HINT_BAD = 'block text-xs text-danger';
 
 export interface OfferText {
   cost: string;

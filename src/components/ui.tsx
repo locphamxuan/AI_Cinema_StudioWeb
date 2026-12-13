@@ -16,7 +16,7 @@ export const INPUT =
 
 export function ErrorCard({ message }: { message: string }) {
   return (
-    <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+    <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-danger-border bg-danger-soft p-3.5 text-sm text-danger">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="break-words font-medium">{message}</span>
     </div>
@@ -26,7 +26,7 @@ export function ErrorCard({ message }: { message: string }) {
 /** Something the studio should know (a step it cannot take yet, a closed project): not an error of its own. */
 export function InfoCard({ message }: { message: string }) {
   return (
-    <div role="status" className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+    <div role="status" className="flex items-start gap-2.5 rounded-2xl border border-warning-border bg-warning-soft p-3.5 text-sm text-warning-strong">
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="break-words font-medium">{message}</span>
     </div>
@@ -35,7 +35,7 @@ export function InfoCard({ message }: { message: string }) {
 
 export function SuccessCard({ message }: { message: string }) {
   return (
-    <div role="status" className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+    <div role="status" className="flex items-start gap-2.5 rounded-2xl border border-success-border bg-success-soft p-3.5 text-sm text-success">
       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="font-medium">{message}</span>
     </div>
@@ -59,10 +59,10 @@ export function PageTitle({ title, description, children }: { title: string; des
 }
 
 const TONES = {
-  action: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
-  waiting: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
-  done: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
-  danger: 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
+  action: 'border-warning-border bg-warning-soft text-warning',
+  waiting: 'border-info-border bg-info-soft text-info',
+  done: 'border-success-border bg-success-soft text-success',
+  danger: 'border-danger-border bg-danger-soft text-danger',
   muted: 'border-border bg-foreground/5 text-muted',
 } as const;
 

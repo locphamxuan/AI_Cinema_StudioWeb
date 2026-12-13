@@ -49,7 +49,7 @@ export function ContractValueTable({ contracts }: { contracts: ContractValue[] }
               <td className={TD_NUM}>
                 <span className="font-semibold">{formatVnd(c.valueVnd)}</span>
                 {c.replaced && (
-                  <span className="block text-xs font-normal text-amber-700 dark:text-amber-300">Đã bị thay hãng phim, chỉ hưởng phần đã chi</span>
+                  <span className="block text-xs font-normal text-warning">Đã bị thay hãng phim, chỉ hưởng phần đã chi</span>
                 )}
               </td>
               <td className={TD}>

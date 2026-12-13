@@ -24,7 +24,7 @@ async function Profile() {
           ]}
         />
         {!profile.complete && (
-          <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+          <p className="text-xs font-medium text-warning">
             Còn thiếu: {profile.missing.map((field) => LEGAL_FIELD_LABEL[field]).join(', ')}.
           </p>
         )}
