@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { CommissionByFilmChart, ContractValueChart, RevenueVsCommissionChart } from '@/components/FinanceCharts';
+import { CommissionByFilmChart, ContractValueChart } from '@/components/FinanceCharts';
 import type { FilmCommission } from '@/lib/api/finance-types';
 
 const film = (movieTitle: string, netVnd: number, commissionVnd: number) =>
@@ -19,20 +19,9 @@ describe('finance charts', () => {
     expect(bars()).toEqual(['Mưa: hoa hồng 500.000 VND', 'Bến Xưa: hoa hồng 200.000 VND']);
   });
 
-  it('sets the unlock revenue of each film next to its commission', () => {
-    render(<RevenueVsCommissionChart films={[film('Mưa', 2_000_000, 500_000), film('Trống', 0, 0)]} />);
-    expect(bars()).toEqual(['Mưa: doanh thu tính hoa hồng 2.000.000 VND, hoa hồng 500.000 VND']);
-    expect(screen.getByText('Doanh thu tính hoa hồng')).toBeInTheDocument();
-  });
-
   it('says so before any unlock earned a commission', () => {
-    render(
-      <>
-        <CommissionByFilmChart films={[]} />
-        <RevenueVsCommissionChart films={[]} />
-      </>,
-    );
-    expect(screen.getAllByText('Chưa có lượt mở khóa tập nào tính hoa hồng.')).toHaveLength(2);
+    render(<CommissionByFilmChart films={[]} />);
+    expect(screen.getByText('Chưa có lượt mở khóa tập nào tính hoa hồng.')).toBeInTheDocument();
   });
 
   it('splits the contract values into earned and awaiting approval', () => {

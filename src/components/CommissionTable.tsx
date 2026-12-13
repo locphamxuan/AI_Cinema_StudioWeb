@@ -11,8 +11,6 @@ const percents = (values: number[]) => (values.length ? values.map((p) => `${p}%
 
 interface Figures {
   unlockCount: number;
-  grossVnd: number;
-  refundVnd: number;
   netVnd: number;
   commissionVnd: number;
 }
@@ -22,8 +20,6 @@ function FigureCells({ row, strong = false }: { row: Figures; strong?: boolean }
   return (
     <>
       <td className={TD_NUM}>{count(row.unlockCount)}</td>
-      <td className={TD_NUM}>{formatVnd(row.grossVnd)}</td>
-      <td className={TD_NUM}>{row.refundVnd > 0 ? `−${formatVnd(row.refundVnd)}` : formatVnd(0)}</td>
       <td className={TD_NUM}>{formatVnd(row.netVnd)}</td>
       <td className={`${TD_NUM} ${strong ? 'font-semibold' : ''}`}>{formatVnd(row.commissionVnd)}</td>
     </>
@@ -69,19 +65,18 @@ function FilmRows({ film: f }: { film: FilmCommission }) {
 }
 
 /**
- * "Hoa hồng theo phim": per film the % of its contract, the unlocks of the episodes the studio delivered, the Xu chính
- * members paid, the refunds, the revenue the commission is worked out on and the commission; episodes on demand.
+ * "Hoa hồng theo phim": per film the % of its contract, the unlocks of the episodes the studio delivered, the revenue the
+ * commission is worked out on (Xu chính paid, refunds already taken off; the owner dropped the separate column on
+ * 13/12/2026) and the commission; episodes on demand.
  */
 export function CommissionTable({ films }: { films: FilmCommission[] }) {
   const total = films.reduce<Figures>(
     (sum, f) => ({
       unlockCount: sum.unlockCount + f.unlockCount,
-      grossVnd: sum.grossVnd + f.grossVnd,
-      refundVnd: sum.refundVnd + f.refundVnd,
       netVnd: sum.netVnd + f.netVnd,
       commissionVnd: sum.commissionVnd + f.commissionVnd,
     }),
-    { unlockCount: 0, grossVnd: 0, refundVnd: 0, netVnd: 0, commissionVnd: 0 },
+    { unlockCount: 0, netVnd: 0, commissionVnd: 0 },
   );
   return (
     <div className="overflow-x-auto">
@@ -91,8 +86,6 @@ export function CommissionTable({ films }: { films: FilmCommission[] }) {
             <th className={TH}>Phim</th>
             <th className={`${TH} text-right`}>% hoa hồng</th>
             <th className={`${TH} text-right`}>Lượt mở khóa</th>
-            <th className={`${TH} text-right`}>Doanh thu mở khóa tập</th>
-            <th className={`${TH} text-right`}>Hoàn trả</th>
             <th className={`${TH} text-right`}>Doanh thu tính hoa hồng</th>
             <th className={`${TH} text-right`}>Hoa hồng</th>
           </tr>

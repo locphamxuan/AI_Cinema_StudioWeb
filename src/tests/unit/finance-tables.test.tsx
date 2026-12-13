@@ -55,15 +55,16 @@ const contract = (fields: Partial<ContractValue>): ContractValue => ({
 const rowOf = (title: string) => screen.getAllByRole('row').find((row) => within(row).queryByText(title)) as HTMLElement;
 
 describe('commission table', () => {
-  it('shows each film with its refund, and its episodes once the film is opened', async () => {
+  it('shows each film with the revenue after refunds, and its episodes once the film is opened', async () => {
     render(<CommissionTable films={[film]} />);
-    expect(screen.getByRole('columnheader', { name: 'Doanh thu mở khóa tập' })).toBeInTheDocument();
-    expect(within(rowOf('Phố đêm')).getByText('−200.000 VND')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Doanh thu tính hoa hồng' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Hoàn trả' })).not.toBeInTheDocument();
+    expect(within(rowOf('Phố đêm')).getByText('1.000.000 VND')).toBeInTheDocument();
     expect(screen.queryByText('Tập 1 · Tựa 1')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Phố đêm' }));
     expect(screen.getByText('Tập 1 · Tựa 1')).toBeInTheDocument();
-    expect(within(rowOf('Tổng cộng')).getByText('−200.000 VND')).toBeInTheDocument();
+    expect(within(rowOf('Tổng cộng')).getByText('1.000.000 VND')).toBeInTheDocument();
   });
 
   it('numbers the episodes of a multi-season film within their season', async () => {
