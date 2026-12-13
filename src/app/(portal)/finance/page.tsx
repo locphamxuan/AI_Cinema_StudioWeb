@@ -62,11 +62,6 @@ async function Finance({ tab }: { tab: FinanceTab }) {
   const commissionTable = (
     <section className={`${CARD} space-y-3 p-5`} aria-label="Hoa hồng theo từng phim">
       <h2 className="text-base font-semibold">Hoa hồng theo từng phim</h2>
-      <p className="text-xs text-muted">
-        Hoa hồng = doanh thu tính hoa hồng × tỷ lệ trong hợp đồng. Doanh thu tính hoa hồng là số Xu chính thành viên trả để
-        mở khóa các tập do Hãng phim nộp, đã trừ Xu hoàn lại cho thành viên khi tập bị gỡ. Doanh thu gói Tháng thuộc về AI
-        Cinema, không tính hoa hồng. Bấm vào tên phim để xem từng tập.
-      </p>
       {films.length === 0 ? <EmptyNote>Chưa có lượt mở khóa tập nào tính hoa hồng.</EmptyNote> : <CommissionTable films={films} />}
     </section>
   );

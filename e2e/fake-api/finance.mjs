@@ -12,8 +12,6 @@ function ledger(film) {
   return {
     ...film,
     unlockCount: sum(film.episodes, (e) => e.unlockCount),
-    grossVnd: sum(film.episodes, (e) => e.grossVnd),
-    refundVnd: sum(film.episodes, (e) => e.refundVnd),
     netVnd: sum(film.episodes, (e) => e.netVnd),
     commissionVnd: sum(film.episodes, (e) => e.commissionVnd),
   };

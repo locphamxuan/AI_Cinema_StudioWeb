@@ -16,8 +16,6 @@ const episode = (n: number, commissionVnd: number): EpisodeCommission => ({
   commissionPercent: 25,
   contractId: 'c1',
   unlockCount: 10,
-  grossVnd: 1_200_000,
-  refundVnd: 200_000,
   netVnd: 1_000_000,
   commissionVnd,
 });
@@ -29,8 +27,6 @@ const film: FilmCommission = {
   studioName: 'Lumen Studio',
   commissionPercents: [25],
   unlockCount: 10,
-  grossVnd: 1_200_000,
-  refundVnd: 200_000,
   netVnd: 1_000_000,
   commissionVnd: 250_000,
   episodes: [episode(1, 250_000)],
