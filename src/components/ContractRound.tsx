@@ -114,7 +114,7 @@ export function ContractRound({
       {waitsForStudio && missingProfile.length === 0 && (
         <>
           {contract.status === 'SENT' && (
-            <ol className="list-decimal space-y-1 rounded-lg border border-amber-300/60 bg-amber-50/60 p-3 pl-8 text-xs leading-relaxed dark:border-amber-500/30 dark:bg-amber-500/5">
+            <ol className="list-decimal space-y-1 rounded-lg border border-warning-border bg-warning-soft p-3 pl-8 text-xs leading-relaxed">
               {SIGNING_STEPS.map((step) => (
                 <li key={step}>{step}</li>
               ))}

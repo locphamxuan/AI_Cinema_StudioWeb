@@ -54,7 +54,7 @@ export function ConfirmDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-3xl border border-border bg-card p-0 text-foreground shadow-lg backdrop:bg-slate-950/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-3xl border border-border bg-card p-0 text-foreground shadow-lg backdrop:bg-black/50"
     >
       {open && (
         <div className="space-y-4 p-6">

@@ -36,7 +36,7 @@ export function SignatureForm({ signature }: { signature: MySignature }) {
           </figcaption>
         </figure>
       ) : (
-        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">Chưa có ảnh chữ ký: cần tải lên trước khi ký hợp đồng.</p>
+        <p className="text-xs font-medium text-warning">Chưa có ảnh chữ ký: cần tải lên trước khi ký hợp đồng.</p>
       )}
       <form action={save} className="space-y-3">
         <SignatureField

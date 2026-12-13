@@ -22,7 +22,7 @@ export function ContractTabs({ active, counts }: { active: ContractTab; counts: 
             <span
               className={`rounded px-1.5 text-xs tabular-nums ${
                 current ? 'bg-primary text-primary-foreground' : 'bg-card text-muted'
-              } ${key === 'todo' && counts.todo > 0 && !current ? 'bg-amber-500 text-white dark:bg-amber-400 dark:text-slate-900' : ''}`}
+              } ${key === 'todo' && counts.todo > 0 && !current ? 'bg-warning-solid text-primary-foreground' : ''}`}
             >
               {counts[key]}
             </span>

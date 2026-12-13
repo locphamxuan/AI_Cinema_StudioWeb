@@ -43,7 +43,7 @@ export function ProfileForm({ profile }: { profile: StudioLegalProfile }) {
                 aria-describedby={`${name}-hint`}
                 className={INPUT}
               />
-              <span id={`${name}-hint`} className={`block text-xs ${error ? 'text-red-600 dark:text-red-300' : 'text-muted'}`}>
+              <span id={`${name}-hint`} className={`block text-xs ${error ? 'text-danger' : 'text-muted'}`}>
                 {error ?? hint}
               </span>
             </label>
