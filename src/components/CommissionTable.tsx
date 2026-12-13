@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import type { FilmCommission } from '@/lib/api/finance-types';
+import { episodeLabel, type FilmCommission } from '@/lib/api/finance-types';
 import { formatVnd } from '@/lib/format';
 import { TD, TD_NUM, TH } from './ui';
 
@@ -58,7 +58,7 @@ function FilmRows({ film: f }: { film: FilmCommission }) {
             className="border-b border-border bg-subtle/50 text-xs text-muted last:border-0"
           >
             <td className={`${TD} pl-9`}>
-              Tập {e.episodeNumber} · {e.episodeTitle}
+              {episodeLabel(e)} · {e.episodeTitle}
             </td>
             <td className={TD_NUM}>{e.commissionPercent}%</td>
             <FigureCells row={e} />

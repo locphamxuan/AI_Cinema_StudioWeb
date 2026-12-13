@@ -15,6 +15,11 @@ export interface FinanceSummary {
 export interface EpisodeCommission {
   episodeId: string;
   episodeNumber: number;
+  /** Its season and its place in that season (BE 13/12/2026). */
+  seasonNumber: number;
+  seasonEpisodeNumber: number;
+  /** A multi-season film: its episodes read "Mùa S · Tập N". */
+  multiSeason: boolean;
   episodeTitle: string;
   commissionPercent: number;
   contractId: string;
@@ -24,6 +29,10 @@ export interface EpisodeCommission {
   netVnd: number;
   commissionVnd: number;
 }
+
+/** "Mùa 2 · Tập 1" for a multi-season film, "Tập 3" otherwise: the episode counted within its season. */
+export const episodeLabel = (e: Pick<EpisodeCommission, 'seasonNumber' | 'seasonEpisodeNumber' | 'multiSeason'>) =>
+  e.multiSeason ? `Mùa ${e.seasonNumber} · Tập ${e.seasonEpisodeNumber}` : `Tập ${e.seasonEpisodeNumber}`;
 
 /** What the studio earned on one film from episode unlocks. */
 export interface FilmCommission {

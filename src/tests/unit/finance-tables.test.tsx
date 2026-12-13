@@ -9,6 +9,9 @@ import type { ContractValue, EpisodeCommission, FilmCommission } from '@/lib/api
 const episode = (n: number, commissionVnd: number): EpisodeCommission => ({
   episodeId: `e${n}`,
   episodeNumber: n,
+  seasonNumber: 1,
+  seasonEpisodeNumber: n,
+  multiSeason: false,
   episodeTitle: `Tựa ${n}`,
   commissionPercent: 25,
   contractId: 'c1',
@@ -61,6 +64,14 @@ describe('commission table', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Phố đêm' }));
     expect(screen.getByText('Tập 1 · Tựa 1')).toBeInTheDocument();
     expect(within(rowOf('Tổng cộng')).getByText('−200.000 VND')).toBeInTheDocument();
+  });
+
+  it('numbers the episodes of a multi-season film within their season', async () => {
+    const second = { ...episode(4, 90_000), seasonNumber: 2, seasonEpisodeNumber: 1, multiSeason: true };
+    render(<CommissionTable films={[{ ...film, episodes: [{ ...episode(1, 250_000), multiSeason: true }, second] }]} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Phố đêm' }));
+    expect(screen.getByText('Mùa 1 · Tập 1 · Tựa 1')).toBeInTheDocument();
+    expect(screen.getByText('Mùa 2 · Tập 1 · Tựa 4')).toBeInTheDocument();
   });
 
   it('adds the films up', () => {
