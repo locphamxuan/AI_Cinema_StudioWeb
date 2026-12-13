@@ -8,12 +8,15 @@ import { pagePortal } from '@/lib/session/server';
 
 export const metadata = { title: 'Tài chính - Cổng hãng phim' };
 
-function Stat({ label, value, note, strong = false }: { label: string; value: string; note: string; strong?: boolean }) {
+/** One figure of the overview: what it is on the left, the amount on the right. */
+function Figure({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className={`${CARD} space-y-1 p-4 ${strong ? 'border-primary/40' : ''}`}>
-      <p className="text-xs text-muted">{label}</p>
-      <p className={`text-lg font-bold tabular-nums ${strong ? 'text-primary' : ''}`}>{value}</p>
-      <p className="text-xs text-muted">{note}</p>
+    <div className="flex items-baseline justify-between gap-4 border-t border-border py-3">
+      <dt className="min-w-0">
+        <span className="block text-sm font-medium">{label}</span>
+        <span className="block text-xs text-muted">{note}</span>
+      </dt>
+      <dd className="shrink-0 text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -31,29 +34,30 @@ async function Finance({ tab }: { tab: FinanceTab }) {
 
   const overview = (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          strong
-          label="Tổng được hưởng"
-          value={formatVnd(commission.commissionVnd + contractValue.earnedVnd)}
-          note="Hoa hồng và giá trị hợp đồng đã đủ điều kiện"
-        />
-        <Stat
-          label="Hoa hồng được hưởng"
-          value={formatVnd(commission.commissionVnd)}
-          note={`Trên ${formatVnd(commission.netVnd)} doanh thu mở khóa tập`}
-        />
-        <Stat
-          label="Giá trị hợp đồng đã đủ điều kiện"
-          value={formatVnd(contractValue.earnedVnd)}
-          note="AI Cinema đã duyệt đủ các tập của phim"
-        />
-        <Stat
-          label="Giá trị hợp đồng chờ duyệt phim"
-          value={formatVnd(contractValue.pendingVnd)}
-          note="Được hưởng khi AI Cinema duyệt đủ các tập"
-        />
-      </div>
+      <section className={`${CARD} px-5 pt-5 pb-2`} aria-label="Số liệu chính">
+        <p className="text-sm text-muted">Tổng được hưởng</p>
+        <p className="mt-1 text-3xl font-bold tabular-nums text-primary">
+          {formatVnd(commission.commissionVnd + contractValue.earnedVnd)}
+        </p>
+        <p className="mt-1 mb-4 text-xs text-muted">Gồm hoa hồng và giá trị hợp đồng đã đủ điều kiện.</p>
+        <dl>
+          <Figure
+            label="Hoa hồng được hưởng"
+            value={formatVnd(commission.commissionVnd)}
+            note={`Trên ${formatVnd(commission.netVnd)} doanh thu mở khóa tập`}
+          />
+          <Figure
+            label="Giá trị hợp đồng đã đủ điều kiện"
+            value={formatVnd(contractValue.earnedVnd)}
+            note="AI Cinema đã duyệt đủ các tập của phim"
+          />
+          <Figure
+            label="Giá trị hợp đồng chờ duyệt phim"
+            value={formatVnd(contractValue.pendingVnd)}
+            note="Chưa tính vào tổng; được hưởng khi AI Cinema duyệt đủ các tập"
+          />
+        </dl>
+      </section>
       <CommissionByFilmChart films={films} />
       <ContractValueChart earnedVnd={contractValue.earnedVnd} pendingVnd={contractValue.pendingVnd} />
     </div>
