@@ -25,7 +25,7 @@ function Deadline({ iso, open }: { iso: string | null; open: boolean }) {
   const days = daysUntil(iso);
   let note = '';
   if (open && days !== null) note = days < 0 ? ` (quá hạn ${-days} ngày)` : days === 0 ? ' (hôm nay)' : ` (còn ${days} ngày)`;
-  return <span className={open && days !== null && days < 0 ? 'text-red-600 dark:text-red-300' : ''}>{formatDate(iso)}{note}</span>;
+  return <span className={open && days !== null && days < 0 ? 'text-danger' : ''}>{formatDate(iso)}{note}</span>;
 }
 
 /** An episode the studio owes: deadline, state, its latest delivery and what AI Cinema asked to change. */
@@ -82,15 +82,15 @@ export function EpisodeCard({
             Mới nhất: <strong>bản {delivery.version}</strong> · {INGEST_STATUS_LABEL[delivery.ingestStatus] ?? UNKNOWN_STATUS} ·{' '}
             {formatDateTime(delivery.createdAt)}
           </p>
-          {delivery.failureReason && <p className="mt-1 text-red-600 dark:text-red-300">Lỗi xử lý: {inVietnamese(delivery.failureReason, 'Xử lý video không thành công. Hãy xử lý lại hoặc nộp bản khác.')}</p>}
+          {delivery.failureReason && <p className="mt-1 text-danger">Lỗi xử lý: {inVietnamese(delivery.failureReason, 'Xử lý video không thành công. Hãy xử lý lại hoặc nộp bản khác.')}</p>}
           {canRetry(projectStatus, delivery) && <RetryDeliveryButton mediaAssetId={delivery.id} version={delivery.version} />}
         </div>
       ) : (
         <p className="text-sm text-muted">Chưa có bản nộp nào.</p>
       )}
       {delivery?.changeRequest && (
-        <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
-          <p className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
+        <div className="space-y-1.5 rounded-2xl border border-warning-border bg-warning-soft p-4 text-sm">
+          <p className="flex items-center gap-1.5 font-semibold text-warning-strong">
             AI Cinema yêu cầu sửa ({formatDateTime(delivery.changeRequest.createdAt)})
           </p>
           <p className="whitespace-pre-line">{delivery.changeRequest.comments || 'Không có ghi chú.'}</p>

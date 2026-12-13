@@ -3,10 +3,27 @@ import { notificationKind, portalPath, studioWording } from '@/lib/domain/notifi
 
 describe('notifications for the studio', () => {
   it('tags every kind the API sends to studio accounts', () => {
-    for (const type of ['CONTRACT_UPDATED', 'CONTENT_CHANGES_REQUESTED', 'CONTENT_APPROVED', 'MEDIA_FAILED', 'HLS_LINK_DEAD', 'EPISODE_OVERDUE']) {
+    for (const type of [
+      'CONTRACT_UPDATED',
+      'CONTENT_CHANGES_REQUESTED',
+      'CONTENT_APPROVED',
+      'MEDIA_FAILED',
+      'HLS_LINK_DEAD',
+      'EPISODE_OVERDUE',
+      // 13/12/2026: a due date coming, a released episode and a contract value earned.
+      'EPISODE_DUE_SOON',
+      'EPISODE_PUBLISHED',
+      'CONTRACT_VALUE_EARNED',
+    ]) {
       expect(notificationKind({ type, title: 't' })).not.toBeNull();
     }
     expect(notificationKind({ type: 'SOMETHING_NEW', title: 't' })).toBeNull();
+    expect(notificationKind({ type: 'CONTRACT_VALUE_EARNED', title: 't' })).toEqual({ tag: 'Được hưởng giá trị HĐ', tone: 'done' });
+  });
+
+  it('opens the finance page and the episode page the API links to', () => {
+    expect(portalPath('/finance')).toBe('/finance');
+    expect(portalPath('/projects/p1/episodes/e1')).toBe('/projects/p1/episodes/e1');
   });
 
   it('tags a stopped project; there is no cancelled kind any more (05/12/2026)', () => {

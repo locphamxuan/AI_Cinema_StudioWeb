@@ -169,7 +169,7 @@ export function seed() {
         studioName: 'Lumen Studio',
         commissionPercents: [25],
         episodes: [
-          { episodeId: IDS.awaitingEpisode, episodeNumber: 1, episodeTitle: 'Đèn đường', contractId: '0b6f0c1e-7777-4a6b-9c55-000000000004', commissionPercent: 25, unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000 },
+          { episodeId: IDS.awaitingEpisode, episodeNumber: 1, seasonNumber: 1, seasonEpisodeNumber: 1, multiSeason: false, episodeTitle: 'Đèn đường', contractId: '0b6f0c1e-7777-4a6b-9c55-000000000004', commissionPercent: 25, unlockCount: 40, netVnd: 2_000_000, commissionVnd: 500_000 },
         ],
       },
       {
@@ -179,7 +179,7 @@ export function seed() {
         studioName: 'Lumen Studio',
         commissionPercents: [20],
         episodes: [
-          { episodeId: '0b6f0c1e-4444-4a6b-9c55-000000000009', episodeNumber: 1, episodeTitle: 'Mở đầu', contractId: '0b6f0c1e-7777-4a6b-9c55-000000000009', commissionPercent: 20, unlockCount: 10, grossVnd: 1_000_000, refundVnd: 600_000, netVnd: 400_000, commissionVnd: 80_000 },
+          { episodeId: '0b6f0c1e-4444-4a6b-9c55-000000000009', episodeNumber: 1, seasonNumber: 1, seasonEpisodeNumber: 1, multiSeason: false, episodeTitle: 'Mở đầu', contractId: '0b6f0c1e-7777-4a6b-9c55-000000000009', commissionPercent: 20, unlockCount: 10, netVnd: 400_000, commissionVnd: 80_000 },
         ],
       },
     ],

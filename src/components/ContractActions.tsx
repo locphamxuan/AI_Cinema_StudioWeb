@@ -137,7 +137,7 @@ export function ContractActions({
               type="button"
               onClick={() => setMode(action)}
               aria-pressed={mode === action}
-              className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white dark:aria-pressed:text-slate-900`}
+              className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-primary-foreground`}
             >
               {action === 'sign' ? 'Đồng ý đề xuất AI Cinema' : 'Đề xuất giá / hoa hồng khác'}
             </button>
@@ -152,7 +152,7 @@ export function ContractActions({
               type="button"
               onClick={() => setPriceMode(option)}
               aria-pressed={priceMode === option}
-              className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white dark:aria-pressed:text-slate-900`}
+              className={`${BUTTON_GHOST} text-xs aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-primary-foreground`}
             >
               {option === 'budget' ? `Ký đúng đề nghị: ${formatVnd(budgetVnd)}, ${commissionLabel(commission).toLowerCase()}` : 'Đề xuất giá / hoa hồng khác'}
             </button>
@@ -169,7 +169,7 @@ export function ContractActions({
       {hasSignature ? (
         <p className="text-xs text-muted">Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của Hãng phim vào ô Bên B rồi gửi cho AI Cinema.</p>
       ) : (
-        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+        <p className="text-xs font-medium text-warning">
           Hãng phim chưa có ảnh chữ ký.{' '}
           <Link href="/profile" className="underline underline-offset-2">
             Tải ảnh chữ ký trong Hồ sơ pháp lý

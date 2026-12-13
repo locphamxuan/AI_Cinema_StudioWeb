@@ -6,7 +6,7 @@ import type { LegalProfileField } from '@/lib/api/types';
 export function ProfileNotice({ missing }: { missing: LegalProfileField[] }) {
   const onlyAdmin = missing.every((field) => field === 'contactName');
   return (
-    <div role="alert" className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+    <div role="alert" className="space-y-2 rounded-lg border border-warning-border bg-warning-soft p-4 text-sm text-warning-strong">
       <p className="font-semibold">Chưa ký được: hồ sơ pháp lý của Hãng phim còn thiếu.</p>
       <p>Còn thiếu: {missing.map((field) => LEGAL_FIELD_LABEL[field]).join(', ')}.</p>
       {onlyAdmin ? (

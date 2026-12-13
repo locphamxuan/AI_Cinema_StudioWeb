@@ -4,10 +4,10 @@ import { formatVnd } from '@/lib/format';
 
 /** One accent per contract stage, the same in the tiles, the bar and its legend (light and dark). */
 const STAGE_ACCENT = {
-  todo: { bar: 'bg-amber-500', rail: 'before:bg-amber-500', text: 'text-amber-700 dark:text-amber-300' },
-  waiting: { bar: 'bg-sky-500', rail: 'before:bg-sky-500', text: 'text-sky-700 dark:text-sky-300' },
-  signed: { bar: 'bg-emerald-500', rail: 'before:bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-300' },
-  producing: { bar: 'bg-violet-500', rail: 'before:bg-violet-500', text: 'text-violet-700 dark:text-violet-300' },
+  todo: { bar: 'bg-warning-solid', rail: 'before:bg-warning-solid', text: 'text-warning' },
+  waiting: { bar: 'bg-info-solid', rail: 'before:bg-info-solid', text: 'text-info' },
+  signed: { bar: 'bg-success-solid', rail: 'before:bg-success-solid', text: 'text-success' },
+  producing: { bar: 'bg-chart-1', rail: 'before:bg-chart-1', text: 'text-chart-1' },
 } as const;
 
 type Stage = keyof typeof STAGE_ACCENT;

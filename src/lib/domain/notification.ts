@@ -20,7 +20,10 @@ const KIND: Record<string, { tag: string; tone: Tone }> = {
   CONTENT_APPROVED: { tag: 'Phim đã duyệt', tone: 'done' },
   MEDIA_FAILED: { tag: 'Lỗi xử lý phim', tone: 'action' },
   HLS_LINK_DEAD: { tag: 'Liên kết phim lỗi', tone: 'action' },
+  EPISODE_DUE_SOON: { tag: 'Sắp đến hạn', tone: 'waiting' },
   EPISODE_OVERDUE: { tag: 'Trễ hạn', tone: 'action' },
+  EPISODE_PUBLISHED: { tag: 'Đã phát hành', tone: 'done' },
+  CONTRACT_VALUE_EARNED: { tag: 'Được hưởng giá trị HĐ', tone: 'done' },
   PROJECT_STOPPED: { tag: 'Dự án đã dừng', tone: 'danger' },
 };
 

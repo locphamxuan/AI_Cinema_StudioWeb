@@ -20,11 +20,11 @@ export function UploadBar({ upload }: { upload: FilmUpload }) {
         className="h-2 overflow-hidden rounded-full bg-foreground/10"
       >
         <div
-          className={`h-full transition-all ${failed ? 'bg-red-500 dark:bg-red-400' : done ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-accent'}`}
+          className={`h-full transition-all ${failed ? 'bg-danger-solid' : done ? 'bg-success-solid' : 'bg-accent'}`}
           style={{ width: `${upload.percent}%` }}
         />
       </div>
-      <p className={`text-xs ${failed ? 'text-red-600 dark:text-red-300' : 'text-muted'}`}>
+      <p className={`text-xs ${failed ? 'text-danger' : 'text-muted'}`}>
         {failed
           ? `Tải ${upload.fileName} không thành công: ${upload.error ?? 'lỗi không rõ'}`
           : done

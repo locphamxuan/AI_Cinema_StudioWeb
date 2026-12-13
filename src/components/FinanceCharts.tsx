@@ -5,27 +5,13 @@ import { formatVnd } from '@/lib/format';
 import { CARD } from './ui';
 
 /**
- * The charts of the studio's finance tab (owner 12/12/2026), drawn in plain SVG/CSS. Colour follows the meaning: the
- * studio's money (commission, contract value already earned) in chart-3, the unlock revenue it is worked out on in
- * chart-1, contract value still awaiting the film's approval in chart-2. The tables below carry the exact figures.
+ * The charts of the studio's finance overview (owner 12/12/2026; one column since 13/12/2026), drawn in plain SVG/CSS.
+ * Colour follows the meaning: the studio's money (commission, contract value already earned) in chart-3, contract value
+ * still awaiting the film's approval in chart-2. The tables of the other tabs carry the exact figures.
  */
 const STUDIO = 'var(--chart-3)';
-const REVENUE = 'var(--chart-1)';
 const PENDING = 'var(--chart-2)';
 const TOP_FILMS = 8;
-
-export function Legend({ items }: { items: { label: string; color: string }[] }) {
-  return (
-    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
-      {items.map((item) => (
-        <li key={item.label} className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px]" style={{ backgroundColor: item.color }} aria-hidden="true" />
-          {item.label}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function ChartCard({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
@@ -66,43 +52,6 @@ export function CommissionByFilmChart({ films }: { films: FilmCommission[] }) {
           ))}
         </ol>
       )}
-    </ChartCard>
-  );
-}
-
-/** For each film, the unlock revenue the commission is worked out on next to the commission, on the same scale. */
-export function RevenueVsCommissionChart({ films }: { films: FilmCommission[] }) {
-  const top = films.filter((f) => f.netVnd > 0 || f.commissionVnd > 0).sort((a, b) => b.netVnd - a.netVnd).slice(0, TOP_FILMS);
-  const max = Math.max(0, ...top.map((f) => Math.max(f.netVnd, f.commissionVnd)));
-  return (
-    <ChartCard title="Doanh thu mở khóa và hoa hồng" note="Doanh thu tính hoa hồng (đã trừ hoàn trả) so với hoa hồng của từng phim.">
-      {top.length === 0 ? (
-        <NoData>{NO_UNLOCK}</NoData>
-      ) : (
-        <ol className="space-y-3">
-          {top.map((f) => (
-            <li
-              key={f.movieId}
-              aria-label={`${f.movieTitle}: doanh thu tính hoa hồng ${formatVnd(f.netVnd)}, hoa hồng ${formatVnd(f.commissionVnd)}`}
-              className="space-y-1"
-            >
-              <span className="block truncate text-xs font-medium">{f.movieTitle}</span>
-              {[
-                { value: f.netVnd, color: REVENUE },
-                { value: f.commissionVnd, color: STUDIO },
-              ].map((bar) => (
-                <div key={bar.color} className="flex items-center gap-2" aria-hidden="true">
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-subtle">
-                    <span className="block h-full rounded-full" style={{ width: share(bar.value, max), backgroundColor: bar.color }} />
-                  </div>
-                  <span className="w-28 shrink-0 text-right text-[11px] tabular-nums text-muted">{formatVnd(bar.value)}</span>
-                </div>
-              ))}
-            </li>
-          ))}
-        </ol>
-      )}
-      <Legend items={[{ label: 'Doanh thu tính hoa hồng', color: REVENUE }, { label: 'Hoa hồng', color: STUDIO }]} />
     </ChartCard>
   );
 }

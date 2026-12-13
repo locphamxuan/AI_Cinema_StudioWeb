@@ -24,8 +24,8 @@ async function Submit({ projectId, episodeId }: { projectId: string; episodeId: 
         )} · Thời lượng mục tiêu ${formatDuration(episode.targetDurationSeconds)}`}
       />
       {changeRequest && (
-        <section className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
-          <h2 className="font-bold text-amber-800 dark:text-amber-200">Yêu cầu sửa của AI Cinema</h2>
+        <section className="space-y-1.5 rounded-xl border border-warning-border bg-warning-soft p-5 text-sm">
+          <h2 className="font-bold text-warning-strong">Yêu cầu sửa của AI Cinema</h2>
           <p className="whitespace-pre-line">{changeRequest.comments || 'Không có ghi chú.'}</p>
         </section>
       )}
