@@ -11,6 +11,15 @@ export interface FinanceSummary {
   contractValue: { earnedVnd: number; pendingVnd: number; contracts: number };
 }
 
+/** One month of the studio's commission (BE CommissionMonths, 14/12/2026): unlocks paid and refunds made that month. */
+export interface CommissionMonth {
+  /** "2026-12", the month in Vietnam time. */
+  period: string;
+  unlockCount: number;
+  netVnd: number;
+  commissionVnd: number;
+}
+
 /** One episode the studio delivered: its unlocks since it was published and the commission on them. */
 export interface EpisodeCommission {
   episodeId: string;

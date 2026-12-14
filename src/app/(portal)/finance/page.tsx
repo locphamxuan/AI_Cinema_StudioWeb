@@ -1,6 +1,7 @@
 import { CommissionTable } from '@/components/CommissionTable';
 import { ContractValueTable } from '@/components/ContractValueTable';
 import { CommissionByFilmChart, ContractValueChart } from '@/components/FinanceCharts';
+import { CommissionTrend, OverviewTrend } from '@/components/FinanceTrend';
 import { FinanceTabs, financeTabOf, type FinanceTab } from '@/components/FinanceTabs';
 import { CARD, EmptyNote, Guarded, PageTitle } from '@/components/ui';
 import { formatVnd } from '@/lib/format';
@@ -8,56 +9,35 @@ import { pagePortal } from '@/lib/session/server';
 
 export const metadata = { title: 'Tài chính - Cổng hãng phim' };
 
-/** One figure of the overview: what it is on the left, the amount on the right. */
-function Figure({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-border py-3">
-      <dt className="min-w-0">
-        <span className="block text-sm font-medium">{label}</span>
-        <span className="block text-xs text-muted">{note}</span>
-      </dt>
-      <dd className="shrink-0 text-base font-semibold tabular-nums">{value}</dd>
-    </div>
-  );
-}
-
 /**
  * What the studio earns (owner 12/12/2026), read-only: the commission on the unlocks of the episodes it delivered, film
  * by film, and the value of each signed contract, due once AI Cinema approved every episode of the film. Whether it was
  * paid is reconciled outside the system, so nothing here says paid or owed. Since 13/12/2026 in three tabs: the
- * overview (figures and the two charts, one under the other), the commission table and the contract values.
+ * overview (since 14/12/2026 four cards two a row: the commission with its months, the key figures with the unlocks of each
+ * month, the commission by film and the contract values), the commission table and the contract values.
  */
 async function Finance({ tab }: { tab: FinanceTab }) {
   const api = await pagePortal();
-  const [summary, films, contracts] = await Promise.all([api.financeSummary(), api.commissions(), api.contractValues()]);
+  const [summary, films, contracts, months] = await Promise.all([
+    api.financeSummary(),
+    api.commissions(),
+    api.contractValues(),
+    api.commissionMonths(),
+  ]);
   const { commission, contractValue } = summary;
+  const unlocks = films.reduce((total, f) => total + f.unlockCount, 0);
 
   const overview = (
-    <div className="space-y-6">
-      <section className={`${CARD} px-5 pt-5 pb-2`} aria-label="Số liệu chính">
-        <p className="text-sm text-muted">Tổng được hưởng</p>
-        <p className="mt-1 text-3xl font-bold tabular-nums text-primary">
-          {formatVnd(commission.commissionVnd + contractValue.earnedVnd)}
-        </p>
-        <p className="mt-1 mb-4 text-xs text-muted">Gồm hoa hồng và giá trị hợp đồng đã đủ điều kiện.</p>
-        <dl>
-          <Figure
-            label="Hoa hồng được hưởng"
-            value={formatVnd(commission.commissionVnd)}
-            note={`Trên ${formatVnd(commission.netVnd)} doanh thu mở khóa tập`}
-          />
-          <Figure
-            label="Giá trị hợp đồng đã đủ điều kiện"
-            value={formatVnd(contractValue.earnedVnd)}
-            note="AI Cinema đã duyệt đủ các tập của phim"
-          />
-          <Figure
-            label="Giá trị hợp đồng chờ duyệt phim"
-            value={formatVnd(contractValue.pendingVnd)}
-            note="Chưa tính vào tổng; được hưởng khi AI Cinema duyệt đủ các tập"
-          />
-        </dl>
-      </section>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <CommissionTrend totalVnd={commission.commissionVnd} netVnd={commission.netVnd} months={months} />
+      <OverviewTrend
+        months={months}
+        figures={[
+          { label: 'Tổng được hưởng', value: formatVnd(commission.commissionVnd + contractValue.earnedVnd) },
+          { label: 'Lượt mở khóa tập', value: unlocks.toLocaleString('vi-VN') },
+          { label: 'Hợp đồng đã ký', value: String(contractValue.contracts) },
+        ]}
+      />
       <CommissionByFilmChart films={films} />
       <ContractValueChart earnedVnd={contractValue.earnedVnd} pendingVnd={contractValue.pendingVnd} />
     </div>
