@@ -51,6 +51,17 @@ export function financeRoute(db, method, path, _body, { send, res }) {
   if (method !== 'GET') return false;
   if (path === '/studio-portal/finance/commissions') return send(res, 200, db.commissions.map(ledger));
   if (path === '/studio-portal/finance/contracts') return send(res, 200, contractValues(db));
+  if (path === '/studio-portal/finance/months') {
+    // Twelve months, the current one last: the seeded commission falls in the last two.
+    const now = new Date();
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1));
+      return { period: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`, unlockCount: 0, netVnd: 0, commissionVnd: 0 };
+    });
+    Object.assign(months[10], { unlockCount: 20, netVnd: 1_000_000, commissionVnd: 200_000 });
+    Object.assign(months[11], { unlockCount: 30, netVnd: 1_400_000, commissionVnd: 380_000 });
+    return send(res, 200, months);
+  }
   if (path === '/studio-portal/finance/summary') {
     const films = db.commissions.map(ledger);
     const contracts = contractValues(db);
