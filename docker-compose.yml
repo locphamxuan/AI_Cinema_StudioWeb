@@ -13,12 +13,7 @@ services:
 
       AI_CINEMA_API_URL: http://api:3001/api
       AI_CINEMA_WEB_URL: https://ai-cinema-web.duckdns.org
-      STUDIO_WEB_URL: https://ai-cinema-studio.duckdns.org
-
-      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-studio-web}
-      OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
-      STUDIO_PASSWORD_LOGIN: ${STUDIO_PASSWORD_LOGIN:-}
 
     networks:
       - ai-cinema-network
