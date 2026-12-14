@@ -9,7 +9,6 @@ import { CARD } from './ui';
 const STUDIO = 'var(--chart-3)';
 const UNLOCKS = 'var(--chart-1)';
 const COUNT = new Intl.NumberFormat('vi-VN');
-const COMPACT = new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 });
 
 /** "T12" on the axis; January also names its year ("T1/27") so a window across the new year reads right. */
 export const monthTick = (period: string) => {
@@ -130,5 +129,3 @@ export function OverviewTrend({ figures, months }: { figures: { label: string; v
     </section>
   );
 }
-
-export const compactVnd = (n: number) => (n === 0 ? '0' : COMPACT.format(n));

@@ -2,7 +2,7 @@
 
 # AI Cinema — Studio Web (Next.js App Router) production image.
 #
-# Every setting this app reads (AI_CINEMA_API_URL, STUDIO_WEB_URL, the OAuth client, ...) is read per
+# Every setting this app reads (AI_CINEMA_API_URL, AI_CINEMA_WEB_URL, COOKIE_SECURE) is read per
 # request on the server (src/lib/config.ts), so nothing is baked in: the same image runs in any
 # environment and the values come from the container's env (see docker-compose.yml / .env.example).
 #

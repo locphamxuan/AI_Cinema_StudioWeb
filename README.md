@@ -7,24 +7,24 @@ calls the AI Cinema API with that account, so films are exchanged only inside th
 | --- | --- |
 | Đăng nhập | Email and password of the STUDIO account the Admin created, on this site, in the same tab (`POST /auth/login`); any other role is refused and its session revoked. |
 | Tổng quan | Studio details, contracts waiting for it, projects in production, notifications. |
-| Hợp đồng | Sub-tabs Cần ký / Chờ AI Cinema ký / Đã ký đủ / Lịch sử báo giá, paged. Downloads the unsigned contract the system generates once the Admin approves the Final Script (film, episodes, deadlines, budget), then signs it by uploading a signature image (PNG/JPG, at most 2 MB, previewed first): at the budget, or at a lower cost. Agrees with / counters the Admin's cost the same way. The system draws each signature into the same contract, so the Admin-signed, studio-signed and FINAL copies have the layout of the unsigned one. Signing needs a complete legal profile. |
-| Hồ sơ pháp lý | The studio fills in its own Bên B (address, tax code, bank account and bank, title of the representative); name, contract email, representative and phone stay with the Admin. |
-| Dự án | Final Script, episodes with deadlines and status, latest delivery, the Reviewer's change requests; processes a failed delivery again. |
-| Nộp phim | Delivers one episode to the Reviewer (MP4/MOV file or link) with the mandatory AI Disclosure and a proposed AI label. |
+| Hợp đồng | Sub-tabs Cần ký / Chờ AI Cinema ký / Đã ký đủ / Lịch sử báo giá, paged. Downloads the contract the system fills in once the Content Manager completes the scripts (film, episodes, deadlines, value, commission), then signs it at the offer or proposes another value and commission. The signature image saved on the profile is drawn into the contract, so every signed copy keeps the layout of the unsigned one. Signing needs a complete legal profile. |
+| Tài chính | What the studio earns: the commission on episode unlocks, month by month, and the value of its accepted contracts. |
+| Hồ sơ | The studio's legal details for the contract (address, tax code, bank account and bank, title of the representative) and its signature image; name, email, representative and phone stay with the Admin. |
+| Dự án | Scripts and idea files, episodes with deadlines and status, latest delivery, the change requests of AI Cinema; sends the poster; processes a failed delivery again. |
+| Nộp phim | Uploads the film of one episode (MP4/MOV) straight to storage, with the mandatory AI Disclosure and a proposed AI label. |
 
 Signing a contract round, delivering a film and processing a failed delivery again each open a confirmation that repeats
-what will be sent (cost, PDF, file or link, proposed label). The browser checks the same limits as the API first: the signed
-PDF at most 10 MB, a film MP4/MOV up to 2 GB (`MEDIA_MAX_UPLOAD_MB` default), an http(s) link of at most 1000 characters,
-an `.m3u8` playlist for HLS.
+what will be sent (value, commission, file, proposed label). The browser checks the same limits as the API first: a film
+MP4/MOV up to 2 GB (`MEDIA_MAX_UPLOAD_MB` default).
 
 A film can be delivered only while the project is `IN_PRODUCTION` or `UNDER_REVISION`, the contract carries both signatures and the episode is `AWAITING_MEDIA`, `IN_REVIEW` or
 `CHANGES_REQUESTED`. The API enforces this too and its errors are shown as they come.
-Nothing is delivered (film, retry or poster) once AI Cinema stopped (`STOPPED`) or cancelled the project: its page says
+Nothing is delivered (film, retry or poster) once AI Cinema stopped the project (`STOPPED`): its page says
 so plainly, and the notification of the stop carries the reason. Platform staff are called "AI Cinema" on every screen.
 
 ## Run it
 
-Needs Node.js 20.19+ and a running AI Cinema API (`AI-_Cinema_BE`, seeded).
+Needs Node.js 20.19+ and a running AI Cinema API (`AI_Cinema_BE`).
 
 ```bash
 npm ci
@@ -32,8 +32,8 @@ cp .env.example .env.local
 npm run dev                    # http://localhost:3100
 ```
 
-Demo account created by the backend seed: `studio@aicinema.com` / `Aicinema@123` (studio "Lumen Studio"). The seed creates no
-contract: the Admin has to approve the Final Script of a project assigned to this studio before one appears here.
+There is no demo account: the Admin adds the studio to the catalog and opens its `STUDIO` account in the back office
+(*Hãng phim*). A contract appears here once the Content Manager completes the scripts of a project given to that studio.
 
 ### Docker
 
@@ -46,14 +46,10 @@ docker compose down
 ```
 
 Compose reads `.env` for the settings below. They are runtime values, so after editing `.env` a plain `docker compose up -d`
-is enough — only a new image needs `--build`. Two addresses differ inside a container:
+is enough — only a new image needs `--build`.
 
-- `DOCKER_API_URL` is the API as seen from the container; the default `http://host.docker.internal:3001/api` reaches an API
-  started on the host (`docker compose up -d --build` in `AI_Cinema_BE`, or `npm run start:local`). When the API is a
-  container on a shared network, set e.g. `DOCKER_API_URL=http://api:3001/api` and attach this service to that network
-  (see the commented block in `docker-compose.yml`).
-- `STUDIO_WEB_URL` is what the browser uses, not what the container dials: `STUDIO_WEB_URL/api/auth/callback` must be
-  registered in the API's `OAUTH_STUDIO_WEB_REDIRECT_URIS`.
+`AI_CINEMA_API_URL` is the API as seen from the container: `http://api:3001/api` on the `ai-cinema_ai-cinema-network` network
+the backend's compose file creates, so start the backend first.
 
 Set `COOKIE_SECURE=false` when the site is served over plain http from another machine than localhost.
 
@@ -62,6 +58,7 @@ Set `COOKIE_SECURE=false` when the site is served over plain http from another m
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `AI_CINEMA_API_URL` | `http://localhost:3001/api` | Base URL of the AI Cinema API, with the `/api` prefix. |
+| `AI_CINEMA_WEB_URL` | `http://localhost:3000` | Back office, linked from the login page for the other account types. |
 | `COOKIE_SECURE` | `true` in production, otherwise `false` | Session cookies travel over https only. Set `false` to try a production build over plain http. |
 
 ## Session
@@ -84,10 +81,10 @@ src/
   proxy.ts            session check and token rotation
   app/
     login/            login page
-    (portal)/         overview, contracts, projects, film delivery
-    actions/          Server Actions: login, logout, contract moves, notifications
-    api/episodes/     route handler that forwards a film to the API
-    api/contracts/    downloads a signed contract PDF with the session's token
+    (portal)/         overview, contracts, finance, projects, film delivery, profile, notifications
+    actions/          Server Actions: login, logout, contracts, deliveries, profile, signature, notifications
+    api/episodes/     opens and completes the direct upload of a film
+    api/contracts/    downloads a contract PDF with the session's token (also api/projects/, api/signature/)
   components/         screens and forms
   lib/
     api/              API client, response types, film upload
