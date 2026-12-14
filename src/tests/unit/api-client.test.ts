@@ -48,7 +48,7 @@ describe('apiRequest', () => {
     expect(say('The signature image must be at most 2097152 bytes')).toBe('Ảnh chữ ký tối đa 2 MB.');
     expect(say('File too large', 413)).toBe('Tệp vượt quá dung lượng cho phép.');
     expect(say('taxCode must be 10 digits, or 10 digits followed by "-" and 3 digits')).toContain('Mã số thuế gồm 10 chữ số');
-    expect(say('The project has no production budget left to sign this contract for; ask the Admin to add budget', 409)).toContain(
+    expect(say('The project has no production budget left to sign this contract for; contact AI Cinema', 409)).toContain(
       'không còn ngân sách sản xuất',
     );
   });
