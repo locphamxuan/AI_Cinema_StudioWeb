@@ -3,9 +3,12 @@ import { expect, test } from './fixtures';
 test('ST-STUDIO-20 reads its finance in three tabs: overview, commission film by film, contract values; no payment shown', async ({ loggedIn: page }) => {
   await page.getByRole('link', { name: 'Tài chính', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tài chính', level: 1 })).toBeVisible();
-  await expect(page.getByText('Trên 2.400.000 VND doanh thu mở khóa tập')).toBeVisible();
+  await expect(page.getByText(/Trên 2.400.000 VND doanh thu mở khóa tập/)).toBeVisible();
+  // 14/12/2026: four cards, the commission and the unlocks month by month.
+  await expect(page.getByRole('img', { name: 'Hoa hồng từng tháng trong 12 tháng gần nhất' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Lượt mở khóa tập từng tháng trong 12 tháng gần nhất' })).toBeVisible();
 
-  // The overview: the commission by film and the contract values earned or pending, one chart under the other.
+  // The overview also draws the commission by film and the contract values earned or pending.
   const byFilm = page.getByRole('region', { name: 'Hoa hồng theo phim', exact: true });
   await expect(byFilm.getByLabel('Phố đêm: hoa hồng 500.000 VND')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Giá trị hợp đồng: 23% đã đủ điều kiện thanh toán' })).toBeVisible();
