@@ -6,7 +6,7 @@ import { INPUT } from './ui';
 
 const CHECK = 'mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]';
 
-/** The AI Disclosure (BR-41) every delivery carries, and the AI label the studio proposes (BR-40). */
+/** The AI Disclosure (BR-36) every delivery carries, and the AI label the studio proposes (BR-35). */
 export function AiDisclosureFields({
   disclosure,
   onDisclosure,

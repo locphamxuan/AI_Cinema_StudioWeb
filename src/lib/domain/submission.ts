@@ -42,7 +42,7 @@ function fileProblem(file: File | null): string | null {
   return null;
 }
 
-/** The same rules the API enforces (BR-41 disclosure, MP4/M4V/MOV file up to 2 GB), checked before sending. */
+/** The same rules the API enforces (BR-36 disclosure, MP4/M4V/MOV file up to 2 GB), checked before sending. */
 export function validateSubmission(input: SubmissionInput): string[] {
   const errors: string[] = [];
   const source = fileProblem(input.file);

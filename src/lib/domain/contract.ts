@@ -30,7 +30,7 @@ export function contractActions(status: ContractStatus): ContractAction[] {
 
 export const needsStudio = (contract: Pick<Contract, 'status'>) => contractActions(contract.status).length > 0;
 
-/** Same bounds as the API (BR-45): whole thousands of VND, from 1,000 up to 100 billion. */
+/** Same bounds as the API (BR-40): whole thousands of VND, from 1,000 up to 100 billion. */
 const MIN_COST_VND = 1_000;
 const MAX_COST_VND = 100_000_000_000;
 
